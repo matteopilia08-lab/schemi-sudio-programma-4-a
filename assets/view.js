@@ -1,6 +1,6 @@
 import { textOf } from './search.js?v=6';
 import { mountAssistant } from './assistant.js?v=6';
-import { loadSite, getMaster, meta, open, td, esc } from './lib.js?v=6';
+import { pairs, loadSite, getMaster, meta, open, td, esc } from './lib.js?v=6';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 addEventListener('hashchange', () => location.reload());
@@ -14,11 +14,12 @@ else try {
   // The interactive one has meta.variantOf = id of the main (simple) one.
   const all = site.projects.filter(x => x.category === 'school' && !x.hidden);
   const metas = Object.fromEntries(await Promise.all(all.map(async x => [x.id, x.id === p.id ? m : await meta(mk, x).catch(() => ({}))])));
-  const mainId = m.variantOf && metas[m.variantOf] ? m.variantOf : p.id, other = all.find(x => x.id !== p.id && (x.id === mainId || metas[x.id].variantOf === mainId));
+  const tw = pairs(all.map(x => ({ id: x.id, ...metas[x.id] })));
+  const mainId = tw.get(p.id) || p.id, other = all.find(x => x.id !== p.id && (x.id === mainId || tw.get(x.id) === mainId));
   if (other) {
     const onMain = p.id === mainId;
     if (onMain && localStorage.getItem('vmode') === 'i') { location.hash = other.id; await new Promise(() => {}); } // remembered choice: open the interactive one
-    const b = $('vs'); b.hidden = false; b.textContent = onMain ? '🎯 Interattiva' : '📋 Semplice';
+    const b = $('vs'); b.hidden = false; b.textContent = onMain ? '🌐 Sito interattivo' : '📖 Guida studio';
     b.onclick = () => { localStorage.setItem('vmode', onMain ? 'i' : 's'); location.hash = other.id; };
   }
   document.title = $('t').textContent = m.title;

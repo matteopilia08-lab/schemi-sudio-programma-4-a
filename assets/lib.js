@@ -54,3 +54,15 @@ export const subjectOf = p => p.subject || (p.desc?.includes(' · ') ? p.desc.sp
 const mins = m => m >= 60 ? `~${Math.round(m / 30) / 2} h`.replace('.', ',') : `~${m} min`;
 export const lenTag = p => p.use ? `(${p.use === 'ripasso' ? '⚡ per ripassare' : '📖 per studiare'}${p.min ? ' · ' + mins(p.min) : ''})` : '';
 export const card = (p, href) => `<a class="card" href="${esc(href)}"><div class="icon">${esc(p.icon || '📄')}</div><h2>${esc(p.title)}</h2><p>${esc(p.desc)}</p>${p.use ? `<p class="len ${p.use === 'ripasso' ? 'r' : ''}">${esc(lenTag(p))}</p>` : ''}</a>`;
+
+// Pairs a guide with its interactive site, so they show as ONE card. Returns Map(siteId -> guideId).
+// Explicit: meta.variantOf. Automatic: a "sito"/"interattivo" entry next to a guide whose id starts the same (donatello-sito + donatello-guida).
+export function pairs(list) {
+  const out = new Map(), isSite = x => /sito|interattiv/i.test(x.id + ' ' + (x.title || '')), stem = x => x.id.split('-')[0];
+  for (const x of list) {
+    if (x.variantOf && list.some(y => y.id === x.variantOf)) { out.set(x.id, x.variantOf); continue; }
+    if (!isSite(x)) continue;
+    const base = list.find(y => y !== x && !isSite(y) && stem(y) === stem(x)); if (base) out.set(x.id, base.id);
+  }
+  return out;
+}

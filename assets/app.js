@@ -1,6 +1,6 @@
 import { loadGuides, rank, snippet } from './search.js?v=6';
 import { mountAssistant } from './assistant.js?v=6';
-import { loadSite, getMaster, unlockWith, remember, forget, rawKey, meta, card, subjectOf, esc, randStr, fmtKey } from './lib.js?v=6';
+import { pairs, loadSite, getMaster, unlockWith, remember, forget, rawKey, meta, card, subjectOf, esc, randStr, fmtKey } from './lib.js?v=6';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 document.title = $('title').textContent = site.title;
@@ -18,8 +18,7 @@ async function showHome(mk) {
   const who = localStorage.getItem('who');
   $('hello').textContent = who ? `Ciao ${who.split(' ')[0]}! 👋` : 'Ciao! 👋';
   const items = await Promise.all(site.projects.filter(p => p.category === 'school' && !p.hidden).map(async p => ({ ...await meta(mk, p), id: p.id })));
-  const mains = new Set(items.map(x => x.id)); // the interactive twin of a guide is reached from the guide's own button
-  items.splice(0, items.length, ...items.filter(x => !(x.variantOf && mains.has(x.variantOf))));
+  const tw = pairs(items); items.splice(0, items.length, ...items.filter(x => !tw.has(x.id))); // the interactive site is reached from the guide's own button
   // One folder per subject (from the guide's "Materia"); studio guides first, then ripasso.
   const groups = {};
   for (const p of items) {

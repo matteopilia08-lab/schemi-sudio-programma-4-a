@@ -1,6 +1,6 @@
 // Full-text search over the school guides. Files are decrypted in the browser, only when first needed,
 // and the text is kept in memory (never stored).
-import { meta, open, td, esc, subjectOf } from './lib.js?v=6';
+import { pairs, meta, open, td, esc, subjectOf } from './lib.js?v=6';
 export const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export function textOf(html) {
   const d = new DOMParser().parseFromString(html, 'text/html');
@@ -11,13 +11,12 @@ let cache;
 export function loadGuides(site, mk) {
   return cache ||= Promise.all(site.projects.filter(p => p.category === 'school' && !p.hidden).map(async p => {
     const m = await meta(mk, p); let text = '';
-    if (m.variantOf) return null; // the interactive twin has the same content
     if (m.type === 'text/html') try {
       const res = await fetch(p.path + '?v=' + (p.v || 1), { cache: 'no-store' });
       text = textOf(td.decode(await open(mk, new Uint8Array(await res.arrayBuffer()))));
     } catch (e) { console.error(e); }
-    return { id: p.id, title: m.title, subject: subjectOf(m), desc: m.desc || '', text, n: norm(m.title + ' ' + m.desc + ' ' + subjectOf(m) + ' ' + text), nt: norm(m.title) };
-  })).then(a => a.filter(Boolean));
+    return { id: p.id, title: m.title, variantOf: m.variantOf, subject: subjectOf(m), desc: m.desc || '', text, n: norm(m.title + ' ' + m.desc + ' ' + subjectOf(m) + ' ' + text), nt: norm(m.title) };
+  })).then(a => { const tw = pairs(a); return a.filter(g => !tw.has(g.id)); }); // the interactive twin repeats the same content
 }
 const terms = q => norm(q).split(/[^a-z0-9]+/).filter(t => t.length > 1);
 const count = (h, t) => { let c = 0, i = -1; while ((i = h.indexOf(t, i + 1)) >= 0) c++; return c; };
