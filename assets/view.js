@@ -1,5 +1,4 @@
 import { textOf } from './search.js?v=7';
-import { mountAssistant } from './assistant.js?v=7';
 import { pairs, loadSite, getMaster, meta, open, td, esc, isPlain } from './lib.js?v=7';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
@@ -27,7 +26,6 @@ else try {
   const res = await fetch(p.path + '?v=' + (p.v || 1), { cache: 'no-store' });
   let bytes = new Uint8Array(await res.arrayBuffer()); if (priv) bytes = await open(mk, bytes);
   const gtext = m.type === 'text/html' ? textOf(td.decode(bytes)) : '';
-  mountAssistant(async () => ({ label: m.title, text: gtext || '(Questo file non ha testo leggibile.)' }));
   const url = URL.createObjectURL(new Blob([bytes], { type: m.type }));
   Object.assign($('dl'), { href: url, download: m.name, hidden: false, title: 'Download' });
   if (m.type === 'text/html') {

@@ -1,5 +1,4 @@
 import { loadGuides, rank, snippet } from './search.js?v=7';
-import { mountAssistant } from './assistant.js?v=7';
 import { userLogin, userStillOk, pairs, loadSite, getMaster, meta, card, subjectOf, esc, isPlain } from './lib.js?v=7';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
@@ -42,10 +41,6 @@ $('sq').oninput = () => { clearTimeout(st); st = setTimeout(async () => {
   if ($('sq').value.trim() !== q) return;
   $('sres').innerHTML = hits.map(g => `<a class="hit" href="view.html#${esc(g.id)}"><b>${esc(g.title)}</b><span>📁 ${esc(g.subject)}</span><p>${snippet(g, q)}</p></a>`).join('') || '<p class="muted">Nessun risultato.</p>';
 }, 250); };
-mountAssistant(async q => { // the assistant reads the 2 guides that best match the question
-  const gs = await loadGuides(site), top = rank(gs, q, false).slice(0, 2);
-  return { label: top.map(g => g.title).join(' + ') || 'tutte le guide', text: (top.length ? top : gs.slice(0, 2)).map(g => `# ${g.title}\n${g.text}`).join('\n\n') };
-});
 
 // 🔒 Personal: private (encrypted). Shown only on the PC where the admin ticked "Remember this PC".
 try {
