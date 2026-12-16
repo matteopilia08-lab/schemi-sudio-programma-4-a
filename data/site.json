@@ -4,7 +4,7 @@
   "repo": "matteopilia08-lab/schemi-sudio-programma-4-a",
   "school": {
     "visible": true,
-    "locked": true
+    "locked": false
   },
   "openKey": null,
   "check": "R7sO8XC+HPSKNUYtPbNRb66KdERmYqn5c1VQtFW/",
@@ -13,78 +13,7 @@
     "token": "ZJigYlmnSkG9sR1DV1cy+Uab6YYdKVEjbd53gGpIHWKUdz7ys6P8oUaBSyqoYwwUlZVaU4WsgGYUxFRHaXxVGxUl5OV5D6u2sYqyoQ700YWKGU3vUEk7wpswejvJqmjx8GaPZSvCGCy33FGCNl+FJhBP9gT9L4aeiQ==",
     "master": "jOxjUCTI4HV2isyMR/f6+WmzM3YDpiGJh/HbjBv2eEayA0yG2QnZmtLQSOB4/IzRWIvpKufi3MnCK016"
   },
-  "passkeys": [
-    {
-      "id": "2XFV",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "FKJnLAhQf3uvy/cqfUCSxZMnLbHlk/WBuu1uzLst6OdFLY4TsGsdKa8BG+o=",
-      "salt": "3hGYAUDBGDpyaGXIDuPk9Q==",
-      "wrapped": "/pt10iJSoFsZxGTX+0Kx9+CfbxIAqesbk201sOi4s+wVG+2m7IVhtJYcfFGJAMzCxSeUOE27c8HH+QkR",
-      "n": "D+LONlFHPSfzM3ucaHvFn/bY5dK/IL/vRCwgIfgCBTzX5fY=",
-      "who": "Gc+c05jihqd+K7LzeC/ysAJt/5S2Ucs2uCnEbSH1ydphrUA="
-    },
-    {
-      "id": "CUVF",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "nBCVsh3bu8j6rL0+5tBtX3SgW4Seq3XVUAlzpcbr0XmnXk21m+UtQsSzcA0=",
-      "salt": "c2ECP17PC4szkB7ajqJj8g==",
-      "wrapped": "qHPw+xqHuCQeQ30NXC4C+jAFBTWuLwo3Y07zzlDIVeOpjS4nKbPivMGn0N9xjIiXrlIQUB5wSuQCn50/",
-      "n": "Zk1JIwN+3TqH4OAFekoW37u9+G+VO57dXr1jLabNCumsqLfd",
-      "who": "Tii3DEvc5KejbSGtvwuUPYK4bfJLUK5PnDpTRET1Y/g+FF5W"
-    },
-    {
-      "id": "56DQ",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "NCgK89vmV57Nzgrt7zoWxMUgn+J0FjnIVJ0F0nDjXRVKDkdL0iWDec5kS48=",
-      "salt": "zDFTtdvsDjCXV4sih+vItA==",
-      "wrapped": "YOFMgGaeknLT+S2Y3MYKqWThz8Go/w/s/g/JDNNJwaaJlxW3tpvzmgWItNg31beDi+qClwaQVVxo/d+N",
-      "n": "f9mJMLAvs+WD8tT0duO9XESlh9eBELPjKCzTAat+ywMf2e8=",
-      "who": "/KO6hCeD6EDXPqvKMrvQ++n5j/nFiH/PZeJfzUuxEI5JxlQ="
-    },
-    {
-      "id": "M8RS",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "i4XvQu761eZBakOOOSvt+Dk/g+OhXMalec5bZMyrqI6OGeTt+WEtYzMscJs=",
-      "n": "nqcaKWjJCmloDSm8mY5E2Skz99jROA5A/X+wfJ6ZFN6RKQ==",
-      "salt": "IyJaClj/vw6VWthr7q4s3g==",
-      "wrapped": "2zQrPcoEQ7jFcs6AGvd0ONekGfezaUP2OtyZfjVHDw9fKAGc+xZoYIFRcS+diRjU8YncO4joHb9IW1+N",
-      "who": "8EwhxBM5dX4vS2nVkGi3jVHNoJWcf0+fLI0JvWu4/J3ApQ=="
-    },
-    {
-      "id": "Z8S8",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "S9nO7LeA4NtZsxKedR0e/Hs7+8/QNtXY+tozi4rjJrhe0ng8x5udOFEWZO4=",
-      "n": "mIeDaUsm3+dVnXenXmg7EMI7Mnn2gUcv92HqHkmPXVcx",
-      "salt": "NkmhEv6WGTvBBfn8xV9Y6Q==",
-      "wrapped": "gUZlBur/YnxSsbqbbizfpgRpNPA5ab4oKm42Xyepes1tNDYqUEgfFPpej1e/hfvbkZsWeBuvtU6fjAsm",
-      "who": "sS5icikc8Uq/lvwfvdi293kpz24Gz4NEZo6EGOpjksNK"
-    },
-    {
-      "id": "5PQV",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "uYs1vI2+nz4Trf9Gdth8DOKd/yWCoN7mK16202b044TsEi2OIqmsjk86Lh0=",
-      "n": "63/B3DtuEMS8t4I/UhmzGGuLX8BUb23asOOS7jsg/S4n",
-      "salt": "ZDdVQQXhzW8wWbeg9dg2CQ==",
-      "wrapped": "M6KJ320MkUyDXF1PSGJApGaBr3MGqdNR+SqSK4V5TefRZS6PuwhwmpbjeKMxfE/NupH6/JrjLZtCkGG6",
-      "who": "vqjmRBuUl96iNsMGedMMsN7lw5MWABq15FMFx6+ILAyk"
-    },
-    {
-      "id": "AFYT",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "SLxXs8FkwaotTLwagDomd+mD3MK/M/lo5ZOZgWwSMDmYYyils7zeEz5et/o=",
-      "n": "yAzkDQNj5dDLTY3zTmeGyFNw4QRIqaSLU6DD4U3yIxbDyeXzxw==",
-      "salt": "bjWn5w+GV1youNm1XUkNBw==",
-      "wrapped": "4dEn2OdWEAixfGWsj3rLJ90L4jwWDjAZijs0WYuCF+MTtIY2g8pGjSDHVz4goeAStA1EAJUiW0UsflOl",
-      "who": "KTLWPKpdbW1S5rfuza8FVpIiRQfWDPiO48S6u6rD2ccNqD5VUA=="
-    }
-  ],
+  "passkeys": [],
   "projects": [
     {
       "id": "seicento",
