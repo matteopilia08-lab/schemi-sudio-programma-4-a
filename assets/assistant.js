@@ -1,5 +1,5 @@
 // Small AI helper: the student connects their own API key (kept only on this device) and asks about the guide.
-import { esc } from './lib.js?v=10';
+import { esc } from './lib.js?v=11';
 const PROV = {
   anthropic: { name: 'Claude (Anthropic)', model: 'claude-haiku-5-5', hint: 'sk-ant-…' },
   openai: { name: 'OpenAI', model: 'gpt-4o-mini', hint: 'sk-…' },

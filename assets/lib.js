@@ -147,9 +147,33 @@ export function deviceInfo() {
     app: mm('(display-mode: standalone)') || navigator.standalone === true ? 1 : 0, dark: mm('(prefers-color-scheme: dark)') ? 1 : 0,
     net: navigator.connection?.effectiveType || '' };
 }
-export function logAccess(site, name, where) {
+// Messages are encrypted for Admin only (ECDH P-256 + AES-GCM to the public key site.logKey.pub): the topic name is
+// public, so ntfy and anyone reading the topic see only "e1:<base64>". Admin holds the private key, sealed with its master key.
+const EC = { name: 'ECDH', namedCurve: 'P-256' };
+export async function sealLog(site, text) {
+  const pub = await crypto.subtle.importKey('raw', fromB64(site.logKey.pub), EC, false, []);
+  const eph = await crypto.subtle.generateKey(EC, false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const epub = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey)), ct = await seal(k, te.encode(text));
+  const out = new Uint8Array(epub.length + ct.length); out.set(epub); out.set(ct, epub.length);
+  return 'e1:' + toB64(out);
+}
+// Returns the text, or null if the message isn't one of ours (plain text, garbage, wrong key).
+export async function openLog(priv, msg) {
+  if (typeof msg !== 'string' || !msg.startsWith('e1:')) return null;
+  try {
+    const b = fromB64(msg.slice(3)), epub = await crypto.subtle.importKey('raw', b.subarray(0, 65), EC, false, []);
+    const k = await crypto.subtle.deriveKey({ name: 'ECDH', public: epub }, priv, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return td.decode(await open(k, b.subarray(65)));
+  } catch { return null; }
+}
+// Resolves once the request is on its way (never rejects): await it before navigating away, so the visit isn't lost.
+export async function logAccess(site, name, where) {
   sessionStorage.setItem('logged', '1');
-  if (!site.logTopic) return;
-  let d = ''; try { d = '\n' + JSON.stringify(deviceInfo()); } catch {}
-  try { fetch('https://ntfy.sh/' + site.logTopic, { method: 'POST', body: `${normName(name)} · ${where || pageLabel(site)}${d}`, keepalive: true, mode: 'no-cors' }).catch(() => {}); } catch {}
+  if (!site.logTopic || !site.logKey?.pub) return; // no key yet: Admin creates it at its next login
+  try {
+    let d = ''; try { d = '\n' + JSON.stringify(deviceInfo()); } catch {}
+    const body = await Promise.race([sealLog(site, `${normName(name)} · ${where || pageLabel(site)}${d}`), new Promise((_, no) => setTimeout(no, 1500))]);
+    fetch('https://ntfy.sh/' + site.logTopic, { method: 'POST', body, keepalive: true, mode: 'no-cors' }).catch(() => {});
+  } catch {}
 }

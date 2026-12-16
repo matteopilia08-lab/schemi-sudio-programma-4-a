@@ -1,4 +1,4 @@
-import * as L from './lib.js?v=10';
+import * as L from './lib.js?v=11';
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
 const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
@@ -115,6 +115,7 @@ $('setup').onsubmit = busy(async () => {
   site.admin = { salt: b64(salt), token: await sealB(akey, te.encode(token)), master: await sealB(akey, master) };
   site.check ||= await sealB(mkey, te.encode('ok'));
   await saveSite('Admin setup');
+  await ensureLogKey();
   enter();
 });
 
@@ -131,6 +132,7 @@ async function loginWith(k) {
   site = await loadFresh();
   master = await openB(akey, site.admin.master); mkey = await L.rawKey(master);
   await migrateLegacy();
+  await ensureLogKey();
   $('pw').value = '';
   enter();
 }
@@ -238,10 +240,12 @@ $('tokf').onsubmit = busy(async () => {
   site.admin.token = await sealB(akey, te.encode(token)); await saveSite('Replace token'); $('tokf').reset();
 });
 
-$('af').onsubmit = busy(async () => { site.access = await L.makeAccess($('apw').value); await saveSite('Change class password'); $('af').reset(); render(); });
+const MINPW = 8; // the hash is public: a short password is found offline in seconds
+const strong = (v, what) => { if (v.trim().length < MINPW || /^\d+$/.test(v.trim())) throw new Error(`${what}: almeno ${MINPW} caratteri e non solo numeri (es. 3 parole).`); };
+$('af').onsubmit = busy(async () => { strong($('apw').value, 'Password della classe'); site.access = await L.makeAccess($('apw').value); await saveSite('Change class password'); $('af').reset(); render(); });
 $('aoff').onclick = busy(async () => { if (!confirm('Turn off login? Anyone will be able to open the site.')) return; delete site.access; await saveSite('Turn class login off'); render(); });
 $('cf').onsubmit = busy(async () => {
-  const c = $('cc').value.trim(); site.code = await L.makeAccess(c); await saveSite('Set free code'); $('cf').reset(); render();
+  const c = $('cc').value.trim(); strong(c, 'Codice'); site.code = await L.makeAccess(c); await saveSite('Set free code'); $('cf').reset(); render();
   const link = new URL('accesso.html?c=' + encodeURIComponent(c), location.href).href;
   $('clink').hidden = false; $('clink').innerHTML = `Link: <a href="${L.esc(link)}" target="_blank">${L.esc(link)}</a> <button type="button" class="small" id="ccopy">📋 Copy</button>`;
   $('ccopy').onclick = () => navigator.clipboard.writeText(link).then(() => $('ccopy').textContent = '✅ Copied');
@@ -260,20 +264,54 @@ $('blist').onclick = busy(async e => { const b = e.target.closest('button[data-u
 
 // ---------- access log ----------
 // New entries come from ntfy.sh (it keeps them 12 h); every time Admin opens they are merged into data/accessi.bin (encrypted).
-let accLog = null, logErr = '';
+let accLog = null, logErr = '', logPriv = null;
+// Key pair for the encrypted log: public half in site.json (classmates encrypt with it), private half sealed with the master key.
+async function ensureLogKey() {
+  if (!site.logTopic || site.logKey) return;
+  const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+  site.logKey = { pub: b64(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey))), priv: await sealB(mkey, new Uint8Array(await crypto.subtle.exportKey('pkcs8', kp.privateKey))), since: Math.floor(Date.now() / 1000) };
+  await saveSite('Encrypt the access log');
+}
+const getLogPriv = async () => logPriv ||= crypto.subtle.importKey('pkcs8', await openB(mkey, site.logKey.priv), { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+// Anyone can post to the topic, so every entry is reduced to known fields with sane types and lengths.
+const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
+const num = x => Number.isFinite(+x) && +x > 0 ? Math.round(+x * 10) / 10 : 0;
+function cleanDev(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  return { t: str(d.t, 12) || '?', os: str(d.os, 40) || '?', b: str(d.b, 40) || '?', w: num(d.w), h: num(d.h), r: num(d.r), vw: num(d.vw), l: str(d.l, 20), app: d.app ? 1 : 0, dark: d.dark ? 1 : 0, net: str(d.net, 10) };
+}
+function cleanEntry(x) {
+  if (!x || typeof x !== 'object' || !str(x.id, 40) || !num(x.t)) return null;
+  const d = cleanDev(x.d);
+  return { id: str(x.id, 40), t: num(x.t), n: str(x.n, 80) || '?', p: str(x.p, 120), ...(d ? { d } : {}) };
+}
+// "name · page" + optional device JSON on the next line.
+function parseMsg(id, time, text) {
+  const lines = text.split('\n'), head = lines[0], i = head.indexOf(' · ');
+  let d; try { if (lines.length > 1) d = JSON.parse(lines.slice(1).join('\n')); } catch {}
+  return cleanEntry({ id, t: time, n: i < 0 ? head : head.slice(0, i), p: i < 0 ? '' : head.slice(i + 3), d });
+}
+async function readTopic() {
+  const r = await fetch(`https://ntfy.sh/${site.logTopic}/json?poll=1&since=all`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 429 ? ' (troppe richieste, riprova tra un minuto)' : ''));
+  const msgs = (await r.text()).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(m => m?.event === 'message' && typeof m.message === 'string');
+  const priv = site.logKey && await getLogPriv(), out = [];
+  for (const m of msgs) {
+    let text = priv && await L.openLog(priv, m.message);
+    // Plain-text messages are only trusted if sent before the log was encrypted (ntfy sets the time, not the sender).
+    if (text == null && !m.message.startsWith('e1:') && (!site.logKey || m.time < site.logKey.since)) text = m.message;
+    const e = text != null && parseMsg(m.id, m.time, text); if (e) out.push(e);
+  }
+  return out;
+}
 async function loadLog() {
   let old = []; // read through the API (Pages may still serve an old copy); if that fails, never overwrite
   if (await getSha('data/accessi.bin')) old = JSON.parse(td.decode(await L.open(mkey, await getRaw('data/accessi.bin'))));
+  old = Array.isArray(old) ? old.map(cleanEntry).filter(Boolean) : [];
   let fresh = []; logErr = '';
   if (site.logTopic) try {
-    const r = await fetch(`https://ntfy.sh/${site.logTopic}/json?poll=1&since=all`, { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 429 ? ' (troppe richieste, riprova tra un minuto)' : ''));
-    const t = await r.text();
-    fresh = t.split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message').map(m => {
-      const [head, dev] = [m.message.split('\n')[0], m.message.split('\n').slice(1).join('\n')], i = head.indexOf(' · ');
-      let d; try { if (dev) d = JSON.parse(dev); } catch {}
-      return { id: m.id, t: m.time, n: i < 0 ? head : head.slice(0, i), p: i < 0 ? '' : head.slice(i + 3), ...(d ? { d } : {}) };
-    });
+    if (!site.logKey) throw new Error('chiave del registro mancante: esci e rientra in Admin');
+    fresh = await readTopic();
   } catch (e) { console.warn('ntfy', e); logErr = e.message === 'Failed to fetch' ? 'ntfy.sh non raggiungibile da questo browser (rete, blocco pubblicità o estensione)' : e.message; }
   const seen = new Set(old.map(x => x.id)), add = fresh.filter(x => !seen.has(x.id));
   accLog = [...old, ...add].sort((a, b) => b.t - a.t).slice(0, 1000);
@@ -311,14 +349,13 @@ async function renderLog() {
 $('ltest').onclick = async () => {
   const out = $('ltres'); out.hidden = false; out.textContent = 'Provo…';
   if (!site.logTopic) { out.textContent = '⚠️ Registro non attivo (manca logTopic in data/site.json).'; return; }
-  const url = 'https://ntfy.sh/' + site.logTopic, mark = '🧪 Test ' + Math.random().toString(36).slice(2, 6);
+  if (!site.logKey) { out.textContent = '⚠️ Chiave del registro mancante: esci e rientra in Admin.'; return; }
+  const mark = '🧪 Test ' + Math.random().toString(36).slice(2, 6);
   let send, read;
-  try { const r = await fetch(url, { method: 'POST', body: `${mark} · Prova registro\n${JSON.stringify(L.deviceInfo())}` }); send = r.ok ? '✅ invio ok' : `❌ invio: HTTP ${r.status} ${await r.text().catch(() => '')}`; }
+  try { const r = await fetch('https://ntfy.sh/' + site.logTopic, { method: 'POST', body: await L.sealLog(site, `${mark} · Prova registro\n${JSON.stringify(L.deviceInfo())}`) }); send = r.ok ? '✅ invio ok (cifrato)' : `❌ invio: HTTP ${r.status} ${await r.text().catch(() => '')}`; }
   catch (e) { send = '❌ invio fallito: ntfy.sh non raggiungibile (' + e.message + ')'; }
-  try { const r = await fetch(url + '/json?poll=1&since=all', { cache: 'no-store' }), t = r.ok ? await r.text() : '';
-    const n = t.split('\n').filter(l => l.includes('"event":"message"')).length;
-    read = !r.ok ? `❌ lettura: HTTP ${r.status}` : t.includes(mark) ? `✅ lettura ok (${n} messaggi nelle ultime 12 h)` : `❌ il test non risulta nel registro (${n} messaggi letti)`; }
-  catch (e) { read = '❌ lettura fallita (' + e.message + ')'; }
+  try { const got = await readTopic(); read = got.some(x => x.n === mark) ? `✅ lettura e decifratura ok (${got.length} messaggi nelle ultime 12 h)` : `❌ il test non risulta nel registro (${got.length} messaggi letti)`; }
+  catch (e) { read = '❌ lettura fallita (' + (e.message === 'Failed to fetch' ? 'ntfy.sh non raggiungibile' : e.message) + ')'; }
   out.textContent = send + ' · ' + read;
   renderLog().catch(() => {});
 };

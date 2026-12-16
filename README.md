@@ -21,6 +21,15 @@ Live at: https://matteopilia08-lab.github.io/schemi-sudio-programma-4-a/
 - **Block (shadowban)**: Admin → Classmates → Blocked names. They're never told: they get logged out and the right password just says "Password sbagliata", even with another name on the same device. Unblock to let them back.
 - **Free code**: Admin → Classmates → Free code. Always valid, no name or class password needed, unaffected by password changes and blocks. Share the link it gives you (`accesso.html?c=CODE`) or type the code in the password box. Change/remove it to cut those people off.
 
+## Access log
+- Each login/visit is sent to a ntfy.sh topic **encrypted** (ECDH P-256 + AES-GCM) with a public key from `data/site.json`; only Admin holds the private key. The topic name is public, so anyone could still post junk: Admin ignores anything it can't decrypt and checks every field.
+- ntfy keeps messages 12 h: open Admin → Classmates at least once every 12 h, it saves them encrypted in `data/accessi.bin`.
+- "🧪 Prova registro" sends a test and reads it back, to see if ntfy.sh works from your device.
+
+## Security limits (read this)
+- The class login is a **soft gate**: it runs in the browser, and the guides in `school/` are public files that anyone with the direct link can open.
+- The class password and free code hashes are public in `data/site.json`: use **at least 8 characters, not only numbers** (Admin enforces it). A short PIN is found in seconds.
+
 ## How it works
 - **Personal** files are public.
 - **High school** files are encrypted (AES-256) in the browser before upload. Only a valid passkey can decrypt them; the raw files and titles on GitHub are unreadable.

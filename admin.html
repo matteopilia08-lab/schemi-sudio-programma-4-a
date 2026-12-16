@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin</title>
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body>
 <div class="wrap">
@@ -66,14 +66,14 @@
     <form id="af" class="panel">
       <h3>🔑 Class password</h3>
       <p class="muted" id="astate"></p>
-      <label>New class password</label><input id="apw" required>
+      <label>New class password (almeno 8 caratteri, non solo numeri: es. 3 parole)</label><input id="apw" required minlength="8">
       <p><button>Save</button> <button type="button" id="aoff" class="ghost">Turn login off</button></p>
       <p class="muted">Changing it logs everyone out. Your admin password also works on the login page and opens Admin.</p>
     </form>
     <form id="cf" class="panel">
       <h3>🎟 Free code (always valid, no login)</h3>
       <p class="muted" id="cstate"></p>
-      <div class="row"><div><input id="cc" placeholder="New code, e.g. VIP-2026" required minlength="4"></div><div style="flex:0 0 auto"><button>Set</button></div></div>
+      <div class="row"><div><input id="cc" placeholder="New code, e.g. VIP-ESTATE-2026" required minlength="8"></div><div style="flex:0 0 auto"><button>Set</button></div></div>
       <p id="clink" class="muted" hidden></p>
       <p><button type="button" id="coff" class="ghost small">Remove code</button></p>
       <p class="muted">Anyone with the code or its link gets straight in: no name, no class password. Changing the class password or blocking names doesn't affect it. Changing or removing the code logs those people out.</p>
@@ -86,7 +86,7 @@
     </div>
     <div class="panel">
       <h3>📊 Dispositivi usati</h3>
-      <p class="muted">Per ottimizzare il sito: tipo, sistema, browser, dimensione schermo. Nessun IP né dato personale.</p>
+      <p class="muted">Per ottimizzare il sito: tipo, sistema, browser, dimensione schermo. Nessun IP. Il registro viaggia cifrato: solo tu lo leggi.</p>
       <div id="dstats"></div>
     </div>
     <form id="bf" class="panel">
@@ -124,6 +124,6 @@
 </div>
 </div>
 <div id="status"></div>
-<script type="module" src="assets/admin.js?v=10"></script>
+<script type="module" src="assets/admin.js?v=11"></script>
 </body>
 </html>
