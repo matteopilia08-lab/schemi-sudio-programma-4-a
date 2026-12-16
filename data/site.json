@@ -154,5 +154,10 @@
   "code": {
     "salt": "ZgzVXiPU5A7vaIBSLRxrtw==",
     "hash": "mCDCaJJXyt5NGnsJ00kQUKkP2PO7wGmgJe0lIoabxxc="
+  },
+  "logKey": {
+    "pub": "BJfnWaC15UN4x2q1WpqjlVEWKBKZY2QTf2nTe3ixKUVyz5U51RvubsPkBdR3R393jdXz/4NGi37Pf5ksSzOr5F8=",
+    "priv": "9zDOzRZedeTXbf4kvrkWyTUMAMjvtK4i/MgRiryDJ9RSPUOrmfqrEmEcAPGY1ikC6O04Vj7d2ddRvqpGV3ItaxdVSbishhSf3LvJ+2KpeLjHtsWrcxhDfpMBDHWNpFiCt5/ZNwu0C8Og6Ytz3S7b1R/eWiDZHc+4lmA1pAiMLEi1L/ixXkPAD7I8DXjuHdqL6C0wOeaav04CA6wVE5OllphdzYmhCw==",
+    "since": 1797452912
   }
 }
