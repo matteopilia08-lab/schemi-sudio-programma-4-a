@@ -4,7 +4,7 @@
   "repo": "matteopilia08-lab/schemi-sudio-programma-4-a",
   "school": {
     "visible": true,
-    "locked": true
+    "locked": false
   },
   "openKey": null,
   "check": "R7sO8XC+HPSKNUYtPbNRb66KdERmYqn5c1VQtFW/",
@@ -13,121 +13,93 @@
     "token": "ZJigYlmnSkG9sR1DV1cy+Uab6YYdKVEjbd53gGpIHWKUdz7ys6P8oUaBSyqoYwwUlZVaU4WsgGYUxFRHaXxVGxUl5OV5D6u2sYqyoQ700YWKGU3vUEk7wpswejvJqmjx8GaPZSvCGCy33FGCNl+FJhBP9gT9L4aeiQ==",
     "master": "jOxjUCTI4HV2isyMR/f6+WmzM3YDpiGJh/HbjBv2eEayA0yG2QnZmtLQSOB4/IzRWIvpKufi3MnCK016"
   },
-  "passkeys": [
-    {
-      "id": "2XFV",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "FKJnLAhQf3uvy/cqfUCSxZMnLbHlk/WBuu1uzLst6OdFLY4TsGsdKa8BG+o=",
-      "salt": "3hGYAUDBGDpyaGXIDuPk9Q==",
-      "wrapped": "/pt10iJSoFsZxGTX+0Kx9+CfbxIAqesbk201sOi4s+wVG+2m7IVhtJYcfFGJAMzCxSeUOE27c8HH+QkR",
-      "n": "D+LONlFHPSfzM3ucaHvFn/bY5dK/IL/vRCwgIfgCBTzX5fY=",
-      "who": "Gc+c05jihqd+K7LzeC/ysAJt/5S2Ucs2uCnEbSH1ydphrUA="
-    },
-    {
-      "id": "CUVF",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "nBCVsh3bu8j6rL0+5tBtX3SgW4Seq3XVUAlzpcbr0XmnXk21m+UtQsSzcA0=",
-      "salt": "c2ECP17PC4szkB7ajqJj8g==",
-      "wrapped": "qHPw+xqHuCQeQ30NXC4C+jAFBTWuLwo3Y07zzlDIVeOpjS4nKbPivMGn0N9xjIiXrlIQUB5wSuQCn50/",
-      "n": "Zk1JIwN+3TqH4OAFekoW37u9+G+VO57dXr1jLabNCumsqLfd",
-      "who": "Tii3DEvc5KejbSGtvwuUPYK4bfJLUK5PnDpTRET1Y/g+FF5W"
-    },
-    {
-      "id": "56DQ",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "NCgK89vmV57Nzgrt7zoWxMUgn+J0FjnIVJ0F0nDjXRVKDkdL0iWDec5kS48=",
-      "salt": "zDFTtdvsDjCXV4sih+vItA==",
-      "wrapped": "YOFMgGaeknLT+S2Y3MYKqWThz8Go/w/s/g/JDNNJwaaJlxW3tpvzmgWItNg31beDi+qClwaQVVxo/d+N",
-      "n": "f9mJMLAvs+WD8tT0duO9XESlh9eBELPjKCzTAat+ywMf2e8=",
-      "who": "/KO6hCeD6EDXPqvKMrvQ++n5j/nFiH/PZeJfzUuxEI5JxlQ="
-    },
-    {
-      "id": "M8RS",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "i4XvQu761eZBakOOOSvt+Dk/g+OhXMalec5bZMyrqI6OGeTt+WEtYzMscJs=",
-      "n": "nqcaKWjJCmloDSm8mY5E2Skz99jROA5A/X+wfJ6ZFN6RKQ==",
-      "salt": "IyJaClj/vw6VWthr7q4s3g==",
-      "wrapped": "2zQrPcoEQ7jFcs6AGvd0ONekGfezaUP2OtyZfjVHDw9fKAGc+xZoYIFRcS+diRjU8YncO4joHb9IW1+N",
-      "who": "8EwhxBM5dX4vS2nVkGi3jVHNoJWcf0+fLI0JvWu4/J3ApQ=="
-    },
-    {
-      "id": "Z8S8",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "S9nO7LeA4NtZsxKedR0e/Hs7+8/QNtXY+tozi4rjJrhe0ng8x5udOFEWZO4=",
-      "n": "mIeDaUsm3+dVnXenXmg7EMI7Mnn2gUcv92HqHkmPXVcx",
-      "salt": "NkmhEv6WGTvBBfn8xV9Y6Q==",
-      "wrapped": "gUZlBur/YnxSsbqbbizfpgRpNPA5ab4oKm42Xyepes1tNDYqUEgfFPpej1e/hfvbkZsWeBuvtU6fjAsm",
-      "who": "sS5icikc8Uq/lvwfvdi293kpz24Gz4NEZo6EGOpjksNK"
-    },
-    {
-      "id": "5PQV",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "uYs1vI2+nz4Trf9Gdth8DOKd/yWCoN7mK16202b044TsEi2OIqmsjk86Lh0=",
-      "n": "63/B3DtuEMS8t4I/UhmzGGuLX8BUb23asOOS7jsg/S4n",
-      "salt": "ZDdVQQXhzW8wWbeg9dg2CQ==",
-      "wrapped": "M6KJ320MkUyDXF1PSGJApGaBr3MGqdNR+SqSK4V5TefRZS6PuwhwmpbjeKMxfE/NupH6/JrjLZtCkGG6",
-      "who": "vqjmRBuUl96iNsMGedMMsN7lw5MWABq15FMFx6+ILAyk"
-    },
-    {
-      "id": "AFYT",
-      "active": true,
-      "created": "2026-12-16",
-      "secret": "SLxXs8FkwaotTLwagDomd+mD3MK/M/lo5ZOZgWwSMDmYYyils7zeEz5et/o=",
-      "n": "yAzkDQNj5dDLTY3zTmeGyFNw4QRIqaSLU6DD4U3yIxbDyeXzxw==",
-      "salt": "bjWn5w+GV1youNm1XUkNBw==",
-      "wrapped": "4dEn2OdWEAixfGWsj3rLJ90L4jwWDjAZijs0WYuCF+MTtIY2g8pGjSDHVz4goeAStA1EAJUiW0UsflOl",
-      "who": "KTLWPKpdbW1S5rfuza8FVpIiRQfWDPiO48S6u6rD2ccNqD5VUA=="
-    }
-  ],
+  "passkeys": [],
   "projects": [
     {
       "id": "seicento",
+      "v": 2,
       "category": "school",
-      "path": "school/seicento.bin",
-      "v": 1,
-      "meta": "KPXTex0Rp+TTWeNK3raYMzOMLsb98P3yfEAPRA1aZNZxAmRzeI/q5bfoOAMfdZdV6Sab4IyvmOn2ZHIuPKfGiWUiKQbSCRUCoNJSV2nqu+VszCUQYotcXsI2O3jmUU6CQjB2pWiDLjxXKhAB5a6lOTQ22nS8CLZfC81Tw9y3Ij40nyjEFtBBWEFFRobEA4yZEzPsfDs1VTBG6q21ytmQbXWAJtGf6uTQulgmmCnN6xnf3yJZ7UqSbC76Nb3dAnZbjRbtKHm+VCvvvn51zKE7mIzBs0TkZhAV0RlfpAKqiR0="
+      "path": "school/storia/seicento.html",
+      "title": "Il Seicento: Inghilterra, Russia, Ottomani e Luigi XIV",
+      "desc": "versione più recente",
+      "icon": "👑",
+      "subject": "Storia",
+      "use": "studio",
+      "min": 30,
+      "name": "seicento.html",
+      "type": "text/html"
     },
     {
       "id": "seicento-ieri",
+      "hidden": true,
+      "v": 2,
       "category": "school",
-      "path": "school/seicento-ieri.bin",
-      "v": 1,
-      "meta": "s2E8s3wY2hPc9+njIRAWcXFM+1VX/E9QjBC6s3/sf8EiLPapDX7O6luVoNg9/+C5zvpalevan8LbHItezz8hWLauHXkk3/U0YQ2X/aB80IUp5c5UFnaqbPHmRvxAGY43fnY+j4bGbTp/GHdMiw6QqmSZGE5qKPh/wER/UxXWR/GIQWM/t8QoHAPiJwjYuX4ZzR0Z9dzYbUF56pMuxTNXQ6A5rsPUAXKd89mNfUesrxEOXaeE1qQrZWrob9ubY2tWeqYrZsrTTS/30fTdOm6ppMsMWwghjO5XPZj9VNrC/kSy",
-      "hidden": true
+      "path": "school/storia/seicento-ieri.html",
+      "title": "Il Seicento (versione di ieri)",
+      "desc": "Inghilterra, Russia, Ottomani e Luigi XIV",
+      "icon": "📜",
+      "subject": "Storia",
+      "use": "studio",
+      "min": 30,
+      "name": "seicento-ieri.html",
+      "type": "text/html"
     },
     {
       "id": "donatello-guida",
+      "v": 2,
       "category": "school",
-      "path": "school/donatello-guida.bin",
-      "v": 1,
-      "meta": "r01y651ZfcrD0GzctuZSKDForbh3WXHZdQBWbKa8zHowkABiD9QQ7vZVnO/CtOkJVegASKInJ5xJ12eVYCcJdt2fgIjz71pznyQPD4y1aS1kxfQa5jjjyjuv0WEy28Cl23Uxjen/w1LoIrkzNLenp2h3uija7tdqWwMAVTvHinzMYuaYEuDbU50LkUIW3s3zL5WdRbIxaR6ZZwObczNIaCESr6SicfMMVsYRy0Olc31LTiE2Mjj46IxjHh6BqjbdMxObN5zoHtLQqAA9Bm1wl4Kjm0c="
+      "path": "school/storia-dell-arte/donatello-masaccio-guida.html",
+      "title": "Donatello e Masaccio",
+      "desc": "guida di studio",
+      "icon": "🗿",
+      "subject": "Storia dell’arte",
+      "use": "studio",
+      "min": 60,
+      "name": "donatello-masaccio-guida.html",
+      "type": "text/html"
     },
     {
       "id": "donatello-sito",
+      "v": 2,
       "category": "school",
-      "path": "school/donatello-sito.bin",
-      "v": 1,
-      "meta": "jiHyRIqBadVFK2SM9fUa4AXIS+LXAiMbdvF7w/9cyex1FwclcRXh1zocqqtWFbo13RGvMEz56ClP73RqMiKJv6SQ1mikvXa19dydypeVCzhNghogQ12jzphcOawcoTTh1d7v8bB/qyOfnB8E42vNb0mcX/04zjA04Ru2roO2f04JmRaJleNGrKhj0FU96RZLBXSGCVFz+ZrLy3l0UGQ9pKTzo+Ivkj+0+XVhxVWjB+2NeHRVIparJuLoUjFTOyM75jqtnZoON/+dnGKqumGuJtp/Ey1gaN1z6vvREW0irS638L65ut4dFQ=="
+      "path": "school/storia-dell-arte/donatello-masaccio-sito.html",
+      "title": "Donatello e Masaccio · sito interattivo",
+      "desc": "esplora e gioca",
+      "icon": "🎨",
+      "subject": "Storia dell’arte",
+      "use": "ripasso",
+      "min": 50,
+      "name": "donatello-masaccio-sito.html",
+      "type": "text/html"
     },
     {
       "id": "illuminismo",
+      "v": 3,
       "category": "school",
-      "path": "school/illuminismo.bin",
-      "v": 1,
-      "meta": "gnI5q1D3acBrL/q2dXs0K17BIjvbYGdIvPSau6JOB56NwVyW5sVd34+ZgPIrGitWAEDo87pYlKBGaJY1Gx/wTLf7ZuGaxXeZZWb8d/rhS1PezMJ0jW+8GVARoR1PZjYcyDW+Jmb3Twy4HJndIe4/gOgV57SRFEvW/smVWLk6ifqVf0UeGOhlOtZOgTb8EJ+76eGrhUrrfwpV1HYufoyh6/MjRVRACrsvfq4cfKjBQmenkiTX4VARJ0Vp5UdhsLrVC6PGW2Y17/4ETLr//+if+A5D2RNZ/HBdrVI="
+      "path": "school/scienze-umane/illuminismo-rousseau-itard.html",
+      "title": "Illuminismo, Rousseau e Itard",
+      "desc": "guida di studio",
+      "icon": "📚",
+      "subject": "Scienze umane",
+      "use": "studio",
+      "min": 30,
+      "name": "illuminismo-rousseau-itard.html",
+      "type": "text/html"
     },
     {
       "id": "accendi-la-ragione",
+      "v": 3,
       "category": "school",
-      "path": "school/accendi-la-ragione.bin",
-      "v": 1,
-      "meta": "Fw89hJ8C7RDq7p/uEIu5+GwHEwasUHWn6KgRwCEcghCJWwM0jejJktiCKJOsB28yFGYsn2FHHhg6Btiy8h30JKuTVK3QlP334LSXBGKYNI6JSWBBYEuBeLY03gluFEQ+7beaxELp4tnGMj+CelRvqQVov6agal16VX3mQQOonUXPQvvpycD+GeVreawwclzgCQQ878u9rCI0Z92IcyOWhOhdvZqHa8LCv1jZeSUaealqAQz12t8IoUBVdLv1AhuTWCn58JCARIHAycL055rFiXCmk6k4QFJTGS8NMCZBrxo7FR0CW97rCXSy"
+      "path": "school/scienze-umane/accendi-la-ragione.html",
+      "title": "Accendi la ragione",
+      "desc": "sito interattivo su Illuminismo, Rousseau e Itard",
+      "icon": "💡",
+      "subject": "Scienze umane",
+      "use": "ripasso",
+      "min": 10,
+      "variantOf": "illuminismo",
+      "name": "accendi-la-ragione.html",
+      "type": "text/html"
     },
     {
       "id": "trasmissione-calore",
