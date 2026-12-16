@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin</title>
-<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body>
 <div class="wrap">
@@ -70,13 +70,22 @@
       <p><button>Save</button> <button type="button" id="aoff" class="ghost">Turn login off</button></p>
       <p class="muted">Changing it logs everyone out. Your admin password also works on the login page and opens Admin.</p>
     </form>
+    <form id="cf" class="panel">
+      <h3>🎟 Free code (always valid, no login)</h3>
+      <p class="muted" id="cstate"></p>
+      <div class="row"><div><input id="cc" placeholder="New code, e.g. VIP-2026" required minlength="4"></div><div style="flex:0 0 auto"><button>Set</button></div></div>
+      <p id="clink" class="muted" hidden></p>
+      <p><button type="button" id="coff" class="ghost small">Remove code</button></p>
+      <p class="muted">Anyone with the code or its link gets straight in: no name, no class password. Changing the class password or blocking names doesn't affect it. Changing or removing the code logs those people out.</p>
+    </form>
     <div class="panel">
       <div class="row"><h3 style="margin:0;flex:1">👀 Ultimi accessi</h3><button type="button" id="lref" class="ghost small">↻ Aggiorna</button></div>
       <p class="muted" id="lnote"></p>
       <table id="llist"></table>
     </div>
     <form id="bf" class="panel">
-      <h3>🚫 Blocked names</h3>
+      <h3>🚫 Blocked names (shadowban)</h3>
+      <p class="muted">They're never told. They get logged out and the password just says "Password sbagliata", even if they try another name on the same device. Unblock to let them back.</p>
       <div class="row"><div><input id="bn" placeholder="Name to block" required></div><div style="flex:0 0 auto"><button>Block</button></div></div>
       <table id="blist"></table>
     </form>
@@ -109,6 +118,6 @@
 </div>
 </div>
 <div id="status"></div>
-<script type="module" src="assets/admin.js?v=7"></script>
+<script type="module" src="assets/admin.js?v=8"></script>
 </body>
 </html>

@@ -77,15 +77,28 @@ export async function makeAccess(pw) { const salt = rand(16); return { salt: toB
 export const normName = n => String(n || '').trim().replace(/\s+/g, ' ');
 export const isBlocked = (site, name) => (site.blocked || []).some(b => b.toLowerCase() === normName(name).toLowerCase());
 export async function isAdminPw(site, pw) { if (!site.admin) return false; try { await open(await pwKey(pw, fromB64(site.admin.salt)), fromB64(site.admin.token)); return true; } catch { return false; } }
+// Petty shadowban: a blocked person is never told. Their device remembers the blocked name, so a new name
+// doesn't help either: the right password just keeps saying "Password sbagliata". Unblocking the name frees the device.
+const BK = 'schemi_pref';
+const markDevice = name => { localStorage.setItem(BK, name); document.cookie = `${BK}=${encodeURIComponent(name)}; max-age=31536000; path=/; SameSite=Lax`; };
+const deviceMark = () => localStorage.getItem(BK) || decodeURIComponent(document.cookie.split('; ').find(x => x.startsWith(BK + '='))?.slice(BK.length + 1) || '');
+const clearMark = () => { localStorage.removeItem(BK); document.cookie = `${BK}=; max-age=0; path=/`; };
+export const deviceBanned = site => { const m = deviceMark(); return !!m && isBlocked(site, m); };
 export async function userLogin(site, name, pw) {
-  name = normName(name); if (name.length < 2) throw new Error('Scrivi il tuo nome.');
-  if (isBlocked(site, name)) throw new Error('Accesso bloccato.');
+  name = normName(name);
+  if (await isCode(site, pw)) return { name: name || 'Ospite', hash: site.code.hash, admin: false };
+  if (name.length < 2) throw new Error('Scrivi il tuo nome.');
+  if (await isAdminPw(site, pw)) { clearMark(); return { name, hash: site.access.hash, admin: true }; }
+  if (isBlocked(site, name)) markDevice(name);
+  if (deviceBanned(site)) { await new Promise(r => setTimeout(r, 600 + Math.random() * 900)); throw new Error('Password sbagliata.'); }
   if (await accessHash(pw, fromB64(site.access.salt)) === site.access.hash) return { name, hash: site.access.hash, admin: false };
-  if (await isAdminPw(site, pw)) return { name, hash: site.access.hash, admin: true };
   throw new Error('Password sbagliata.');
 }
-// Still valid while the class password is unchanged and the name is not blocked.
-export const userStillOk = (site, name, hash) => !!name && hash === site.access?.hash && !isBlocked(site, name);
+// Free code (site.code, set in Admin): always lets you in, no name needed, ignores password changes and blocks.
+// Valid until Admin changes or removes it. Share it as a link: accesso.html?c=CODE
+export const isCode = async (site, c) => !!(site.code && c) && await accessHash(String(c).trim(), fromB64(site.code.salt)) === site.code.hash;
+// Still valid while the class password is unchanged and the name is not blocked (or while the free code is unchanged).
+export const userStillOk = (site, name, hash) => !!name && (!!site.code && hash === site.code.hash || hash === site.access?.hash && !isBlocked(site, name));
 // Sends to accesso.html unless a valid, unblocked classmate is logged in.
 // The login is kept in a 1-year cookie AND in localStorage: if the browser clears one, the other logs back in.
 const CK = 'schemi_user';
@@ -106,7 +119,8 @@ export function requireUser(site) {
   if (!site.access) return null;
   const s = getUser();
   if (s && userStillOk(site, s.name, s.hash)) { saveUser(s); if (!s.admin && !sessionStorage.getItem('logged')) logAccess(site, s.name); return s.name; }
-  const was = !!s; clearUser();
+  const ban = s && s.hash !== site.code?.hash && isBlocked(site, s.name); if (ban) markDevice(normName(s.name));
+  const was = !!s && !ban && !deviceBanned(site); clearUser();
   const here = location.pathname.split('/').pop() || 'index.html';
   location.replace('accesso.html?next=' + encodeURIComponent(here + location.hash) + (was ? '&blocked' : ''));
   throw new Error('login required');

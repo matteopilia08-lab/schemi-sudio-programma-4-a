@@ -1,4 +1,4 @@
-import * as L from './lib.js?v=7';
+import * as L from './lib.js?v=8';
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
 const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
@@ -153,6 +153,8 @@ async function render() {
   $('stitle').value = site.title; $('stag').value = site.tagline || '';
   $('astate').textContent = site.access ? '✅ Login is ON.' : '⚪ Login is OFF: anyone can open the site.';
   $('aoff').hidden = !site.access;
+  $('cstate').textContent = site.code ? '✅ A free code is set (stored hashed: set a new one to get a new link).' : '⚪ No free code.';
+  $('coff').hidden = !site.code;
   $('blist').innerHTML = (site.blocked || []).map((n, i) => `<tr><td>🚫 ${L.esc(n)}</td><td><button type="button" class="ghost small" data-unb="${i}">Unblock</button></td></tr>`).join('') || '<tr><td class="muted">Nobody blocked.</td></tr>';
   $('tvis').textContent = site.school.visible ? '✅ Shown (click to hide)' : '🚫 Hidden (click to show)';
 }
@@ -238,6 +240,13 @@ $('tokf').onsubmit = busy(async () => {
 
 $('af').onsubmit = busy(async () => { site.access = await L.makeAccess($('apw').value); await saveSite('Change class password'); $('af').reset(); render(); });
 $('aoff').onclick = busy(async () => { if (!confirm('Turn off login? Anyone will be able to open the site.')) return; delete site.access; await saveSite('Turn class login off'); render(); });
+$('cf').onsubmit = busy(async () => {
+  const c = $('cc').value.trim(); site.code = await L.makeAccess(c); await saveSite('Set free code'); $('cf').reset(); render();
+  const link = new URL('accesso.html?c=' + encodeURIComponent(c), location.href).href;
+  $('clink').hidden = false; $('clink').innerHTML = `Link: <a href="${L.esc(link)}" target="_blank">${L.esc(link)}</a> <button type="button" class="small" id="ccopy">📋 Copy</button>`;
+  $('ccopy').onclick = () => navigator.clipboard.writeText(link).then(() => $('ccopy').textContent = '✅ Copied');
+});
+$('coff').onclick = busy(async () => { if (!confirm('Remove the free code? People using it get logged out.')) return; delete site.code; await saveSite('Remove free code'); $('clink').hidden = true; render(); });
 $('bf').onsubmit = busy(async () => {
   const n = L.normName($('bn').value); if (!n) return;
   if (!L.isBlocked(site, n)) (site.blocked ||= []).push(n);

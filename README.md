@@ -17,6 +17,10 @@ Live at: https://matteopilia08-lab.github.io/schemi-sudio-programma-4-a/
 - They stay logged in, even when you deactivate someone else. Only "Esci" or deactivating *their* passkey logs them out.
 - Tip for iPhone: "Aggiungi alla schermata Home" makes it an app and stops Safari from forgetting the login.
 
+## Blocking & free code
+- **Block (shadowban)**: Admin → Classmates → Blocked names. They're never told: they get logged out and the right password just says "Password sbagliata", even with another name on the same device. Unblock to let them back.
+- **Free code**: Admin → Classmates → Free code. Always valid, no name or class password needed, unaffected by password changes and blocks. Share the link it gives you (`accesso.html?c=CODE`) or type the code in the password box. Change/remove it to cut those people off.
+
 ## How it works
 - **Personal** files are public.
 - **High school** files are encrypted (AES-256) in the browser before upload. Only a valid passkey can decrypt them; the raw files and titles on GitHub are unreadable.
