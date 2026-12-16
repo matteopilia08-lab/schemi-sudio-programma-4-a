@@ -70,6 +70,11 @@
       <p><button>Save</button> <button type="button" id="aoff" class="ghost">Turn login off</button></p>
       <p class="muted">Changing it logs everyone out. Your admin password also works on the login page and opens Admin.</p>
     </form>
+    <div class="panel">
+      <div class="row"><h3 style="margin:0;flex:1">👀 Ultimi accessi</h3><button type="button" id="lref" class="ghost small">↻ Aggiorna</button></div>
+      <p class="muted" id="lnote"></p>
+      <table id="llist"></table>
+    </div>
     <form id="bf" class="panel">
       <h3>🚫 Blocked names</h3>
       <div class="row"><div><input id="bn" placeholder="Name to block" required></div><div style="flex:0 0 auto"><button>Block</button></div></div>

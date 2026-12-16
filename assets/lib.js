@@ -96,7 +96,7 @@ export function getUser() {
   return null;
 }
 export function saveUser(u) {
-  const v = JSON.stringify({ name: u.name, hash: u.hash });
+  const v = JSON.stringify({ name: u.name, hash: u.hash, ...(u.admin ? { admin: true } : {}) });
   localStorage.setItem('user', v);
   document.cookie = `${CK}=${encodeURIComponent(v)}; max-age=31536000; path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
   navigator.storage?.persist?.().catch(() => {});
@@ -105,10 +105,19 @@ export function clearUser() { localStorage.removeItem('user'); document.cookie =
 export function requireUser(site) {
   if (!site.access) return null;
   const s = getUser();
-  if (s && userStillOk(site, s.name, s.hash)) { saveUser(s); return s.name; }
+  if (s && userStillOk(site, s.name, s.hash)) { saveUser(s); if (!s.admin && !sessionStorage.getItem('logged')) logAccess(site, s.name); return s.name; }
   const was = !!s; clearUser();
   const here = location.pathname.split('/').pop() || 'index.html';
   location.replace('accesso.html?next=' + encodeURIComponent(here + location.hash) + (was ? '&blocked' : ''));
   throw new Error('login required');
 }
 export function logout() { clearUser(); location.replace('accesso.html'); }
+
+// Access log: each visit (once per browser session) is sent to a private ntfy.sh topic.
+// Admin reads it from there (kept 12 h by ntfy) and stores it encrypted in data/accessi.bin.
+const pageLabel = site => { const id = location.hash.slice(1), p = id && site.projects.find(x => x.id === id); return p?.title || (/view\.html/.test(location.pathname) ? 'Guida' : 'Home'); };
+export function logAccess(site, name, where) {
+  sessionStorage.setItem('logged', '1');
+  if (!site.logTopic) return;
+  try { fetch('https://ntfy.sh/' + site.logTopic, { method: 'POST', body: `${normName(name)} · ${where || pageLabel(site)}`, keepalive: true, mode: 'no-cors' }).catch(() => {}); } catch {}
+}

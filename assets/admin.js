@@ -248,3 +248,29 @@ $('blist').onclick = busy(async e => { const b = e.target.closest('button[data-u
 // Admin password typed on accesso.html: log in automatically (handlers above are now attached).
 { const hand = sessionStorage.getItem('adminpw'); sessionStorage.removeItem('adminpw');
   if (hand && !$('login').hidden) { $('pw').value = hand; $('login').requestSubmit(); } }
+
+// ---------- access log ----------
+// New entries come from ntfy.sh (it keeps them 12 h); every time Admin opens they are merged into data/accessi.bin (encrypted).
+let accLog = null;
+async function loadLog() {
+  let old = []; // read through the API (Pages may still serve an old copy); if that fails, never overwrite
+  if (await getSha('data/accessi.bin')) old = JSON.parse(td.decode(await L.open(mkey, await getRaw('data/accessi.bin'))));
+  let fresh = [];
+  if (site.logTopic) try {
+    const t = await (await fetch(`https://ntfy.sh/${site.logTopic}/json?poll=1&since=all`)).text();
+    fresh = t.split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message').map(m => { const i = m.message.indexOf(' · '); return { id: m.id, t: m.time, n: i < 0 ? m.message : m.message.slice(0, i), p: i < 0 ? '' : m.message.slice(i + 3) }; });
+  } catch (e) { console.warn('ntfy', e); }
+  const seen = new Set(old.map(x => x.id)), add = fresh.filter(x => !seen.has(x.id));
+  accLog = [...old, ...add].sort((a, b) => b.t - a.t).slice(0, 1000);
+  if (add.length) try { await put('data/accessi.bin', await L.seal(mkey, te.encode(JSON.stringify(accLog))), `Access log +${add.length}`); } catch (e) { console.warn(e); }
+}
+async function renderLog() {
+  $('lnote').textContent = 'Carico…';
+  await loadLog();
+  const fmt = t => new Date(t * 1000).toLocaleString('it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const today = new Set(accLog.filter(x => Date.now() / 1000 - x.t < 86400).map(x => x.n.toLowerCase())).size;
+  $('lnote').textContent = site.logTopic ? `${accLog.length} accessi salvati · ${today} persone nelle ultime 24 h` : 'Registro non attivo.';
+  $('llist').innerHTML = accLog.length ? '<tr><th>Quando</th><th>Chi</th><th>Dove</th></tr>' + accLog.slice(0, 200).map(x => `<tr><td>${fmt(x.t)}</td><td><b>${L.esc(x.n)}</b></td><td class="muted">${L.esc(x.p)}</td></tr>`).join('') : '<tr><td class="muted">Ancora nessun accesso.</td></tr>';
+}
+$('lref').onclick = () => renderLog().catch(e => $('lnote').textContent = '⚠️ ' + e.message);
+document.querySelector('[data-tab="t-users"]').addEventListener('click', () => { if (!accLog) $('lref').click(); });
