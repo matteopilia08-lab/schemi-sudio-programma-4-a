@@ -73,6 +73,16 @@
       "salt": "ZDdVQQXhzW8wWbeg9dg2CQ==",
       "wrapped": "M6KJ320MkUyDXF1PSGJApGaBr3MGqdNR+SqSK4V5TefRZS6PuwhwmpbjeKMxfE/NupH6/JrjLZtCkGG6",
       "who": "vqjmRBuUl96iNsMGedMMsN7lw5MWABq15FMFx6+ILAyk"
+    },
+    {
+      "id": "AFYT",
+      "active": true,
+      "created": "2026-12-16",
+      "secret": "SLxXs8FkwaotTLwagDomd+mD3MK/M/lo5ZOZgWwSMDmYYyils7zeEz5et/o=",
+      "n": "yAzkDQNj5dDLTY3zTmeGyFNw4QRIqaSLU6DD4U3yIxbDyeXzxw==",
+      "salt": "bjWn5w+GV1youNm1XUkNBw==",
+      "wrapped": "4dEn2OdWEAixfGWsj3rLJ90L4jwWDjAZijs0WYuCF+MTtIY2g8pGjSDHVz4goeAStA1EAJUiW0UsflOl",
+      "who": "KTLWPKpdbW1S5rfuza8FVpIiRQfWDPiO48S6u6rD2ccNqD5VUA=="
     }
   ],
   "projects": [
