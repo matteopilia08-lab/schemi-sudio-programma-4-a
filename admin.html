@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin</title>
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <div class="wrap">
@@ -33,6 +33,7 @@
 
 <!-- Dashboard -->
 <div id="dash" hidden>
+  <div id="reqbox" class="panel" hidden style="border-color:var(--accent)"></div>
   <nav class="tabs">
     <button data-tab="t-projects" class="on">📁 Projects</button>
     <button data-tab="t-upload">⬆ Upload</button>
@@ -83,6 +84,8 @@
       <h3>Site</h3>
       <label>Title</label><input id="stitle">
       <label>Tagline</label><input id="stag">
+      <label>Email for access requests (classmates' "Richiedi accesso" button writes here)</label><input id="smail" type="email" placeholder="you@example.com">
+      <p class="muted" style="margin:6px 0 0">⚠️ This address is saved in the public repo, so anyone can see it. A separate address just for this is a good idea.</p>
       <p><button>Save</button></p>
     </form>
     <div class="panel">
@@ -106,6 +109,6 @@
 </div>
 </div>
 <div id="status"></div>
-<script type="module" src="assets/admin.js?v=4"></script>
+<script type="module" src="assets/admin.js?v=5"></script>
 </body>
 </html>

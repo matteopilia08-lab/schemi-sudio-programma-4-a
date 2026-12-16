@@ -1,9 +1,9 @@
-import { loadSite, getMaster, unlockWith, remember, forget, rawKey, meta, card, subjectOf, esc } from './lib.js?v=4';
+import { loadSite, getMaster, unlockWith, remember, forget, rawKey, meta, card, subjectOf, esc, randStr, fmtKey } from './lib.js?v=5';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 document.title = $('title').textContent = site.title;
 $('tagline').textContent = site.tagline || '';
-const views = id => ['wait', 'gate', 'home'].forEach(v => $(v).hidden = v !== id);
+const views = id => ['wait', 'gate', 'home', 'ask', 'pending'].forEach(v => $(v).hidden = v !== id);
 
 // Personal projects (public), below the school section.
 const personal = site.projects.filter(p => p.category === 'personal' && !p.hidden);
@@ -54,9 +54,41 @@ $('paste').onclick = async () => {
 };
 $('out').onclick = () => { if (confirm('Vuoi uscire? Dovrai rimettere la passkey.')) { forget(); location.replace(location.pathname); } };
 
+// ---- Access request: this device makes its own passkey and mails it to the admin to approve ----
+const getReq = () => { try { return JSON.parse(localStorage.getItem('req')); } catch { return null; } };
+const reqLink = r => new URL('admin.html#req=' + encodeURIComponent(r.pk + '~' + r.name), location.href).href;
+const reqText = r => `Ciao! Sono ${r.name} e chiedo l’accesso agli schemi di studio.\n\nPer accettare apri questo link:\n${reqLink(r)}`;
+function mailReq(r) {
+  const to = site.requestEmail || '';
+  location.href = `mailto:${encodeURIComponent(to).replace('%40', '@')}?subject=${encodeURIComponent('Richiesta accesso schemi: ' + r.name)}&body=${encodeURIComponent(reqText(r))}`;
+}
+$('askbtn').hidden = !site.requestEmail; // shown once the admin sets an email in ⚙ Settings
+$('askbtn').onclick = () => { views('ask'); $('askname').focus(); };
+document.querySelector('[data-back]').onclick = () => views('gate');
+$('ask').onsubmit = e => {
+  e.preventDefault();
+  const name = $('askname').value.trim().replace(/~/g, '-'); if (!name) return;
+  let id; do id = randStr(4); while (site.passkeys?.some(p => p.id === id));
+  const r = { pk: fmtKey(id, randStr(16)), name };
+  localStorage.setItem('req', JSON.stringify(r));
+  views('pending'); mailReq(r);
+};
+$('resend').onclick = () => mailReq(getReq());
+$('copyreq').onclick = async () => {
+  const t = reqText(getReq());
+  try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); $('perr').textContent = 'Copiata ✓ Incollala in chat a chi gestisce il sito.'; } } catch {}
+};
+$('cancelreq').onclick = () => { localStorage.removeItem('req'); views('gate'); };
+async function tryReq(quiet) {
+  const r = getReq(); if (!r) return false;
+  try { const s = await loadSite(); const u = await unlockWith(s, r.pk); u.name ||= r.name; remember(u); localStorage.removeItem('req'); await showHome(await rawKey(u.raw)); return true; }
+  catch { if (!quiet) $('perr').textContent = 'Non ancora accettata. Riprova più tardi.'; views('pending'); return false; }
+}
+$('recheck').onclick = () => { $('perr').textContent = ''; tryReq(false); };
+
 // Personal link: index.html#k=XXXX-XXXX-XXXX-XXXX-XXXX
 const link = location.hash.match(/^#k=([A-Za-z0-9-]+)/)?.[1];
 if (!site.school.visible || !site.check) $('school').hidden = true;
 else if (link) { history.replaceState(null, '', location.pathname); await login(link); }
-else try { const mk = await getMaster(site); mk ? await showHome(mk) : views('gate'); }
+else try { const mk = await getMaster(site); mk ? await showHome(mk) : (await tryReq(true)) || views(getReq() ? 'pending' : 'gate'); }
 catch (e) { console.error(e); views('gate'); $('err').textContent = 'Il sito si sta aggiornando. Riprova tra un minuto.'; }

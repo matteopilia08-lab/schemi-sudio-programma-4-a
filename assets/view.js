@@ -1,4 +1,4 @@
-import { loadSite, getMaster, meta, open, td, esc } from './lib.js?v=4';
+import { loadSite, getMaster, meta, open, td, esc } from './lib.js?v=5';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 addEventListener('hashchange', () => location.reload());

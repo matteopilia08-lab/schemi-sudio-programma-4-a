@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schemi 4A">
 <meta name="theme-color" content="#6366f1">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 <style>
 .hero{padding:64px 0 28px}
 .gate{max-width:440px;margin:0 auto;text-align:center}
@@ -18,6 +18,8 @@
 #pk:focus{outline:none;border-color:var(--accent)}
 .gate button{width:100%;padding:15px;font-size:1.1rem;border-radius:14px}
 .gate .ghost{margin-top:10px}
+#askname{font-size:1.1rem;padding:14px;margin:18px 0 12px;text-align:center}
+#askbtn{margin-top:18px}
 .tip{font-size:.9rem;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left}
 .gate .tip{margin-top:24px}
 #hello{font-size:clamp(1.6rem,5vw,2.2rem);margin:0 0 4px}
@@ -53,7 +55,27 @@ footer{padding:36px 0 48px}
       <button type="button" id="paste" class="ghost">📋 Incolla la passkey</button>
       <p class="err" id="err" role="alert"></p>
       <div class="tip">💡 Hai ricevuto un <b>link</b>? Basta aprirlo: entri senza scrivere niente.</div>
+      <button type="button" id="askbtn" class="ghost">🙋 Non hai la passkey? Richiedi l’accesso</button>
     </form>
+
+    <form id="ask" class="gate" hidden autocomplete="off">
+      <div style="font-size:2.6rem">🙋</div>
+      <p class="muted">Scrivi il tuo nome: parte una mail per chi gestisce il sito. Quando accetta, questo dispositivo entra da solo.</p>
+      <input id="askname" required maxlength="60" placeholder="Nome e cognome" autocomplete="name" aria-label="Nome e cognome">
+      <button id="asksend">📧 Invia la richiesta</button>
+      <button type="button" class="ghost" data-back>↩︎ Ho già la passkey</button>
+    </form>
+
+    <div id="pending" class="gate" hidden>
+      <div style="font-size:2.6rem">⏳</div>
+      <h2 style="margin:.2em 0">Richiesta pronta</h2>
+      <p class="muted">Controlla di aver <b>inviato</b> la mail. Quando viene accettata, riapri questa pagina (dallo <b>stesso dispositivo</b>): entri da solo, senza passkey.</p>
+      <button type="button" id="recheck">🔄 Controlla ora</button>
+      <button type="button" id="resend" class="ghost">📧 Invia di nuovo la mail</button>
+      <button type="button" id="copyreq" class="ghost">📋 Copia la richiesta (per WhatsApp)</button>
+      <button type="button" id="cancelreq" class="ghost">✖ Annulla e usa una passkey</button>
+      <p class="err" id="perr" role="status"></p>
+    </div>
 
     <div id="home" hidden>
       <h2 id="hello">Ciao! 👋</h2>
@@ -70,6 +92,6 @@ footer{padding:36px 0 48px}
   </section>
 </main>
 <footer><a class="adminbtn" href="admin.html">🔐 Accesso admin</a></footer>
-<script type="module" src="assets/app.js?v=4"></script>
+<script type="module" src="assets/app.js?v=5"></script>
 </body>
 </html>

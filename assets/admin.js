@@ -1,4 +1,5 @@
-import * as L from './lib.js?v=4';
+import * as L from './lib.js?v=5';
+const REQ = location.hash.match(/^#req=(.+)/)?.[1]; // access request link from a classmate's email
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
 const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
@@ -145,7 +146,7 @@ async function loginWith(k) {
 }
 $('logout').onclick = async () => { await forgetPC(); if (trusted && !localStorage.getItem('pk')) L.forget(); location.reload(); };
 
-function enter() { show('dash'); trustHome(); $('logout').textContent = trusted ? 'Log out & forget this PC' : 'Log out'; render(); }
+function enter() { showReq(); show('dash'); trustHome(); $('logout').textContent = trusted ? 'Log out & forget this PC' : 'Log out'; render(); }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-tab]').forEach(x => { x.classList.toggle('on', x === b); $(x.dataset.tab).hidden = x !== b; });
 });
@@ -167,7 +168,7 @@ async function render() {
      <td class="row" style="flex-wrap:nowrap"><button class="small" data-copy="${L.esc(e.link)}">🔗 Copy link</button><button class="ghost small" data-copy="${e.key}">Copy key</button><button class="ghost small" data-toggle="${e.id}">${e.active ? 'Deactivate' : 'Activate'}</button><button class="danger small" data-rm="${e.id}">Delete</button></td></tr>`).join('') : '<tr><td class="muted">No passkeys yet.</td></tr>';
   $('copyall').onclick = () => { navigator.clipboard.writeText(K.filter(e => e.active).map(e => `${e.name}: ${e.link}`).join('\n')); status('Copied ✓'); setTimeout(status, 1500); };
 
-  $('stitle').value = site.title; $('stag').value = site.tagline || '';
+  $('stitle').value = site.title; $('stag').value = site.tagline || ''; $('smail').value = site.requestEmail || '';
   $('tvis').textContent = site.school.visible ? '✅ Shown (click to hide)' : '🚫 Hidden (click to show)';
   $('tlock').textContent = site.school.locked !== false ? '🔒 On (click to turn off)' : '🔓 Off (click to turn on)';
 }
@@ -254,8 +255,30 @@ $('genform').onsubmit = busy(async () => {
   $('names').value = ''; $('newkeys').innerHTML = '<p class="ok">Created ✓ Send each classmate their link (WhatsApp, email…): tapping it logs them in for good.</p><table>' + out.join('') + '</table>'; render();
 });
 
+// ---------- access requests ----------
+function showReq() {
+  if (!REQ) return;
+  const [pk, ...rest] = decodeURIComponent(REQ).split('~'), name = rest.join('~').trim().slice(0, 60) || 'Senza nome', k = L.parseKey(pk);
+  const box = $('reqbox'); box.hidden = false;
+  if (!k) { box.innerHTML = '<p>⚠️ This request link is broken (copied only in part?). Ask them to send it again.</p>'; return; }
+  const ex = site.passkeys.find(p => p.id === k.id);
+  if (ex) { box.innerHTML = `<p>✅ This request (ID <span class="key">${k.id}</span>) was already handled.</p>`; return; }
+  box.innerHTML = `<h3>🙋 Access request</h3><p><b>${L.esc(name)}</b> asks to see the school guides. Accept only if you know who this is.</p>
+    <div class="row" style="justify-content:flex-start"><button id="reqok">✅ Accept</button><button id="reqno" class="ghost">Ignore</button></div>`;
+  $('reqno').onclick = () => { box.hidden = true; history.replaceState(null, '', location.pathname); };
+  $('reqok').onclick = busy(async () => {
+    if (site.passkeys.some(p => p.id === k.id)) throw new Error('That ID is already taken: ask them to cancel and request again.');
+    const e = { id: k.id, active: true, created: new Date().toISOString().slice(0, 10), secret: await sealB(akey, te.encode(k.secret)), n: await sealB(akey, te.encode(name)) };
+    await wrapFor(e); site.passkeys.push(e);
+    await saveSite(`Accept access request ${k.id}`);
+    history.replaceState(null, '', location.pathname);
+    box.innerHTML = `<p class="ok">Accepted ✓ <b>${L.esc(name)}</b> gets in by opening the site on the device they asked from (in about a minute). They're now in 🔑 Passkeys, where you can deactivate them.</p>`;
+    render();
+  });
+}
+
 // ---------- settings ----------
-$('sitef').onsubmit = busy(async () => { site.title = $('stitle').value.trim() || 'My Pages'; site.tagline = $('stag').value.trim(); await saveSite('Update site info'); render(); });
+$('sitef').onsubmit = busy(async () => { site.title = $('stitle').value.trim() || 'My Pages'; site.tagline = $('stag').value.trim(); site.requestEmail = $('smail').value.trim() || undefined; await saveSite('Update site info'); render(); });
 $('tvis').onclick = busy(async () => { site.school.visible = !site.school.visible; await saveSite('Toggle school section'); render(); });
 $('tlock').onclick = busy(async () => {
   if (site.school.locked !== false) {
