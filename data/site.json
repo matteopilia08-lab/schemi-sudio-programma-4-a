@@ -131,10 +131,17 @@
     },
     {
       "id": "donatello-sito",
+      "v": 2,
       "category": "school",
-      "path": "school/donatello-sito.bin",
-      "v": 1,
-      "meta": "jiHyRIqBadVFK2SM9fUa4AXIS+LXAiMbdvF7w/9cyex1FwclcRXh1zocqqtWFbo13RGvMEz56ClP73RqMiKJv6SQ1mikvXa19dydypeVCzhNghogQ12jzphcOawcoTTh1d7v8bB/qyOfnB8E42vNb0mcX/04zjA04Ru2roO2f04JmRaJleNGrKhj0FU96RZLBXSGCVFz+ZrLy3l0UGQ9pKTzo+Ivkj+0+XVhxVWjB+2NeHRVIparJuLoUjFTOyM75jqtnZoON/+dnGKqumGuJtp/Ey1gaN1z6vvREW0irS638L65ut4dFQ=="
+      "path": "school/storia-dell-arte/donatello-masaccio-sito.html",
+      "title": "Donatello e Masaccio · sito interattivo",
+      "desc": "esplora e gioca",
+      "icon": "🎨",
+      "subject": "Storia dell’arte",
+      "use": "ripasso",
+      "min": 50,
+      "name": "donatello-masaccio-sito.html",
+      "type": "text/html"
     },
     {
       "id": "illuminismo",
