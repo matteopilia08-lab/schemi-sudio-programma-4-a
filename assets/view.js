@@ -23,6 +23,12 @@ try{Object.defineProperty(window,'localStorage',{value:s,configurable:true})}cat
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#open:"]');if(a){e.preventDefault();parent.postMessage({open:a.getAttribute('href').slice(6)},'*')}},true)})()<\/script>`;
     let html = td.decode(bytes);
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, h => h + shim) : shim + html;
+    // Focus+ upgrade for guides that have a 🎯 Focus mode (it does nothing on the others).
+    if (html.includes('id="ft"') || html.includes("bar.id='ft'")) {
+      const plus = await fetch('assets/focus-plus.js', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').catch(() => '');
+      const tag = `<script>${plus.replace(/<\/script/gi, '<\\/script')}<\/script>`, i = html.lastIndexOf('</body>');
+      html = i >= 0 ? html.slice(0, i) + tag + html.slice(i) : html + tag;
+    }
     const f = document.createElement('iframe'); f.className = 'full';
     f.sandbox = 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals';
     f.srcdoc = html; $('out').append(f);

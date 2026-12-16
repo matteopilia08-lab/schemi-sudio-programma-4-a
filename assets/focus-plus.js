@@ -1,0 +1,133 @@
+// Focus+ : upgrades the "🎯 Focus" mode of study guides that have one (#ft bar + main>section).
+// Injected by view.js into the guide's sandboxed page. Does nothing on guides without focus mode.
+(() => {
+  const ft = document.getElementById('ft'), nx = document.getElementById('fnext'), pv = document.getElementById('fprev'), tog = document.getElementById('ftog');
+  if (!ft || !nx || !pv) return;
+  const H = document.documentElement, secs = [...document.querySelectorAll('main>section')], navs = [...document.querySelectorAll('nav a')];
+  if (!secs.length) return;
+  const K = 'focus-plus';
+  let S = {}; try { S = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) {}
+  S.sub ||= {}; S.done ||= [];
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
+
+  // ---- style (everything scoped to html.focus so "Tutto" mode is untouched) ----
+  const css = document.createElement('style');
+  css.textContent = `
+html.focus .fp-hide{display:none!important}
+html.focus nav,html.focus #q,html.focus #count,html.focus header h1 small{display:none!important}
+html.focus header{padding-top:.35rem;padding-bottom:.35rem}
+html.focus header h1{font-size:.95rem;line-height:1.3;margin:0}
+html.focus header .row{gap:.5rem;flex-wrap:nowrap;align-items:center}
+html.focus #a11y-btn{font-size:.8rem;padding:.25rem .6rem;min-height:36px;white-space:nowrap}
+html.focus main>section.cur>details>summary h2{font-size:1.15rem}
+html.focus .fp-in{animation:fpIn .28s ease-out}
+@keyframes fpIn{from{opacity:0;transform:translateY(8px)}}
+#fp-prog{position:absolute;left:0;top:-2px;height:4px;width:0;background:var(--ex,#1f8a5b);transition:width .3s;border-radius:0 4px 4px 0}
+html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
+#fp-part{font-size:.75rem;color:var(--mut);margin-top:2px}
+#ft .dots i{cursor:pointer;width:9px;height:9px}
+#ft .dots{gap:5px}
+.fp-done-wrap{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:1rem}
+.fp-done{background:var(--card,#fff);color:var(--fg,#111);border-radius:18px;padding:1.4rem;max-width:22rem;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.fp-done .big{font-size:2.6rem}
+.fp-done button{display:block;width:100%;margin-top:.6rem;font:inherit;font-weight:700;min-height:46px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;cursor:pointer}
+.fp-done button.p{background:var(--acc,#2f6fdf);border-color:var(--acc,#2f6fdf);color:#fff}
+@media (prefers-reduced-motion:reduce){html.focus .fp-in{animation:none}#fp-prog{transition:none}}`;
+  document.head.appendChild(css);
+
+  // ---- split each section into parts at its h3 subheadings ----
+  const parts = sec => {
+    if (sec._fp) return sec._fp;
+    const root = sec.querySelector(':scope>details') || sec, ps = [[]];
+    for (const k of root.children) {
+      if (k.tagName === 'SUMMARY') continue;
+      if (k.tagName === 'H3' && ps[ps.length - 1].length) ps.push([]);
+      ps[ps.length - 1].push(k);
+    }
+    return (sec._fp = ps.filter(p => p.length));
+  };
+  const cur = () => secs.findIndex(s => s.classList.contains('cur'));
+  const focusOn = () => H.classList.contains('focus');
+
+  const prog = document.createElement('div'); prog.id = 'fp-prog'; ft.appendChild(prog);
+  const label = document.createElement('div'); label.id = 'fp-part'; ft.querySelector('.pg')?.appendChild(label);
+
+  let sub = 0, last = -1, back = false, first = true;
+  function render(animate) {
+    const c = cur(); if (c < 0) return;
+    const ps = parts(secs[c]), n = ps.length;
+    sub = Math.max(0, Math.min(n - 1, sub));
+    secs.forEach(s => parts(s).flat().forEach(el => el.classList.remove('fp-hide')));
+    if (focusOn() && n > 1) ps.forEach((p, i) => p.forEach(el => { el.classList.toggle('fp-hide', i !== sub); if (animate && i === sub) { el.classList.remove('fp-in'); void el.offsetWidth; el.classList.add('fp-in'); } }));
+    const lastPart = sub === n - 1;
+    if (lastPart && !S.done.includes(secs[c].id)) S.done.push(secs[c].id);
+    S.sub[secs[c].id] = sub; S.c = c; save();
+    // labels
+    label.textContent = n > 1 ? `parte ${sub + 1} di ${n}` : '';
+    prog.style.width = `${((sub + 1) / n) * 100}%`;
+    if (focusOn()) nx.textContent = !lastPart ? 'Avanti ▶' : c === secs.length - 1 ? 'Fine ✓' : 'Capitolo dopo ▶';
+    if (tog) tog.textContent = focusOn() ? '📜 Tutto' : '🎯 Focus';
+    if (tog) tog.title = focusOn() ? 'Mostra tutta la guida' : 'Una parte alla volta';
+    ft.querySelectorAll('.dots i').forEach((d, j) => { if (j !== c && S.done.includes(secs[j]?.id)) d.className = 'done'; d.title = secs[j]?.querySelector('h2')?.textContent || ''; });
+  }
+  const top = () => scrollTo({ top: 0 });
+
+  // When the guide changes chapter (Avanti/◀, dots, index, restore), pick the right part.
+  new MutationObserver(() => {
+    const c = cur(); if (c === last) return;
+    if (first) { sub = S.sub[secs[c]?.id] || 0; first = false; }
+    else sub = back ? parts(secs[c]).length - 1 : 0;
+    back = false; last = c; render(true);
+  }).observe(document.querySelector('main'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => render(false)).observe(H, { attributes: true, attributeFilter: ['class'] });
+
+  function step(dir, e) {
+    if (!focusOn()) return false;
+    const c = cur(), n = parts(secs[c]).length;
+    if (dir > 0 && sub < n - 1) { sub++; render(true); top(); }
+    else if (dir < 0 && sub > 0) { sub--; render(true); top(); }
+    else if (dir > 0 && c === secs.length - 1) { done(); }
+    else { if (dir < 0) back = true; return false; } // let the guide change chapter
+    e?.preventDefault(); e?.stopImmediatePropagation(); return true;
+  }
+  nx.addEventListener('click', e => step(1, e), true);
+  pv.addEventListener('click', e => step(-1, e), true);
+  addEventListener('keydown', e => {
+    if (e.target.closest?.('input,textarea,select')) return;
+    if (e.key === 'ArrowRight') step(1, e); else if (e.key === 'ArrowLeft') step(-1, e);
+  }, true);
+
+  // Tap a dot to jump to that chapter.
+  ft.querySelector('.dots')?.addEventListener('click', e => {
+    const i = [...ft.querySelectorAll('.dots i')].indexOf(e.target); if (i < 0) return;
+    if (navs[i]) navs[i].click();
+  });
+
+  // Swipe left/right on phones (not on tables or sliders that scroll sideways).
+  let sx = 0, sy = 0, st = 0;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!focusOn() || Date.now() - st > 600) return;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > 45) return;
+    for (let el = e.target; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return;
+    (dx < 0 ? nx : pv).click();
+  }, { passive: true });
+
+  // Finished the last chapter.
+  function done() {
+    const w = document.createElement('div'); w.className = 'fp-done-wrap';
+    const fi = secs.findIndex(s => s.id === 'final');
+    w.innerHTML = `<div class="fp-done" role="dialog" aria-label="Guida finita"><div class="big">🎉</div><h2 style="margin:.4rem 0">Hai finito la guida!</h2><p style="color:var(--mut)">Hai letto ${S.done.length} capitoli su ${secs.length}.</p>
+      ${fi >= 0 ? '<button class="p" data-a="final">✍️ Fai la verifica finale</button>' : ''}<button data-a="restart">↺ Ricomincia dall’inizio</button><button data-a="close">Chiudi</button></div>`;
+    w.addEventListener('click', e => {
+      const a = e.target.dataset?.a; if (!a && e.target !== w) return;
+      w.remove();
+      if (a === 'final' && navs[fi]) navs[fi].click();
+      if (a === 'restart') { S.done = []; S.sub = {}; save(); navs[0]?.click(); }
+    });
+    document.body.appendChild(w); w.querySelector('button')?.focus();
+  }
+
+  last = cur(); sub = S.sub[secs[last]?.id] || 0; first = false; render(false);
+})();
