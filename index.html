@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Pages</title>
 <link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 </head>
 <body>
 <header class="hero wrap"><h1 id="title">My Pages</h1><p id="tagline"></p></header>
@@ -15,15 +18,13 @@
   </section>
   <section id="school" hidden>
     <h2 class="sec">🎓 High School</h2>
-    <form id="unlock" class="lock" hidden>
+    <div id="unlock" class="lock" hidden>
       <div style="font-size:2rem">🔒</div>
-      <p class="muted">This section is for classmates. Enter your passkey.</p>
-      <input id="pk" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
-      <button>Unlock</button>
-      <p class="err" id="pkerr"></p>
-    </form>
+      <p class="muted">Questa sezione è per la classe.</p>
+      <a href="accesso.html"><button>Entra con la tua passkey</button></a>
+    </div>
     <div class="grid" id="schoolgrid"></div>
-    <button id="lockbtn" class="ghost small" hidden>🔒 Lock again</button>
+    <button id="lockbtn" class="ghost small" hidden>Esci</button>
   </section>
 </main>
 <footer><a href="admin.html">Admin</a></footer>

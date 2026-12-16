@@ -22,21 +22,32 @@ export function parseKey(s) { const c = s.toUpperCase().replace(/[^A-Z0-9]/g, ''
 export async function loadSite() { const r = await fetch('data/site.json?t=' + Date.now(), { cache: 'no-store' }); return r.json(); }
 
 export async function checkMaster(site, raw) { try { const k = await rawKey(raw); await open(k, fromB64(site.check)); return k; } catch { return null; } }
+// The device remembers the passkey itself, so after a key rotation it logs back in silently.
 export async function getMaster(site) {
   if (!site.check) return null;
   if (site.school.locked === false && site.openKey) return checkMaster(site, fromB64(site.openKey));
-  const c = localStorage.getItem('mk'); if (!c) return null;
-  const k = await checkMaster(site, fromB64(c));
-  if (!k) localStorage.removeItem('mk'); // key rotated or access revoked
-  return k;
+  const c = localStorage.getItem('mk');
+  if (c) { const k = await checkMaster(site, fromB64(c)); if (k) return k; }
+  const pk = localStorage.getItem('pk');
+  if (pk) try { const r = await unlockWith(site, pk); remember(r); return rawKey(r.raw); } catch {}
+  forget(); // never logged in, or access revoked
+  return null;
 }
 export async function unlockWith(site, input) {
-  const k = parseKey(input); if (!k) throw new Error('A passkey looks like XXXX-XXXX-XXXX-XXXX-XXXX');
+  const k = parseKey(input); if (!k) throw new Error('La passkey ha 20 caratteri, tipo XXXX-XXXX-XXXX-XXXX-XXXX');
   const e = site.passkeys.find(p => p.id === k.id && p.active && p.wrapped);
-  if (!e) throw new Error('This passkey is not valid or has been deactivated');
-  try { return await open(await secretKey(k.secret, fromB64(e.salt)), fromB64(e.wrapped)); }
-  catch { throw new Error('Wrong passkey'); }
+  if (!e) throw new Error('Passkey non valida o disattivata. Chiedi una nuova passkey.');
+  const key = await secretKey(k.secret, fromB64(e.salt));
+  let raw; try { raw = await open(key, fromB64(e.wrapped)); } catch { throw new Error('Passkey sbagliata. Controlla le lettere.'); }
+  let name = ''; if (e.who) try { name = td.decode(await open(key, fromB64(e.who))); } catch {}
+  return { raw, name, pk: fmtKey(k.id, k.secret) };
 }
+export function remember(r) {
+  localStorage.setItem('mk', toB64(r.raw)); localStorage.setItem('pk', r.pk);
+  if (r.name) localStorage.setItem('who', r.name);
+  navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear it
+}
+export function forget() { ['mk', 'pk', 'who'].forEach(k => localStorage.removeItem(k)); }
 export const meta = async (key, p) => JSON.parse(td.decode(await open(key, fromB64(p.meta))));
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const card = (p, href) => `<a class="card" href="${esc(href)}"><div class="icon">${esc(p.icon || '📄')}</div><h2>${esc(p.title)}</h2><p>${esc(p.desc)}</p></a>`;

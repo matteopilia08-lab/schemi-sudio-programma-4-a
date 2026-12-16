@@ -5,7 +5,7 @@ addEventListener('hashchange', () => location.reload());
 const p = site.projects.find(x => x.id === location.hash.slice(1) && x.category === 'school');
 const mk = p && await getMaster(site);
 if (!p) $('t').textContent = 'Not found';
-else if (!mk) { $('t').textContent = '🔒 Locked'; $('out').innerHTML = '<p class="muted">Unlock the High School section on the <a href="index.html">homepage</a> first.</p>'; }
+else if (!mk) { $('t').textContent = '🔒 Locked'; $('out').innerHTML = '<p class="muted">Prima entra con la tua passkey: <a href="accesso.html">vai all’accesso</a>.</p>'; }
 else {
   const m = await meta(mk, p);
   document.title = $('t').textContent = m.title;

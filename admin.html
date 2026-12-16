@@ -61,13 +61,13 @@
   <div id="t-keys" hidden>
     <form id="genform" class="panel">
       <h3>Generate passkeys</h3>
-      <p class="muted">One classmate name per line. Each gets a unique ID and passkey.</p>
+      <p class="muted">One classmate name per line. Each gets a unique ID, a passkey and a <b>personal link</b> that logs them in with one tap. Classmates log in at <a href="accesso.html" target="_blank">accesso.html</a>.</p>
       <textarea id="names" required placeholder="Luca Rossi&#10;Giulia Bianchi"></textarea>
       <p><button>Generate</button></p>
       <div id="newkeys"></div>
     </form>
     <div class="panel">
-      <div class="row"><h3 style="flex:1">Classmates</h3><button id="copyall" class="ghost small">Copy all</button></div>
+      <div class="row"><h3 style="flex:1">Classmates</h3><button id="copyall" class="ghost small">Copy all links</button></div>
       <p class="muted">Deactivating someone re-encrypts all school files, so their old key (even saved in a browser) stops working.</p>
       <table id="klist"></table>
     </div>
