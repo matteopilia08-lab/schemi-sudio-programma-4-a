@@ -69,3 +69,14 @@ export function pairs(list) {
   }
   return out;
 }
+
+// Classmate login (name + password). Hash only; blocked users are refused.
+export async function userHash(name, pw, salt) { const b = await crypto.subtle.importKey('raw', te.encode(name.trim().toLowerCase() + '\n' + pw), 'PBKDF2', false, ['deriveBits']); return toB64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, b, 256))); }
+export async function makeUser(name, pw) { const salt = rand(16); return { name: name.trim(), salt: toB64(salt), hash: await userHash(name, pw, salt), blocked: false }; }
+export async function userLogin(site, name, pw) {
+  const u = (site.users || []).find(x => x.name.trim().toLowerCase() === name.trim().toLowerCase());
+  if (!u || await userHash(name, pw, fromB64(u.salt)) !== u.hash) throw new Error('Nome o password sbagliati.');
+  if (u.blocked) throw new Error('Accesso bloccato.');
+  return u;
+}
+export const userStillOk = (site, name, hash) => (site.users || []).some(u => u.name === name && u.hash === hash && !u.blocked);

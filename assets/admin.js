@@ -151,6 +151,7 @@ async function render() {
   $('plist').innerHTML = rows(all.filter(p => p.category === 'personal'));
   $('subjects').innerHTML = [...new Set(all.filter(p => p.category === 'school').map(L.subjectOf))].map(x => `<option value="${L.esc(x)}">`).join('');
   $('stitle').value = site.title; $('stag').value = site.tagline || '';
+  $('ulist').innerHTML = (site.users || []).map((u, i) => `<tr><td>${L.esc(u.name)} ${u.blocked ? '🚫' : '✅'}</td><td><button class="ghost small" data-ub="${i}">${u.blocked ? 'Unblock' : 'Block'}</button> <button class="ghost small" data-ud="${i}">Delete</button></td></tr>`).join('') || '<tr><td class="muted">No classmates yet (login is off until you add one).</td></tr>';
   $('tvis').textContent = site.school.visible ? '✅ Shown (click to hide)' : '🚫 Hidden (click to show)';
 }
 
@@ -231,4 +232,16 @@ $('pwf').onsubmit = busy(async () => {
 $('tokf').onsubmit = busy(async () => {
   token = $('ntok').value.trim(); await gh('');
   site.admin.token = await sealB(akey, te.encode(token)); await saveSite('Replace token'); $('tokf').reset();
+});
+
+$('uf').onsubmit = busy(async e => {
+  e.preventDefault(); const n = $('un').value.trim();
+  if ((site.users ||= []).some(u => u.name.toLowerCase() === n.toLowerCase())) throw new Error('Name already exists');
+  site.users.push(await L.makeUser(n, $('up').value)); await saveSite('Add classmate'); $('uf').reset(); render();
+});
+$('ulist').onclick = busy(async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ub) { const u = site.users[b.dataset.ub]; u.blocked = !u.blocked; await saveSite(u.blocked ? 'Block classmate' : 'Unblock classmate'); }
+  else if (b.dataset.ud) { site.users.splice(b.dataset.ud, 1); await saveSite('Remove classmate'); }
+  render();
 });

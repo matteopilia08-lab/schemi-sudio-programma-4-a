@@ -1,8 +1,17 @@
 import { loadGuides, rank, snippet } from './search.js?v=7';
 import { mountAssistant } from './assistant.js?v=7';
-import { pairs, loadSite, getMaster, meta, card, subjectOf, esc, isPlain } from './lib.js?v=7';
+import { userLogin, userStillOk, pairs, loadSite, getMaster, meta, card, subjectOf, esc, isPlain } from './lib.js?v=7';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
+if (site.users?.length) {
+  const ok = () => { try { const s = JSON.parse(localStorage.getItem('user')); return s && userStillOk(site, s.name, s.hash); } catch { return false; } };
+  if (!ok()) {
+    localStorage.removeItem('user'); $('login').hidden = false;
+    await new Promise(res => { $('lf').onsubmit = async e => { e.preventDefault(); $('lerr').textContent = '';
+      try { const u = await userLogin(site, $('lname').value, $('lpw').value); localStorage.setItem('user', JSON.stringify({ name: u.name, hash: u.hash })); $('login').hidden = true; res(); }
+      catch (x) { $('lerr').textContent = x.message; } }; });
+  }
+}
 document.title = $('title').textContent = site.title;
 $('tagline').textContent = site.tagline || '';
 $('school').hidden = site.school?.visible === false;
