@@ -13,7 +13,17 @@
     "token": "ZJigYlmnSkG9sR1DV1cy+Uab6YYdKVEjbd53gGpIHWKUdz7ys6P8oUaBSyqoYwwUlZVaU4WsgGYUxFRHaXxVGxUl5OV5D6u2sYqyoQ700YWKGU3vUEk7wpswejvJqmjx8GaPZSvCGCy33FGCNl+FJhBP9gT9L4aeiQ==",
     "master": "jOxjUCTI4HV2isyMR/f6+WmzM3YDpiGJh/HbjBv2eEayA0yG2QnZmtLQSOB4/IzRWIvpKufi3MnCK016"
   },
-  "passkeys": [],
+  "passkeys": [
+    {
+      "id": "2XFV",
+      "name": "lorenzo",
+      "active": true,
+      "created": "2026-12-16",
+      "secret": "FKJnLAhQf3uvy/cqfUCSxZMnLbHlk/WBuu1uzLst6OdFLY4TsGsdKa8BG+o=",
+      "salt": "OavEy/BjcqPKJuu2ZPtnEA==",
+      "wrapped": "2wMU4iqZHGs0CpifNc67g4B2yeSJFc3soeiaORx7DqfOHKoMaTlOzolBn2ejGMGmZD/AaF/1XCUSdZH8"
+    }
+  ],
   "projects": [
     {
       "id": "seicento",
