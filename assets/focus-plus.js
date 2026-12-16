@@ -15,7 +15,7 @@
   css.textContent = `
 html.focus .fp-hide{display:none!important}
 /* Focus = just the text: no header, index, quizzes, maps or buttons; full width, no card */
-html.focus header,html.focus nav,html.focus .fp-int,html.focus main .ix,html.focus main .quiz,html.focus main .say{display:none!important}
+html.focus header,html.focus nav,html.focus .fp-int,html.focus main .ix,html.focus main .say{display:none!important}
 html.focus .wrap{display:block;max-width:50rem;margin:0 auto;padding:.4rem 1rem 1rem}
 html.focus main{max-width:none}
 html.focus main>section{background:none;border:0;border-radius:0;padding:0;margin:0;box-shadow:none}
@@ -25,6 +25,11 @@ html.focus main>section.cur>details>summary h2::after{content:none}
 html.focus .fp-empty{display:block;text-align:center;padding:2rem 1rem;color:var(--mut)}
 html:not(.focus) .fp-empty{display:none}
 .fp-empty button{font:inherit;font-weight:700;min-height:46px;padding:.4rem 1.2rem;border-radius:999px;border:0;background:var(--acc,#2f6fdf);color:#fff;cursor:pointer;margin-top:.6rem}
+html.focus details.quiz{margin:.8rem 0;padding:.7rem .9rem;border-left:4px solid var(--acc,#2f6fdf);background:var(--card,#fff);border-radius:0 10px 10px 0}
+html.focus details.quiz>summary{pointer-events:none;list-style:none;font-weight:700}
+html.focus details.quiz>summary::-webkit-details-marker{display:none}
+html.focus details.quiz>summary::after{content:none}
+html.focus details.quiz>p{margin:.4rem 0 0}
 @media (min-width:900px){html.focus main{font-size:1.06em}}
 html.focus .fp-in{animation:fpIn .28s ease-out}
 @keyframes fpIn{from{opacity:0;transform:translateY(8px)}}
@@ -47,7 +52,7 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
     const root = sec.querySelector(':scope>details') || sec, ps = [[]];
     for (const k of root.children) {
       if (k.tagName === 'SUMMARY' || k.classList.contains('say')) continue;
-      if (k.matches('.ix,.quiz,.say,.fp-empty') || k.querySelector('button,input,select,textarea,.quiz,svg,canvas')) { k.classList.add('fp-int'); continue; }
+      if (k.matches('.ix,.say,.fp-empty') || k.querySelector('button,input,select,textarea,svg,canvas') || (k.matches('.quiz') && !qa(k)) || [...k.querySelectorAll('.quiz')].some(q => !qa(q))) { k.classList.add('fp-int'); continue; }
       if (k.tagName === 'H3' && ps[ps.length - 1].length) ps.push([]);
       ps[ps.length - 1].push(k);
     }
@@ -60,6 +65,11 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
     return (sec._fp = keep.length ? keep : [[]]);
   };
   const lastCh = (() => { let i = -1; secs.forEach((s, j) => { if (/^s\d+$/.test(s.id)) i = j; }); return i >= 0 ? i : secs.length - 1; })();
+  // A "quiz" that is just question + written answer (e.g. "Domande da interrogazione"): shown open in Focus.
+  const qa = q => q.tagName === 'DETAILS' && !q.querySelector('button,input,select,textarea');
+  const openQA = on => document.querySelectorAll('main details.quiz').forEach(q => {
+    if (on && !q.open && qa(q)) { q.open = true; q.dataset.fpo = 1; } else if (!on && q.dataset.fpo) { q.open = false; delete q.dataset.fpo; }
+  });
   const cur = () => secs.findIndex(s => s.classList.contains('cur'));
   const focusOn = () => H.classList.contains('focus');
 
@@ -71,6 +81,7 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
     const c = cur(); if (c < 0) return;
     const ps = parts(secs[c]), n = ps.length;
     sub = Math.max(0, Math.min(n - 1, sub));
+    openQA(focusOn());
     secs.forEach(s => parts(s).flat().forEach(el => el.classList.remove('fp-hide')));
     if (focusOn() && n > 1) ps.forEach((p, i) => p.forEach(el => { el.classList.toggle('fp-hide', i !== sub); if (animate && i === sub) { el.classList.remove('fp-in'); void el.offsetWidth; el.classList.add('fp-in'); } }));
     const lastPart = sub === n - 1;
@@ -79,7 +90,7 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
     // labels
     label.textContent = n > 1 ? `parte ${sub + 1} di ${n}` : '';
     prog.style.width = `${((sub + 1) / n) * 100}%`;
-    if (focusOn()) nx.textContent = !lastPart ? 'Avanti ▶' : c >= lastCh ? 'Fine ✓' : 'Capitolo dopo ▶';
+    if (focusOn()) nx.textContent = !lastPart ? 'Avanti ▶' : c >= lastCh ? 'Fine ✓' : 'Capitolo ▶';
     if (tog) tog.textContent = focusOn() ? '📜 Tutto' : '🎯 Focus';
     if (tog) tog.title = focusOn() ? 'Mostra tutta la guida' : 'Una parte alla volta';
     ft.querySelectorAll('.dots i').forEach((d, j) => { if (j !== c && S.done.includes(secs[j]?.id)) d.className = 'done'; d.title = secs[j]?.querySelector('h2')?.textContent || ''; });
