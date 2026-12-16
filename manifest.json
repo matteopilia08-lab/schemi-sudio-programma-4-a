@@ -1,7 +1,7 @@
 {
   "name": "Schemi di studio · 4ª A",
   "short_name": "Schemi 4A",
-  "start_url": "accesso.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fafafa",

@@ -51,7 +51,7 @@ async function migrateNames() {
   for (const e of old) { e.n = await sealB(akey, te.encode(e.name)); if (e.active) await wrapFor(e); delete e.name; }
   await saveSite('Encrypt classmate names');
 }
-const linkFor = key => new URL('accesso.html#k=' + key, location.href).href;
+const linkFor = key => new URL('./#k=' + key, location.href).href;
 
 // Re-encrypt every school file with a fresh key (resumable if interrupted).
 async function rotate() {
@@ -73,7 +73,22 @@ async function rotate() {
   site.check = await sealB(mkey, te.encode('ok'));
   site.openKey = site.school.locked === false ? b64(master) : null;
   delete site.admin.next;
+  trustHome();
 }
+
+// ---------- "Remember this PC" ----------
+// The password-derived key is stored in this browser's IndexedDB as a non-exportable CryptoKey:
+// it can be used here but can't be copied out, and the password itself is never stored.
+const idb = (mode, fn) => new Promise((res, rej) => {
+  const r = indexedDB.open('admin', 1); r.onupgradeneeded = () => r.result.createObjectStore('k');
+  r.onerror = () => rej(r.error);
+  r.onsuccess = () => { const tx = r.result.transaction('k', mode), q = fn(tx.objectStore('k')); tx.oncomplete = () => res(q.result); tx.onerror = () => rej(tx.error); };
+});
+const savedKey = () => idb('readonly', s => s.get('akey')).catch(() => null);
+const saveKey = k => idb('readwrite', s => s.put(k, 'akey'));
+const forgetPC = () => idb('readwrite', s => s.delete('akey')).catch(() => {});
+let trusted = false;
+const trustHome = () => { if (trusted) localStorage.setItem('mk', b64(master)); }; // homepage opens without passkey too
 
 // ---------- boot ----------
 const pub = await L.loadSite();
@@ -82,7 +97,11 @@ if (!pub.admin) {
   if (pub.pending) { $('codewrap').hidden = false; $('scode').required = true; }
   const h = location.hostname, seg = location.pathname.split('/').filter(Boolean)[0];
   if (h.endsWith('.github.io')) $('repo').value = pub.repo || (seg && !seg.includes('.') ? `${h.split('.')[0]}/${seg}` : `${h.split('.')[0]}/${h}`);
-} else show('login');
+} else {
+  const k = await savedKey();
+  if (k) { status('Remembered PC: logging in…'); try { trusted = true; await loginWith(k); status(''); } catch { trusted = false; await forgetPC(); show('login'); status(''); } }
+  else show('login');
+}
 
 $('setup').onsubmit = busy(async () => {
   repo = $('repo').value.trim(); token = $('token').value.trim();
@@ -109,6 +128,11 @@ $('setup').onsubmit = busy(async () => {
 $('login').onsubmit = busy(async () => {
   status('Checking password…');
   const k = await L.pwKey($('pw').value, unb64(pub.admin.salt));
+  trusted = $('remember').checked;
+  await loginWith(k);
+  if (trusted) await saveKey(k);
+});
+async function loginWith(k) {
   try { token = td.decode(await openB(k, pub.admin.token)); } catch { throw new Error('Wrong password'); }
   akey = k; repo = pub.repo;
   site = await loadFresh();
@@ -117,10 +141,10 @@ $('login').onsubmit = busy(async () => {
   await migrateNames();
   $('pw').value = '';
   enter();
-});
-$('logout').onclick = () => location.reload();
+}
+$('logout').onclick = async () => { await forgetPC(); if (trusted && !localStorage.getItem('pk')) L.forget(); location.reload(); };
 
-function enter() { show('dash'); render(); }
+function enter() { show('dash'); trustHome(); $('logout').textContent = trusted ? 'Log out & forget this PC' : 'Log out'; render(); }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-tab]').forEach(x => { x.classList.toggle('on', x === b); $(x.dataset.tab).hidden = x !== b; });
 });
@@ -226,6 +250,7 @@ $('pwf').onsubmit = busy(async () => {
   site.admin = { salt: b64(salt), token: await sealB(akey, te.encode(token)), master: await sealB(akey, master) };
   for (const [i, e] of site.passkeys.entries()) { e.secret = await sealB(akey, te.encode(secrets[i])); e.n = await sealB(akey, te.encode(names[i])); delete e.name; }
   await saveSite('Change admin password'); $('pwf').reset();
+  if (trusted) await saveKey(akey);
   status('Password changed ✓'); await new Promise(r => setTimeout(r, 2000));
 });
 $('tokf').onsubmit = busy(async () => {

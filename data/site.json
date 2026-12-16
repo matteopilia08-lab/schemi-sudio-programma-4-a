@@ -3,7 +3,7 @@
   "tagline": "Guide di studio interattive per la classe.",
   "repo": "matteopilia08-lab/schemi-sudio-programma-4-a",
   "school": {
-    "visible": false,
+    "visible": true,
     "locked": true
   },
   "openKey": null,

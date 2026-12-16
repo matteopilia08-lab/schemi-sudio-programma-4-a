@@ -10,8 +10,10 @@ Live at: https://matteopilia08-lab.github.io/schemi-sudio-programma-4-a/
 3. Admin → Passkeys: paste classmates' names to generate their keys.
 
 ## Classmates
+- The homepage *is* the classmate page: passkey box, then the guides. "🔐 Accesso admin" is at the bottom.
+- **Remember this PC** (admin login checkbox): only the computer where you tick it skips the admin password and the passkey. "Log out & forget this PC" undoes it.
 - Send each classmate their **personal link** (Admin → Passkeys → 🔗 Copy link). Tapping it logs them in and the device remembers them.
-- Or they open `accesso.html` and type/paste their passkey once.
+- Or they open the homepage and type/paste their passkey once. Old `accesso.html` links still work.
 - They stay logged in, even when you deactivate someone else. Only "Esci" or deactivating *their* passkey logs them out.
 - Tip for iPhone: "Aggiungi alla schermata Home" makes it an app and stops Safari from forgetting the login.
 

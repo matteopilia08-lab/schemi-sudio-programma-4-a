@@ -27,6 +27,7 @@
 <form id="login" class="panel" hidden style="max-width:420px;margin:0 auto 20px">
   <h3>🔐 Admin login</h3>
   <label>Password</label><input id="pw" type="password" required autofocus>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--fg);margin-top:14px"><input id="remember" type="checkbox" style="width:auto"> Remember this PC (only on your own computer)</label>
   <p><button>Log in</button></p>
 </form>
 
@@ -61,7 +62,7 @@
   <div id="t-keys" hidden>
     <form id="genform" class="panel">
       <h3>Generate passkeys</h3>
-      <p class="muted">One classmate name per line. Each gets a unique ID, a passkey and a <b>personal link</b> that logs them in with one tap. Classmates log in at <a href="accesso.html" target="_blank">accesso.html</a>.</p>
+      <p class="muted">One classmate name per line. Each gets a unique ID, a passkey and a <b>personal link</b> that logs them in with one tap. Classmates log in on the <a href="index.html" target="_blank">homepage</a>.</p>
       <textarea id="names" required placeholder="Luca Rossi&#10;Giulia Bianchi"></textarea>
       <p><button>Generate</button></p>
       <div id="newkeys"></div>

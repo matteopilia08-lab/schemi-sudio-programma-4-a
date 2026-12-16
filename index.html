@@ -1,33 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Pages</title>
-<link rel="stylesheet" href="assets/style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Schemi di studio</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schemi 4A">
+<meta name="theme-color" content="#6366f1">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.hero{padding:64px 0 28px}
+.gate{max-width:440px;margin:0 auto;text-align:center}
+#pk{font:600 1.25rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:center;padding:16px;margin:18px 0 12px;border-width:2px;text-transform:uppercase}
+#pk:focus{outline:none;border-color:var(--accent)}
+.gate button{width:100%;padding:15px;font-size:1.1rem;border-radius:14px}
+.gate .ghost{margin-top:10px}
+.tip{font-size:.9rem;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left}
+.gate .tip{margin-top:24px}
+#hello{font-size:clamp(1.6rem,5vw,2.2rem);margin:0 0 4px}
+#a2hs{margin:16px 0}
+.bar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:18px 0 0}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(1turn)}}
+#list{margin-top:18px}
+footer{padding:36px 0 48px}
+.adminbtn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:600}
+.adminbtn:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:600px){
+  .hero{padding:36px 0 16px}
+  .grid{gap:10px}
+  .grid .card{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:14px 16px}
+  .grid .card .icon{grid-row:span 2;font-size:1.8rem;text-align:center}
+  .grid .card h2{margin:0;font-size:1.05rem;line-height:1.3}
+  .grid .card p{font-size:.85rem}.grid .card p:empty{display:none}
+}
+</style>
 </head>
 <body>
-<header class="hero wrap"><h1 id="title">My Pages</h1><p id="tagline"></p></header>
+<header class="hero wrap"><h1 id="title">Schemi di studio</h1><p id="tagline"></p></header>
 <main class="wrap">
-  <section>
+  <section id="school">
+    <div id="wait" class="gate"><span class="spin"></span></div>
+
+    <form id="gate" class="gate" hidden autocomplete="off">
+      <div style="font-size:2.6rem">🎓</div>
+      <p class="muted">Scrivi la tua passkey. Te la chiede solo la prima volta: poi questo dispositivo si ricorda di te.</p>
+      <input id="pk" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Passkey">
+      <button id="go">Entra</button>
+      <button type="button" id="paste" class="ghost">📋 Incolla la passkey</button>
+      <p class="err" id="err" role="alert"></p>
+      <div class="tip">💡 Hai ricevuto un <b>link</b>? Basta aprirlo: entri senza scrivere niente.</div>
+    </form>
+
+    <div id="home" hidden>
+      <h2 id="hello">Ciao! 👋</h2>
+      <p class="muted" style="margin:0">Ecco gli schemi della classe. Tocca uno per aprirlo.</p>
+      <div class="tip" id="a2hs" hidden></div>
+      <div class="grid" id="list"></div>
+      <div class="bar"><span class="muted" style="font-size:.85rem" id="remembered">✅ Questo dispositivo è ricordato.</span><button id="out" class="ghost small">Esci</button></div>
+    </div>
+  </section>
+
+  <section id="psec" hidden>
     <h2 class="sec">✨ Personal</h2>
     <div class="grid" id="personal"></div>
   </section>
-  <section id="school" hidden>
-    <h2 class="sec">🎓 High School</h2>
-    <div id="unlock" class="lock" hidden>
-      <div style="font-size:2rem">🔒</div>
-      <p class="muted">Questa sezione è per la classe.</p>
-      <a href="accesso.html"><button>Entra con la tua passkey</button></a>
-    </div>
-    <div class="grid" id="schoolgrid"></div>
-    <button id="lockbtn" class="ghost small" hidden>Esci</button>
-  </section>
 </main>
-<footer><a href="admin.html">Admin</a></footer>
+<footer><a class="adminbtn" href="admin.html">🔐 Accesso admin</a></footer>
 <script type="module" src="assets/app.js"></script>
 </body>
 </html>
