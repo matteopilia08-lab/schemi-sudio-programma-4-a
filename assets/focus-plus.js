@@ -14,6 +14,7 @@
   const css = document.createElement('style');
   css.textContent = `
 html.focus .fp-hide{display:none!important}
+html.focus .wrap{display:block;max-width:48rem;margin:0 auto}
 html.focus nav,html.focus #q,html.focus #count,html.focus header h1 small{display:none!important}
 html.focus header{padding-top:.35rem;padding-bottom:.35rem}
 html.focus header h1{font-size:.95rem;line-height:1.3;margin:0}
@@ -40,7 +41,7 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
     if (sec._fp) return sec._fp;
     const root = sec.querySelector(':scope>details') || sec, ps = [[]];
     for (const k of root.children) {
-      if (k.tagName === 'SUMMARY') continue;
+      if (k.tagName === 'SUMMARY' || k.classList.contains('say')) continue;
       if (k.tagName === 'H3' && ps[ps.length - 1].length) ps.push([]);
       ps[ps.length - 1].push(k);
     }
@@ -74,12 +75,22 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
 
   // When the guide changes chapter (Avanti/◀, dots, index, restore), pick the right part.
   new MutationObserver(() => {
-    const c = cur(); if (c === last) return;
+    const c = cur();
+    if (c === last) { // same chapter: if "Ascolta" is reading another part, show that part
+      const r = secs[c]?.querySelector('.reading'); if (!r || !focusOn()) return;
+      const i = parts(secs[c]).findIndex(p => p.some(el => el === r || el.contains(r)));
+      if (i >= 0 && i !== sub) { sub = i; render(true); }
+      return;
+    }
     if (first) { sub = S.sub[secs[c]?.id] || 0; first = false; }
-    else sub = back ? parts(secs[c]).length - 1 : 0;
+    else sub = (back && c === last - 1) ? parts(secs[c]).length - 1 : 0;
     back = false; last = c; render(true);
   }).observe(document.querySelector('main'), { subtree: true, attributes: true, attributeFilter: ['class'] });
-  new MutationObserver(() => render(false)).observe(H, { attributes: true, attributeFilter: ['class'] });
+  const q = document.getElementById('q');
+  new MutationObserver(() => {
+    if (focusOn() && q && q.value) { q.value = ''; q.dispatchEvent(new Event('input')); }
+    render(false);
+  }).observe(H, { attributes: true, attributeFilter: ['class'] });
 
   function step(dir, e) {
     if (!focusOn()) return false;
@@ -90,6 +101,12 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
     else { if (dir < 0) back = true; return false; } // let the guide change chapter
     e?.preventDefault(); e?.stopImmediatePropagation(); return true;
   }
+  // "Ascolta" collects the text it reads from what is visible: show the whole chapter while it does.
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('.say'); if (!b || !focusOn()) return;
+    secs[cur()] && parts(secs[cur()]).flat().forEach(el => el.classList.remove('fp-hide'));
+    setTimeout(() => render(false), 0);
+  }, true);
   nx.addEventListener('click', e => step(1, e), true);
   pv.addEventListener('click', e => step(-1, e), true);
   addEventListener('keydown', e => {
@@ -105,7 +122,7 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
 
   // Swipe left/right on phones (not on tables or sliders that scroll sideways).
   let sx = 0, sy = 0, st = 0;
-  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = (sx < 24 || sx > innerWidth - 24) ? 0 : Date.now(); }, { passive: true });
   document.addEventListener('touchend', e => {
     if (!focusOn() || Date.now() - st > 600) return;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
@@ -118,8 +135,10 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
   function done() {
     const w = document.createElement('div'); w.className = 'fp-done-wrap';
     const fi = secs.findIndex(s => s.id === 'final');
-    w.innerHTML = `<div class="fp-done" role="dialog" aria-label="Guida finita"><div class="big">🎉</div><h2 style="margin:.4rem 0">Hai finito la guida!</h2><p style="color:var(--mut)">Hai letto ${S.done.length} capitoli su ${secs.length}.</p>
-      ${fi >= 0 ? '<button class="p" data-a="final">✍️ Fai la verifica finale</button>' : ''}<button data-a="restart">↺ Ricomincia dall’inizio</button><button data-a="close">Chiudi</button></div>`;
+    const ch = secs.filter(s => /^s\d+$/.test(s.id)), read = ch.filter(s => S.done.includes(s.id)).length;
+    const showFinal = fi >= 0 && !S.done.includes('final');
+    w.innerHTML = `<div class="fp-done" role="dialog" aria-label="Guida finita"><div class="big">🎉</div><h2 style="margin:.4rem 0">Hai finito la guida!</h2><p style="color:var(--mut)">${ch.length ? `Capitoli letti: ${read} su ${ch.length}.` : ''}${showFinal ? '' : ' Hai fatto anche la verifica finale 💪'}</p>
+      ${showFinal ? '<button class="p" data-a="final">✍️ Fai la verifica finale</button>' : ''}<button data-a="restart">↺ Ricomincia dall’inizio</button><button data-a="close">Chiudi</button></div>`;
     w.addEventListener('click', e => {
       const a = e.target.dataset?.a; if (!a && e.target !== w) return;
       w.remove();
