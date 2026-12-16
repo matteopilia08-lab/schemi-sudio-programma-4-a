@@ -1,6 +1,6 @@
 # My Pages
 
-Static site for GitHub Pages: public **Personal** projects and a passkey-protected **High School** section.
+Static site for GitHub Pages: a public **Scuola superiore** section (files in `school/<materia>/`, no encryption) and a private, encrypted **Personal** section.
 
 Live at: https://matteopilia08-lab.github.io/schemi-sudio-programma-4-a/
 

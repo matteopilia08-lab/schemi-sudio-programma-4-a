@@ -131,11 +131,17 @@
     },
     {
       "id": "trasmissione-calore",
-      "category": "personal",
+      "category": "school",
+      "path": "school/fisica/trasmissione-calore.html",
+      "v": 1,
       "title": "Trasmissione del calore",
-      "desc": "Fisica: conduzione, convezione, irraggiamento. Quiz e schemi.",
+      "desc": "Conduzione, convezione, irraggiamento. Quiz e schemi.",
       "icon": "🔥",
-      "path": "personal/trasmissione-calore.html"
+      "subject": "Fisica",
+      "use": "studio",
+      "min": 15,
+      "name": "trasmissione-calore.html",
+      "type": "text/html"
     }
   ],
   "requestEmail": "matteopilia375@gmail.com"

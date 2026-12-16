@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin</title>
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
 <div class="wrap">
@@ -15,7 +15,6 @@
 <form id="setup" class="panel" hidden>
   <h3>First-time setup</h3>
   <p class="muted">Set your admin password and give the site a GitHub token so it can upload files. Token: GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → <b>Contents: Read and write</b>.</p>
-  <div id="codewrap" hidden><label>Setup code (given to you by Claude)</label><input id="scode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off"></div>
   <label>Repository (owner/name)</label><input id="repo" required placeholder="username/username.github.io">
   <label>GitHub token</label><input id="token" type="password" required>
   <label>Admin password (min 12 chars, a short sentence is best)</label><input id="pw1" type="password" required minlength="12">
@@ -33,24 +32,22 @@
 
 <!-- Dashboard -->
 <div id="dash" hidden>
-  <div id="reqbox" class="panel" hidden style="border-color:var(--accent)"></div>
   <nav class="tabs">
     <button data-tab="t-projects" class="on">📁 Projects</button>
     <button data-tab="t-upload">⬆ Upload</button>
-    <button data-tab="t-keys">🔑 Passkeys</button>
     <button data-tab="t-settings">⚙ Settings</button>
     <button id="logout" class="ghost">Log out</button>
   </nav>
 
   <div id="t-projects">
-    <div class="panel"><h3>✨ Personal projects (public)</h3><table id="plist"></table></div>
-    <div class="panel"><h3>🎓 High school (encrypted)</h3><table id="slist"></table></div>
+    <div class="panel"><h3>🎓 Scuola superiore (pubblica, per materia)</h3><table id="slist"></table></div>
+    <div class="panel"><h3>🔒 Personal (privata, cifrata, solo tu)</h3><table id="plist"></table></div>
   </div>
 
   <form id="t-upload" class="panel" hidden>
     <h3>Upload files</h3>
     <label>Section</label>
-    <select id="ucat"><option value="personal">✨ Personal (public)</option><option value="school">🎓 High school (passkey only, encrypted)</option></select>
+    <select id="ucat"><option value="school">🎓 Scuola superiore (pubblica)</option><option value="personal">🔒 Personal (privata, solo tu)</option></select>
     <label>File(s): HTML, PDF, images, anything</label><input id="ufile" type="file" multiple required>
     <div class="row">
       <div><label>Title (single file; defaults to filename)</label><input id="utitle"></div>
@@ -58,41 +55,23 @@
     </div>
     <label>Description</label><input id="udesc">
     <div class="row">
-      <div><label>Subject / Materia (school: becomes a folder)</label><input id="usub" list="subjects" placeholder="Storia"><datalist id="subjects"></datalist></div>
+      <div><label>Materia (scuola: diventa una cartella)</label><input id="usub" list="subjects" placeholder="Storia"><datalist id="subjects"></datalist></div>
       <div style="flex:0 0 190px"><label>Use</label><select id="uuse"><option value="auto">Auto (from length)</option><option value="studio">📖 Per studiare</option><option value="ripasso">⚡ Per ripassare</option></select></div>
     </div>
     <p><button>Upload</button></p>
   </form>
-
-  <div id="t-keys" hidden>
-    <form id="genform" class="panel">
-      <h3>Generate passkeys</h3>
-      <p class="muted">One classmate name per line. Each gets a unique ID, a passkey and a <b>personal link</b> that logs them in with one tap. Classmates log in on the <a href="index.html" target="_blank">homepage</a>.</p>
-      <textarea id="names" required placeholder="Luca Rossi&#10;Giulia Bianchi"></textarea>
-      <p><button>Generate</button></p>
-      <div id="newkeys"></div>
-    </form>
-    <div class="panel">
-      <div class="row"><h3 style="flex:1">Classmates</h3><button id="copyall" class="ghost small">Copy all links</button></div>
-      <p class="muted">Deactivating someone re-encrypts all school files, so they can't see anything new. Note: GitHub keeps old file versions, so someone who already had access could still dig out what existed before.</p>
-      <table id="klist"></table>
-    </div>
-  </div>
 
   <div id="t-settings" hidden>
     <form id="sitef" class="panel">
       <h3>Site</h3>
       <label>Title</label><input id="stitle">
       <label>Tagline</label><input id="stag">
-      <label>Email for access requests (classmates' "Richiedi accesso" button writes here)</label><input id="smail" type="email" placeholder="you@example.com">
-      <p class="muted" style="margin:6px 0 0">⚠️ This address is saved in the public repo, so anyone can see it. A separate address just for this is a good idea.</p>
       <p><button>Save</button></p>
     </form>
     <div class="panel">
-      <h3>High school section</h3>
+      <h3>Scuola superiore</h3>
       <div class="row"><span>Show section on homepage</span><button id="tvis" class="ghost small"></button></div>
-      <div class="row" style="margin-top:10px"><span>Passkey protection</span><button id="tlock" class="ghost small"></button></div>
-      <p class="muted">⚠️ Turning protection off publishes the school key in the repo: everything uploaded so far stays readable forever (GitHub keeps history), even after you turn it back on. Only new files after that are protected again.</p>
+      <p class="muted">Scuola superiore è pubblica e non cifrata. Personal è cifrata e si vede solo da qui (e dal PC ricordato).</p>
     </div>
     <form id="pwf" class="panel">
       <h3>Change admin password</h3>
@@ -109,6 +88,6 @@
 </div>
 </div>
 <div id="status"></div>
-<script type="module" src="assets/admin.js?v=6"></script>
+<script type="module" src="assets/admin.js?v=7"></script>
 </body>
 </html>

@@ -1,19 +1,20 @@
-import { textOf } from './search.js?v=6';
-import { mountAssistant } from './assistant.js?v=6';
-import { pairs, loadSite, getMaster, meta, open, td, esc } from './lib.js?v=6';
+import { textOf } from './search.js?v=7';
+import { mountAssistant } from './assistant.js?v=7';
+import { pairs, loadSite, getMaster, meta, open, td, esc, isPlain } from './lib.js?v=7';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 addEventListener('hashchange', () => location.reload());
-const p = site.projects.find(x => x.id === location.hash.slice(1) && x.category === 'school' && !x.hidden);
-const mk = p && await getMaster(site);
-if (!p) $('t').textContent = 'Not found';
-else if (!mk) { $('t').textContent = '🔒 Locked'; $('out').innerHTML = '<p class="muted">Prima entra con la tua passkey: <a href="index.html">vai alla pagina iniziale</a>.</p>'; }
+const p = site.projects.find(x => x.id === location.hash.slice(1) && !x.hidden);
+const priv = p?.category === 'personal', plain = x => isPlain(x);
+const mk = priv ? await getMaster(site) : null;
+if (!p || (!priv && !plain(p))) $('t').textContent = 'Not found';
+else if (priv && !mk) { $('t').textContent = '🔒 Privato'; $('out').innerHTML = '<p class="muted">Questo file è privato: si apre solo dal PC dell\u2019admin. <a href="index.html">Vai alla pagina iniziale</a>.</p>'; }
 else try {
-  const m = await meta(mk, p);
+  const m = priv ? await meta(mk, p) : p;
   // Simple + interactive versions of one guide are two stored files shown as one: a button switches between them.
-  // The interactive one has meta.variantOf = id of the main (simple) one.
-  const all = site.projects.filter(x => x.category === 'school' && !x.hidden);
-  const metas = Object.fromEntries(await Promise.all(all.map(async x => [x.id, x.id === p.id ? m : await meta(mk, x).catch(() => ({}))])));
+  // The interactive one has variantOf = id of the main (simple) one.
+  const all = site.projects.filter(x => x.category === p.category && !x.hidden && (priv || plain(x)));
+  const metas = Object.fromEntries(await Promise.all(all.map(async x => [x.id, x.id === p.id ? m : priv ? await meta(mk, x).catch(() => ({})) : x])));
   const tw = pairs(all.map(x => ({ id: x.id, ...metas[x.id] })));
   const mainId = tw.get(p.id) || p.id, other = all.find(x => x.id !== p.id && (x.id === mainId || tw.get(x.id) === mainId));
   if (other) {
@@ -24,7 +25,7 @@ else try {
   }
   document.title = $('t').textContent = m.title;
   const res = await fetch(p.path + '?v=' + (p.v || 1), { cache: 'no-store' });
-  const bytes = await open(mk, new Uint8Array(await res.arrayBuffer()));
+  let bytes = new Uint8Array(await res.arrayBuffer()); if (priv) bytes = await open(mk, bytes);
   const gtext = m.type === 'text/html' ? textOf(td.decode(bytes)) : '';
   mountAssistant(async () => ({ label: m.title, text: gtext || '(Questo file non ha testo leggibile.)' }));
   const url = URL.createObjectURL(new Blob([bytes], { type: m.type }));
@@ -53,7 +54,7 @@ setTimeout(()=>{const t=document.getElementById(decodeURIComponent(h.slice(1)));
     addEventListener('message', e => {
       if (e.source !== f.contentWindow) return;
       if (typeof e.data?.gs === 'string') try { if (JSON.parse(e.data.gs) && typeof JSON.parse(e.data.gs) === 'object') localStorage.setItem(sk, e.data.gs); } catch {}
-      if (typeof e.data?.open === 'string' && site.projects.some(x => x.id === e.data.open)) location.hash = e.data.open;
+      if (typeof e.data?.open === 'string' && site.projects.some(x => x.id === e.data.open && x.category === p.category)) location.hash = e.data.open;
     });
   } else if (m.type.startsWith('image/')) $('out').innerHTML = `<img src="${url}" style="max-width:100%;border-radius:12px">`;
   else if (m.type === 'application/pdf' || m.type.startsWith('text/')) { const f = document.createElement('iframe'); f.className = 'full'; f.src = url; $('out').append(f); }

@@ -50,6 +50,9 @@ export function remember(r) {
 export function forget() { ['mk', 'pk', 'who'].forEach(k => localStorage.removeItem(k)); }
 export const meta = async (key, p) => JSON.parse(td.decode(await open(key, fromB64(p.meta))));
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Public school entries keep their info in the clear; older ones (and Personal) hold it sealed in `meta`.
+export const isPlain = p => typeof p.meta !== 'string';
+export const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'altro';
 export const subjectOf = p => p.subject || (p.desc?.includes(' · ') ? p.desc.split(' · ')[0] : 'Altro');
 const mins = m => m >= 60 ? `~${Math.round(m / 30) / 2} h`.replace('.', ',') : `~${m} min`;
 export const lenTag = p => p.use ? `(${p.use === 'ripasso' ? '⚡ per ripassare' : '📖 per studiare'}${p.min ? ' · ' + mins(p.min) : ''})` : '';

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schemi 4A">
 <meta name="theme-color" content="#6366f1">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
 <style>
 .hero{padding:64px 0 28px}
 .gate{max-width:440px;margin:0 auto;text-align:center}
@@ -45,55 +45,20 @@ footer{padding:36px 0 48px}
 <header class="hero wrap"><h1 id="title">Schemi di studio</h1><p id="tagline"></p></header>
 <main class="wrap">
   <section id="school">
-    <div id="wait" class="gate"><span class="spin"></span></div>
-
-    <form id="gate" class="gate" hidden autocomplete="off">
-      <div style="font-size:2.6rem">🎓</div>
-      <p class="muted">Scrivi la tua passkey. Te la chiede solo la prima volta: poi questo dispositivo si ricorda di te.</p>
-      <input id="pk" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Passkey">
-      <button id="go">Entra</button>
-      <button type="button" id="paste" class="ghost">📋 Incolla la passkey</button>
-      <p class="err" id="err" role="alert"></p>
-      <div class="tip">💡 Hai ricevuto un <b>link</b>? Basta aprirlo: entri senza scrivere niente.</div>
-      <button type="button" id="askbtn" class="ghost">🙋 Non hai la passkey? Richiedi l’accesso</button>
-    </form>
-
-    <form id="ask" class="gate" hidden autocomplete="off">
-      <div style="font-size:2.6rem">🙋</div>
-      <p class="muted">Scrivi il tuo nome: parte una mail per chi gestisce il sito. Quando accetta, questo dispositivo entra da solo.</p>
-      <input id="askname" required maxlength="60" placeholder="Nome e cognome" autocomplete="name" aria-label="Nome e cognome">
-      <button id="asksend">📧 Invia la richiesta</button>
-      <button type="button" class="ghost" data-back>↩︎ Ho già la passkey</button>
-    </form>
-
-    <div id="pending" class="gate" hidden>
-      <div style="font-size:2.6rem">⏳</div>
-      <h2 style="margin:.2em 0">Richiesta pronta</h2>
-      <p class="muted">Controlla di aver <b>inviato</b> la mail. Quando viene accettata, riapri questa pagina (dallo <b>stesso dispositivo</b>): entri da solo, senza passkey.</p>
-      <button type="button" id="recheck">🔄 Controlla ora</button>
-      <button type="button" id="resend" class="ghost">📧 Invia di nuovo la mail</button>
-      <button type="button" id="copyreq" class="ghost">📋 Copia la richiesta (per WhatsApp)</button>
-      <button type="button" id="cancelreq" class="ghost">✖ Annulla e usa una passkey</button>
-      <p class="err" id="perr" role="status"></p>
-    </div>
-
-    <div id="home" hidden>
-      <h2 id="hello">Ciao! 👋</h2>
-      <p class="muted" style="margin:0">Ecco gli schemi della classe. Tocca uno per aprirlo.</p>
-      <div class="tip" id="a2hs" hidden></div>
-      <input id="sq" type="search" placeholder="🔍 Cerca nelle guide…" autocomplete="off" aria-label="Cerca">
-      <div id="sres" hidden></div>
-      <div id="list"></div>
-      <div class="bar"><span class="muted" style="font-size:.85rem" id="remembered">✅ Questo dispositivo è ricordato.</span><button id="out" class="ghost small">Esci</button></div>
-    </div>
+    <h2 class="sec">🎓 Scuola superiore</h2>
+    <p class="muted" style="margin:0">Ecco gli schemi della classe. Tocca uno per aprirlo.</p>
+    <div class="tip" id="a2hs" hidden></div>
+    <input id="sq" type="search" placeholder="🔍 Cerca nelle guide…" autocomplete="off" aria-label="Cerca">
+    <div id="sres" hidden></div>
+    <div id="list"></div>
   </section>
 
   <section id="psec" hidden>
-    <h2 class="sec">✨ Personal</h2>
+    <h2 class="sec">🔒 Personal <span class="muted" style="font-size:.8rem">(solo tu)</span></h2>
     <div class="grid" id="personal"></div>
   </section>
 </main>
 <footer><a class="adminbtn" href="admin.html">🔐 Accesso admin</a></footer>
-<script type="module" src="assets/app.js?v=6"></script>
+<script type="module" src="assets/app.js?v=7"></script>
 </body>
 </html>
