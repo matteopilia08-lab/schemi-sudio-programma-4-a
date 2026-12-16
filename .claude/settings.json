@@ -1,18 +1,38 @@
 {
   "extraKnownMarketplaces": {
     "claude-kit": {
-      "source": { "source": "github", "repo": "JohnnyVizz/claude-kit" }
+      "source": {
+        "source": "github",
+        "repo": "JohnnyVizz/claude-kit"
+      }
     },
     "claude-code-filetree": {
-      "source": { "source": "github", "repo": "data-goblin/claude-code-filetree" }
+      "source": {
+        "source": "github",
+        "repo": "data-goblin/claude-code-filetree"
+      }
     },
     "claude-reflect-marketplace": {
-      "source": { "source": "github", "repo": "BayramAnnakov/claude-reflect" }
+      "source": {
+        "source": "github",
+        "repo": "BayramAnnakov/claude-reflect"
+      }
+    },
+    "claude-code-playground-mods": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-code-playground",
+        "path": "claude-code/mods/.claude-plugin/marketplace.json",
+        "sparsePaths": [
+          "claude-code/mods"
+        ]
+      }
     }
   },
   "enabledPlugins": {
     "savvy-progress@claude-kit": true,
     "filetree@claude-code-filetree": true,
-    "reflect-mod@claude-reflect-marketplace": true
+    "reflect-mod@claude-reflect-marketplace": true,
+    "blast-radius@claude-code-playground-mods": true
   }
 }
