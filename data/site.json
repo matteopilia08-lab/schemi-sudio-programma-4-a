@@ -117,10 +117,17 @@
     },
     {
       "id": "donatello-guida",
+      "v": 2,
       "category": "school",
-      "path": "school/donatello-guida.bin",
-      "v": 1,
-      "meta": "r01y651ZfcrD0GzctuZSKDForbh3WXHZdQBWbKa8zHowkABiD9QQ7vZVnO/CtOkJVegASKInJ5xJ12eVYCcJdt2fgIjz71pznyQPD4y1aS1kxfQa5jjjyjuv0WEy28Cl23Uxjen/w1LoIrkzNLenp2h3uija7tdqWwMAVTvHinzMYuaYEuDbU50LkUIW3s3zL5WdRbIxaR6ZZwObczNIaCESr6SicfMMVsYRy0Olc31LTiE2Mjj46IxjHh6BqjbdMxObN5zoHtLQqAA9Bm1wl4Kjm0c="
+      "path": "school/storia-dell-arte/donatello-masaccio-guida.html",
+      "title": "Donatello e Masaccio",
+      "desc": "guida di studio",
+      "icon": "🗿",
+      "subject": "Storia dell’arte",
+      "use": "studio",
+      "min": 60,
+      "name": "donatello-masaccio-guida.html",
+      "type": "text/html"
     },
     {
       "id": "donatello-sito",
