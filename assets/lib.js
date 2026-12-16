@@ -168,12 +168,21 @@ export async function openLog(priv, msg) {
   } catch { return null; }
 }
 // Resolves once the request is on its way (never rejects): await it before navigating away, so the visit isn't lost.
+// The payload is JSON {v:2, i: random id, ts, n: name, p: page, d: device}, encrypted, and sent to every channel set up.
 export async function logAccess(site, name, where) {
   sessionStorage.setItem('logged', '1');
-  if (!site.logTopic || !site.logKey?.pub) return; // no key yet: Admin creates it at its next login
+  if (!site.logKey?.pub || !(site.logTopic || site.logForm)) return; // no key yet: Admin creates it at its next login
   try {
-    let d = ''; try { d = '\n' + JSON.stringify(deviceInfo()); } catch {}
-    const body = await Promise.race([sealLog(site, `${normName(name)} · ${where || pageLabel(site)}${d}`), new Promise((_, no) => setTimeout(no, 1500))]);
-    fetch('https://ntfy.sh/' + site.logTopic, { method: 'POST', body, keepalive: true, mode: 'no-cors' }).catch(() => {});
+    let d; try { d = deviceInfo(); } catch {}
+    const msg = JSON.stringify({ v: 2, i: randStr(12), ts: Date.now(), n: normName(name), p: where || pageLabel(site), d });
+    sendLog(site, await Promise.race([sealLog(site, msg), new Promise((_, no) => setTimeout(no, 1500))]));
   } catch {}
+}
+// Two channels, so one being blocked on some network doesn't lose the visit: a Google Form (its answers go to a
+// Google Sheet that Admin reads) and ntfy.sh (kept 12 h). Admin merges both and drops duplicates by `i`.
+export const formOk = f => !!f && /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse$/.test(f.action) && /^entry\.\d+$/.test(f.field);
+export function sendLog(site, body) {
+  const o = { method: 'POST', keepalive: true, mode: 'no-cors' };
+  if (formOk(site.logForm)) fetch(site.logForm.action, { ...o, body: new URLSearchParams({ [site.logForm.field]: body }) }).catch(() => {});
+  if (site.logTopic) fetch('https://ntfy.sh/' + site.logTopic, { ...o, body }).catch(() => {});
 }

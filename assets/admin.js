@@ -1,4 +1,4 @@
-import * as L from './lib.js?v=11';
+import * as L from './lib.js?v=12';
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
 const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
@@ -265,9 +265,10 @@ $('blist').onclick = busy(async e => { const b = e.target.closest('button[data-u
 // ---------- access log ----------
 // New entries come from ntfy.sh (it keeps them 12 h); every time Admin opens they are merged into data/accessi.bin (encrypted).
 let accLog = null, logErr = '', logPriv = null;
+const noNet = e => e.message === 'Failed to fetch' || e.message === 'Load failed' || e.name === 'TypeError' ? 'non raggiungibile da questa rete o browser' : e.message;
 // Key pair for the encrypted log: public half in site.json (classmates encrypt with it), private half sealed with the master key.
 async function ensureLogKey() {
-  if (!site.logTopic || site.logKey) return;
+  if (site.logKey) return;
   const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
   site.logKey = { pub: b64(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey))), priv: await sealB(mkey, new Uint8Array(await crypto.subtle.exportKey('pkcs8', kp.privateKey))), since: Math.floor(Date.now() / 1000) };
   await saveSite('Encrypt the access log');
@@ -285,8 +286,14 @@ function cleanEntry(x) {
   const d = cleanDev(x.d);
   return { id: str(x.id, 40), t: num(x.t), n: str(x.n, 80) || '?', p: str(x.p, 120), ...(d ? { d } : {}) };
 }
-// "name · page" + optional device JSON on the next line.
+// v2: encrypted JSON {i, ts, n, p, d}. v1: "name · page" + optional device JSON on the next line.
+// `time` = server time when the channel gives one (ntfy); otherwise the sender's own timestamp.
 function parseMsg(id, time, text) {
+  if (text.startsWith('{')) {
+    let o; try { o = JSON.parse(text); } catch { return null; }
+    if (!o || typeof o !== 'object') return null;
+    return cleanEntry({ id: str(o.i, 24) ? 'k' + str(o.i, 24) : id, t: Math.floor(time || num(o.ts) / 1000), n: o.n, p: o.p, d: o.d });
+  }
   const lines = text.split('\n'), head = lines[0], i = head.indexOf(' · ');
   let d; try { if (lines.length > 1) d = JSON.parse(lines.slice(1).join('\n')); } catch {}
   return cleanEntry({ id, t: time, n: i < 0 ? head : head.slice(0, i), p: i < 0 ? '' : head.slice(i + 3), d });
@@ -304,15 +311,50 @@ async function readTopic() {
   }
   return out;
 }
+// RFC 4180 CSV (quoted fields, "" escapes, newlines inside quotes).
+function csvRows(t) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+const csvOk = u => /^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/[\w-]+\/pub\?[^#]*output=csv/.test(u || '');
+// The Form's answers, from the Sheet published as CSV (Google refreshes it about every 5 minutes).
+async function readSheet() {
+  const r = await fetch(site.logCsv, { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const priv = await getLogPriv(), out = [];
+  for (const row of csvRows(await r.text())) for (const cell of row) if (cell.startsWith('e1:')) {
+    const text = await L.openLog(priv, cell.trim()), e = text != null && parseMsg('g' + cell.slice(3, 27), 0, text); if (e) out.push(e);
+  }
+  return [...new Map(out.map(x => [x.id, x])).values()]; // the same answer can be sent twice
+}
+// Reads every channel that is set up; a channel that fails only adds a note.
+async function readChannels() {
+  if (!site.logKey) throw new Error('chiave del registro mancante: esci e rientra in Admin');
+  const src = [csvOk(site.logCsv) && ['Google', readSheet], site.logTopic && ['ntfy', readTopic]].filter(Boolean);
+  if (!src.length) throw new Error('nessun canale: collega il Modulo Google qui sotto');
+  const res = await Promise.all(src.map(([n, f]) => f().then(v => ({ n, v }), e => ({ n, e: noNet(e) }))));
+  const byId = new Map(); res.forEach(r => (r.v || []).forEach(x => byId.has(x.id) || byId.set(x.id, x)));
+  return { list: [...byId.values()], res };
+}
 async function loadLog() {
   let old = []; // read through the API (Pages may still serve an old copy); if that fails, never overwrite
   if (await getSha('data/accessi.bin')) old = JSON.parse(td.decode(await L.open(mkey, await getRaw('data/accessi.bin'))));
   old = Array.isArray(old) ? old.map(cleanEntry).filter(Boolean) : [];
   let fresh = []; logErr = '';
-  if (site.logTopic) try {
-    if (!site.logKey) throw new Error('chiave del registro mancante: esci e rientra in Admin');
-    fresh = await readTopic();
-  } catch (e) { console.warn('ntfy', e); logErr = e.message === 'Failed to fetch' ? 'ntfy.sh non raggiungibile da questo browser (rete, blocco pubblicità o estensione)' : e.message; }
+  try {
+    const { list, res } = await readChannels(); fresh = list;
+    const bad = res.filter(r => r.e), good = res.filter(r => !r.e);
+    // ntfy blocked but Google fine is normal on some networks: only mention it when nothing could be read.
+    if (!good.length) logErr = bad.map(r => `${r.n}: ${r.e}`).join(' · ');
+  } catch (e) { console.warn('log', e); logErr = noNet(e); }
   const seen = new Set(old.map(x => x.id)), add = fresh.filter(x => !seen.has(x.id));
   accLog = [...old, ...add].sort((a, b) => b.t - a.t).slice(0, 1000);
   if (add.length) try { await put('data/accessi.bin', await L.seal(mkey, te.encode(JSON.stringify(accLog))), `Access log +${add.length}`); } catch (e) { console.warn(e); }
@@ -348,18 +390,44 @@ async function renderLog() {
 // Checks the whole chain from this device: send a test access to ntfy, then read it back.
 $('ltest').onclick = async () => {
   const out = $('ltres'); out.hidden = false; out.textContent = 'Provo…';
-  if (!site.logTopic) { out.textContent = '⚠️ Registro non attivo (manca logTopic in data/site.json).'; return; }
   if (!site.logKey) { out.textContent = '⚠️ Chiave del registro mancante: esci e rientra in Admin.'; return; }
-  const mark = '🧪 Test ' + Math.random().toString(36).slice(2, 6);
-  let send, read;
-  try { const r = await fetch('https://ntfy.sh/' + site.logTopic, { method: 'POST', body: await L.sealLog(site, `${mark} · Prova registro\n${JSON.stringify(L.deviceInfo())}`) }); send = r.ok ? '✅ invio ok (cifrato)' : `❌ invio: HTTP ${r.status} ${await r.text().catch(() => '')}`; }
-  catch (e) { send = '❌ invio fallito: ntfy.sh non raggiungibile (' + e.message + ')'; }
-  try { const got = await readTopic(); read = got.some(x => x.n === mark) ? `✅ lettura e decifratura ok (${got.length} messaggi nelle ultime 12 h)` : `❌ il test non risulta nel registro (${got.length} messaggi letti)`; }
-  catch (e) { read = '❌ lettura fallita (' + (e.message === 'Failed to fetch' ? 'ntfy.sh non raggiungibile' : e.message) + ')'; }
-  out.textContent = send + ' · ' + read;
+  const mark = '🧪 Test ' + L.randStr(4), body = await L.sealLog(site, JSON.stringify({ v: 2, i: L.randStr(12), ts: Date.now(), n: mark, p: 'Prova registro', d: L.deviceInfo() }));
+  const lines = [];
+  if (L.formOk(site.logForm)) {
+    try { await fetch(site.logForm.action, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [site.logForm.field]: body }) }); lines.push('✅ Google: inviato'); }
+    catch (e) { lines.push('❌ Google: invio ' + noNet(e)); }
+  } else lines.push('⚪ Google: non collegato (vedi sotto)');
+  if (site.logTopic) {
+    try { const r = await fetch('https://ntfy.sh/' + site.logTopic, { method: 'POST', body }); lines.push(r.ok ? '✅ ntfy: inviato' : `❌ ntfy: HTTP ${r.status}`); }
+    catch (e) { lines.push('❌ ntfy: ' + noNet(e)); }
+  }
+  try {
+    const { res } = await readChannels();
+    for (const r of res) lines.push(r.e ? `❌ lettura ${r.n}: ${r.e}` : r.v.some(x => x.n === mark) ? `✅ lettura ${r.n}: ok, test trovato (${r.v.length} accessi)`
+      : `⏳ lettura ${r.n}: ok (${r.v.length} accessi), il test ${r.n === 'Google' ? 'compare entro ~5 minuti: Google aggiorna il foglio pubblicato con un po\' di ritardo' : 'non è ancora arrivato'}`);
+  } catch (e) { lines.push('❌ lettura: ' + noNet(e)); }
+  // ntfy blocked is fine when Google works: say so in grey instead of red.
+  const gOk = lines.some(l => l.startsWith('✅ lettura Google') || l.startsWith('⏳ lettura Google'));
+  out.innerHTML = lines.map(l => gOk && l.startsWith('❌') && l.includes('ntfy') ? `<span class="muted">⚪ ${L.esc(l.slice(2))} (non serve: c'è Google)</span>` : L.esc(l)).join('<br>');
   renderLog().catch(() => {});
 };
-$('lref').onclick = () => renderLog().catch(e => $('lnote').textContent = '⚠️ ' + e.message);
+// Google Form channel: a pre-filled link gives the form id and the field; the Sheet published as CSV is read back.
+function renderForm() {
+  const on = L.formOk(site.logForm) && csvOk(site.logCsv);
+  $('gstate').textContent = on ? '✅ Collegato: gli accessi arrivano su Google (e su ntfy, dove funziona).' : '⚪ Non collegato: segui i passi qui sotto.';
+}
+$('gf').onsubmit = busy(async () => {
+  const pre = $('gpre').value.trim(), csv = $('gcsv').value.trim();
+  if (/forms\.gle\//.test(pre)) throw new Error('Questo è il link breve: serve il link PRECOMPILATO (passo 2).');
+  const m = pre.match(/docs\.google\.com\/forms\/d\/e\/([\w-]+)\/viewform\?[^#]*?(entry\.\d+)=/);
+  if (!m) throw new Error('Link del modulo non valido: deve essere il link precompilato, con "entry." dentro (passo 2).');
+  if (!/^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/[\w-]+\/pub\?/.test(csv)) throw new Error('Link del foglio non valido: usa "Pubblica sul web" (passo 4).');
+  if (!/output=csv/.test(csv)) throw new Error('Nel passo 4 scegli il formato "Valori separati da virgola (.csv)".');
+  site.logForm = { action: `https://docs.google.com/forms/d/e/${m[1]}/formResponse`, field: m[2] }; site.logCsv = csv;
+  await ensureLogKey(); await saveSite('Access log: Google Form channel'); $('gf').reset(); renderForm();
+  status('Collegato ✓ Premi 🧪 Prova registro.'); await new Promise(r => setTimeout(r, 2500));
+});
+$('lref').onclick = () => { renderForm(); return renderLog().catch(e => $('lnote').textContent = '⚠️ ' + e.message); };
 // Always reload the log when the Classmates tab is opened, and when you come back to this browser tab while it's open.
 document.querySelector('[data-tab="t-users"]').addEventListener('click', () => $('lref').click());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mkey && !$('t-users').hidden) $('lref').click(); });

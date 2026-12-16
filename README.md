@@ -22,9 +22,11 @@ Live at: https://matteopilia08-lab.github.io/schemi-sudio-programma-4-a/
 - **Free code**: Admin → Classmates → Free code. Always valid, no name or class password needed, unaffected by password changes and blocks. Share the link it gives you (`accesso.html?c=CODE`) or type the code in the password box. Change/remove it to cut those people off.
 
 ## Access log
-- Each login/visit is sent to a ntfy.sh topic **encrypted** (ECDH P-256 + AES-GCM) with a public key from `data/site.json`; only Admin holds the private key. The topic name is public, so anyone could still post junk: Admin ignores anything it can't decrypt and checks every field.
-- ntfy keeps messages 12 h: open Admin → Classmates at least once every 12 h, it saves them encrypted in `data/accessi.bin`.
-- "🧪 Prova registro" sends a test and reads it back, to see if ntfy.sh works from your device.
+- Each login/visit is **encrypted** (ECDH P-256 + AES-GCM) with a public key from `data/site.json`; only Admin holds the private key.
+- It is sent to two channels: a **Google Form** (answers go to a Google Sheet, kept forever) and **ntfy.sh** (kept 12 h; blocked on some networks). Admin reads both, drops duplicates and saves everything encrypted in `data/accessi.bin`.
+- Set up Google once: Admin → Classmates → "📡 Collega il registro a Google" (steps are on the page). The sheet only contains ciphertext.
+- The published sheet updates about every 5 minutes. Anyone could still post junk: Admin ignores what it can't decrypt and checks every field.
+- "🧪 Prova registro" sends a test through each channel and reads it back.
 
 ## Security limits (read this)
 - The class login is a **soft gate**: it runs in the browser, and the guides in `school/` are public files that anyone with the direct link can open.

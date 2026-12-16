@@ -1,5 +1,5 @@
-import { textOf } from './search.js?v=11';
-import { requireUser, pairs, loadSite, getMaster, meta, open, td, esc, isPlain } from './lib.js?v=11';
+import { textOf } from './search.js?v=12';
+import { requireUser, pairs, loadSite, getMaster, meta, open, td, esc, isPlain } from './lib.js?v=12';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 requireUser(site);

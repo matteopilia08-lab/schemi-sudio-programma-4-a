@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin</title>
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body>
 <div class="wrap">
@@ -84,6 +84,20 @@
       <p class="muted" id="lnote"></p>
       <div style="overflow-x:auto"><table id="llist"></table></div>
     </div>
+    <form id="gf" class="panel">
+      <h3>📡 Collega il registro a Google (una volta sola)</h3>
+      <p id="gstate" class="muted"></p>
+      <ol class="muted" style="padding-left:20px;line-height:1.7">
+        <li>Apri <a href="https://docs.google.com/forms/create" target="_blank" rel="noopener">un nuovo Modulo Google</a>. Titolo a piacere. Lascia <b>una sola domanda</b> di tipo <b>Paragrafo</b> (es. "dati"). In ⚙ Impostazioni → Risposte: <b>non</b> raccogliere email e <b>non</b> limitare a 1 risposta.</li>
+        <li>Menu <b>⋮</b> → <b>Ottieni link precompilato</b> → scrivi <b>x</b> nella risposta → <b>Ottieni link</b> → <b>Copia link</b>. Incollalo nel primo campo.</li>
+        <li>Scheda <b>Risposte</b> → <b>Collega a Fogli</b> → Crea.</li>
+        <li>Nel foglio: <b>File → Condividi → Pubblica sul web</b> → scegli il foglio delle risposte e <b>Valori separati da virgola (.csv)</b> → Pubblica → copia il link. Incollalo nel secondo campo.</li>
+      </ol>
+      <p class="muted" style="font-size:.85rem">Nel foglio vedi solo testo cifrato: i nomi li legge solo questo Admin. Gli accessi restano salvati per sempre.</p>
+      <label>1 · Link precompilato del modulo</label><input id="gpre" required placeholder="https://docs.google.com/forms/d/e/…/viewform?usp=pp_url&amp;entry.…=x">
+      <label>2 · Link CSV del foglio pubblicato</label><input id="gcsv" required placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv">
+      <p><button>Collega</button></p>
+    </form>
     <div class="panel">
       <h3>📊 Dispositivi usati</h3>
       <p class="muted">Per ottimizzare il sito: tipo, sistema, browser, dimensione schermo. Nessun IP. Il registro viaggia cifrato: solo tu lo leggi.</p>
@@ -124,6 +138,6 @@
 </div>
 </div>
 <div id="status"></div>
-<script type="module" src="assets/admin.js?v=11"></script>
+<script type="module" src="assets/admin.js?v=12"></script>
 </body>
 </html>
