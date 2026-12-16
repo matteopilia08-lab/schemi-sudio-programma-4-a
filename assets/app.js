@@ -1,4 +1,4 @@
-import { loadSite, getMaster, unlockWith, remember, forget, rawKey, meta, card } from './lib.js';
+import { loadSite, getMaster, unlockWith, remember, forget, rawKey, meta, card, subjectOf, esc } from './lib.js?v=4';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 document.title = $('title').textContent = site.title;
@@ -14,7 +14,15 @@ async function showHome(mk) {
   const who = localStorage.getItem('who');
   $('hello').textContent = who ? `Ciao ${who.split(' ')[0]}! 👋` : 'Ciao! 👋';
   const items = await Promise.all(site.projects.filter(p => p.category === 'school' && !p.hidden).map(async p => ({ ...await meta(mk, p), id: p.id })));
-  $('list').innerHTML = items.map(p => card(p, 'view.html#' + p.id)).join('') || '<p class="muted">Ancora niente qui.</p>';
+  // One folder per subject (from the guide's "Materia"); studio guides first, then ripasso.
+  const groups = {};
+  for (const p of items) {
+    const s = subjectOf(p); (groups[s] ||= []).push(p);
+    if (!p.subject && p.desc?.startsWith(s + ' · ')) p.desc = p.desc.slice(s.length + 3);
+  }
+  const names = Object.keys(groups).sort((a, b) => (a === 'Altro') - (b === 'Altro') || a.localeCompare(b, 'it'));
+  $('list').innerHTML = names.map(s => `<details class="folder" open><summary>📁 ${esc(s)} <span class="muted">(${groups[s].length})</span></summary>
+    <div class="grid">${groups[s].sort((a, b) => (a.use === 'ripasso') - (b.use === 'ripasso')).map(p => card(p, 'view.html#' + p.id)).join('')}</div></details>`).join('') || '<p class="muted">Ancora niente qui.</p>';
   const open = site.school.locked === false; // passkeys switched off: nobody to log out
   $('out').hidden = $('remembered').hidden = open;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;

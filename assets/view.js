@@ -1,4 +1,4 @@
-import { loadSite, getMaster, meta, open, td, esc } from './lib.js';
+import { loadSite, getMaster, meta, open, td, esc } from './lib.js?v=4';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 addEventListener('hashchange', () => location.reload());
@@ -20,7 +20,9 @@ else try {
     const shim = `<script>(()=>{const d=${saved.replace(/</g, '\\u003c')},sync=()=>parent.postMessage({gs:JSON.stringify(d)},'*');
 const s={getItem:k=>k in d?d[k]:null,setItem:(k,v)=>{d[k]=String(v);sync()},removeItem:k=>{delete d[k];sync()},clear:()=>{for(const k in d)delete d[k];sync()},key:i=>Object.keys(d)[i]??null,get length(){return Object.keys(d).length}};
 try{Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e){}
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#open:"]');if(a){e.preventDefault();parent.postMessage({open:a.getAttribute('href').slice(6)},'*')}},true)})()<\/script>`;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');e.preventDefault();
+if(h.startsWith('#open:'))return parent.postMessage({open:h.slice(6)},'*');
+setTimeout(()=>{const t=document.getElementById(decodeURIComponent(h.slice(1)));if(t&&t.getClientRects().length&&!document.documentElement.classList.contains('focus'))t.scrollIntoView()},0)},true)})()<\/script>`;
     let html = td.decode(bytes);
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, h => h + shim) : shim + html;
     // Focus+ upgrade for guides that have a 🎯 Focus mode (it does nothing on the others).

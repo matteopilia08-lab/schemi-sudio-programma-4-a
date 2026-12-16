@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schemi 4A">
 <meta name="theme-color" content="#6366f1">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=4">
 <style>
 .hero{padding:64px 0 28px}
 .gate{max-width:440px;margin:0 auto;text-align:center}
@@ -33,9 +33,9 @@ footer{padding:36px 0 48px}
   .hero{padding:36px 0 16px}
   .grid{gap:10px}
   .grid .card{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:14px 16px}
-  .grid .card .icon{grid-row:span 2;font-size:1.8rem;text-align:center}
+  .grid .card .icon{grid-row:span 3;font-size:1.8rem;text-align:center}
   .grid .card h2{margin:0;font-size:1.05rem;line-height:1.3}
-  .grid .card p{font-size:.85rem}.grid .card p:empty{display:none}
+  .grid .card p{font-size:.85rem}.grid .card p.len{margin-top:3px;font-size:.8rem}.grid .card p:empty{display:none}
 }
 </style>
 </head>
@@ -59,7 +59,7 @@ footer{padding:36px 0 48px}
       <h2 id="hello">Ciao! 👋</h2>
       <p class="muted" style="margin:0">Ecco gli schemi della classe. Tocca uno per aprirlo.</p>
       <div class="tip" id="a2hs" hidden></div>
-      <div class="grid" id="list"></div>
+      <div id="list"></div>
       <div class="bar"><span class="muted" style="font-size:.85rem" id="remembered">✅ Questo dispositivo è ricordato.</span><button id="out" class="ghost small">Esci</button></div>
     </div>
   </section>
@@ -70,6 +70,6 @@ footer{padding:36px 0 48px}
   </section>
 </main>
 <footer><a class="adminbtn" href="admin.html">🔐 Accesso admin</a></footer>
-<script type="module" src="assets/app.js"></script>
+<script type="module" src="assets/app.js?v=4"></script>
 </body>
 </html>

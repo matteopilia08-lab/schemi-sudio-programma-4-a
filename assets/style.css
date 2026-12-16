@@ -48,3 +48,11 @@ th{color:var(--muted);font-weight:500;font-size:.85rem}
 #status:empty{display:none}
 .viewer{width:100%;height:80vh;border:1px solid var(--line);border-radius:12px;background:#fff}
 .small-hero{padding:48px 0 24px}
+.folder{margin:18px 0 0}
+.folder>summary{cursor:pointer;list-style:none;font-weight:700;font-size:1.15rem;padding:10px 4px;border-bottom:1px solid var(--line)}
+.folder>summary::-webkit-details-marker{display:none}
+.folder>summary::after{content:" ▾";color:var(--muted);font-size:.9rem}
+.folder:not([open])>summary::after{content:" ▸"}
+.folder>.grid{margin-top:14px;padding-bottom:8px}
+.card p.len{margin-top:8px;font-size:.85rem;font-weight:600;color:#1f8a5b}
+.card p.len.r{color:#b7791f}

@@ -14,13 +14,18 @@
   const css = document.createElement('style');
   css.textContent = `
 html.focus .fp-hide{display:none!important}
-html.focus .wrap{display:block;max-width:48rem;margin:0 auto}
-html.focus nav,html.focus #q,html.focus #count,html.focus header h1 small{display:none!important}
-html.focus header{padding-top:.35rem;padding-bottom:.35rem}
-html.focus header h1{font-size:.95rem;line-height:1.3;margin:0}
-html.focus header .row{gap:.5rem;flex-wrap:nowrap;align-items:center}
-html.focus #a11y-btn{font-size:.8rem;padding:.25rem .6rem;min-height:36px;white-space:nowrap}
-html.focus main>section.cur>details>summary h2{font-size:1.15rem}
+/* Focus = just the text: no header, index, quizzes, maps or buttons; full width, no card */
+html.focus header,html.focus nav,html.focus .fp-int,html.focus main .ix,html.focus main .quiz,html.focus main .say{display:none!important}
+html.focus .wrap{display:block;max-width:50rem;margin:0 auto;padding:.4rem 1rem 1rem}
+html.focus main{max-width:none}
+html.focus main>section{background:none;border:0;border-radius:0;padding:0;margin:0;box-shadow:none}
+html.focus main>section.cur>details>summary{pointer-events:none}
+html.focus main>section.cur>details>summary h2{font-size:1.2rem;margin:.5rem 0 .3rem}
+html.focus main>section.cur>details>summary h2::after{content:none}
+html.focus .fp-empty{display:block;text-align:center;padding:2rem 1rem;color:var(--mut)}
+html:not(.focus) .fp-empty{display:none}
+.fp-empty button{font:inherit;font-weight:700;min-height:46px;padding:.4rem 1.2rem;border-radius:999px;border:0;background:var(--acc,#2f6fdf);color:#fff;cursor:pointer;margin-top:.6rem}
+@media (min-width:900px){html.focus main{font-size:1.06em}}
 html.focus .fp-in{animation:fpIn .28s ease-out}
 @keyframes fpIn{from{opacity:0;transform:translateY(8px)}}
 #fp-prog{position:absolute;left:0;top:-2px;height:4px;width:0;background:var(--ex,#1f8a5b);transition:width .3s;border-radius:0 4px 4px 0}
@@ -42,11 +47,19 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
     const root = sec.querySelector(':scope>details') || sec, ps = [[]];
     for (const k of root.children) {
       if (k.tagName === 'SUMMARY' || k.classList.contains('say')) continue;
+      if (k.matches('.ix,.quiz,.say,.fp-empty') || k.querySelector('button,input,select,textarea,.quiz,svg,canvas')) { k.classList.add('fp-int'); continue; }
       if (k.tagName === 'H3' && ps[ps.length - 1].length) ps.push([]);
       ps[ps.length - 1].push(k);
     }
-    return (sec._fp = ps.filter(p => p.length));
+    const keep = ps.filter(p => p.some(el => !/^H[1-6]$/.test(el.tagName)));
+    if (!keep.length && root !== sec && !sec.querySelector('.fp-empty')) { // e.g. the final test: all quizzes
+      const d = document.createElement('div'); d.className = 'fp-empty';
+      d.innerHTML = '<div style="font-size:2rem">✍️</div><p>Qui ci sono solo quiz ed esercizi.<br>In Focus vedi solo il testo.</p><button type="button">📜 Apri in modalità Tutto</button>';
+      d.querySelector('button').onclick = () => tog?.click(); root.appendChild(d);
+    }
+    return (sec._fp = keep.length ? keep : [[]]);
   };
+  const lastCh = (() => { let i = -1; secs.forEach((s, j) => { if (/^s\d+$/.test(s.id)) i = j; }); return i >= 0 ? i : secs.length - 1; })();
   const cur = () => secs.findIndex(s => s.classList.contains('cur'));
   const focusOn = () => H.classList.contains('focus');
 
@@ -66,7 +79,7 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
     // labels
     label.textContent = n > 1 ? `parte ${sub + 1} di ${n}` : '';
     prog.style.width = `${((sub + 1) / n) * 100}%`;
-    if (focusOn()) nx.textContent = !lastPart ? 'Avanti ▶' : c === secs.length - 1 ? 'Fine ✓' : 'Capitolo dopo ▶';
+    if (focusOn()) nx.textContent = !lastPart ? 'Avanti ▶' : c >= lastCh ? 'Fine ✓' : 'Capitolo dopo ▶';
     if (tog) tog.textContent = focusOn() ? '📜 Tutto' : '🎯 Focus';
     if (tog) tog.title = focusOn() ? 'Mostra tutta la guida' : 'Una parte alla volta';
     ft.querySelectorAll('.dots i').forEach((d, j) => { if (j !== c && S.done.includes(secs[j]?.id)) d.className = 'done'; d.title = secs[j]?.querySelector('h2')?.textContent || ''; });
@@ -97,7 +110,7 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
     const c = cur(), n = parts(secs[c]).length;
     if (dir > 0 && sub < n - 1) { sub++; render(true); top(); }
     else if (dir < 0 && sub > 0) { sub--; render(true); top(); }
-    else if (dir > 0 && c === secs.length - 1) { done(); }
+    else if (dir > 0 && c >= lastCh) { done(); }
     else { if (dir < 0) back = true; return false; } // let the guide change chapter
     e?.preventDefault(); e?.stopImmediatePropagation(); return true;
   }
@@ -138,11 +151,11 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
     const ch = secs.filter(s => /^s\d+$/.test(s.id)), read = ch.filter(s => S.done.includes(s.id)).length;
     const showFinal = fi >= 0 && !S.done.includes('final');
     w.innerHTML = `<div class="fp-done" role="dialog" aria-label="Guida finita"><div class="big">🎉</div><h2 style="margin:.4rem 0">Hai finito la guida!</h2><p style="color:var(--mut)">${ch.length ? `Capitoli letti: ${read} su ${ch.length}.` : ''}${showFinal ? '' : ' Hai fatto anche la verifica finale 💪'}</p>
-      ${showFinal ? '<button class="p" data-a="final">✍️ Fai la verifica finale</button>' : ''}<button data-a="restart">↺ Ricomincia dall’inizio</button><button data-a="close">Chiudi</button></div>`;
+      ${showFinal ? '<button class="p" data-a="final">✍️ Quiz e verifica finale (📜 Tutto)</button>' : ''}<button data-a="restart">↺ Ricomincia dall’inizio</button><button data-a="close">Chiudi</button></div>`;
     w.addEventListener('click', e => {
       const a = e.target.dataset?.a; if (!a && e.target !== w) return;
       w.remove();
-      if (a === 'final' && navs[fi]) navs[fi].click();
+      if (a === 'final' && navs[fi]) { if (focusOn()) tog?.click(); navs[fi].click(); }
       if (a === 'restart') { S.done = []; S.sub = {}; save(); navs[0]?.click(); }
     });
     document.body.appendChild(w); w.querySelector('button')?.focus();

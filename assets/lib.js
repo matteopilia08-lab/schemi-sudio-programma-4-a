@@ -50,4 +50,7 @@ export function remember(r) {
 export function forget() { ['mk', 'pk', 'who'].forEach(k => localStorage.removeItem(k)); }
 export const meta = async (key, p) => JSON.parse(td.decode(await open(key, fromB64(p.meta))));
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const card = (p, href) => `<a class="card" href="${esc(href)}"><div class="icon">${esc(p.icon || '📄')}</div><h2>${esc(p.title)}</h2><p>${esc(p.desc)}</p></a>`;
+export const subjectOf = p => p.subject || (p.desc?.includes(' · ') ? p.desc.split(' · ')[0] : 'Altro');
+const mins = m => m >= 60 ? `~${Math.round(m / 30) / 2} h`.replace('.', ',') : `~${m} min`;
+export const lenTag = p => p.use ? `(${p.use === 'ripasso' ? '⚡ per ripassare' : '📖 per studiare'}${p.min ? ' · ' + mins(p.min) : ''})` : '';
+export const card = (p, href) => `<a class="card" href="${esc(href)}"><div class="icon">${esc(p.icon || '📄')}</div><h2>${esc(p.title)}</h2><p>${esc(p.desc)}</p>${p.use ? `<p class="len ${p.use === 'ripasso' ? 'r' : ''}">${esc(lenTag(p))}</p>` : ''}</a>`;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin</title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -56,6 +56,10 @@
       <div style="flex:0 0 90px"><label>Icon</label><input id="uicon" value="📄"></div>
     </div>
     <label>Description</label><input id="udesc">
+    <div class="row">
+      <div><label>Subject / Materia (school: becomes a folder)</label><input id="usub" list="subjects" placeholder="Storia"><datalist id="subjects"></datalist></div>
+      <div style="flex:0 0 190px"><label>Use</label><select id="uuse"><option value="auto">Auto (from length)</option><option value="studio">📖 Per studiare</option><option value="ripasso">⚡ Per ripassare</option></select></div>
+    </div>
     <p><button>Upload</button></p>
   </form>
 
@@ -102,6 +106,6 @@
 </div>
 </div>
 <div id="status"></div>
-<script type="module" src="assets/admin.js"></script>
+<script type="module" src="assets/admin.js?v=4"></script>
 </body>
 </html>

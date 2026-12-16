@@ -1,4 +1,4 @@
-import * as L from './lib.js';
+import * as L from './lib.js?v=4';
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
 const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
@@ -10,6 +10,7 @@ let working = 0; // warn before closing the tab mid-upload or mid-re-encryption
 addEventListener('beforeunload', e => { if (working) { e.preventDefault(); e.returnValue = ''; } });
 const busy = fn => async e => {
   e?.preventDefault(); working++;
+  if (mkey && repo) try { site = await loadFresh(); } catch {} // never write back a stale copy
   const btn = e?.submitter || e?.target?.closest?.('button'); if (btn) btn.disabled = true;
   status('Working…');
   try { await fn(e); status(''); } catch (err) { console.error(err); status('⚠️ ' + (err.message || err)); }
@@ -157,8 +158,9 @@ async function render() {
     `<tr><td>${L.esc(p.icon)}</td><td>${L.esc(p.title)}<br><span class="muted">${L.esc(p.desc)}</span></td><td><a href="${L.esc(p.path)}" target="_blank">${L.esc(p.path)}</a></td><td class="row" style="flex-wrap:nowrap">${hideBtn(p.id)}<button class="danger small" data-del="${p.id}">Delete</button></td></tr>`).join('') : '<tr><td class="muted">None yet.</td></tr>';
   const S = await Promise.all(site.projects.filter(p => p.category === 'school').map(async p => ({ ...await L.meta(mkey, p), id: p.id })));
   $('slist').innerHTML = S.length ? '<tr><th></th><th>Title</th><th>File</th><th></th></tr>' + S.map(p =>
-    `<tr><td>${L.esc(p.icon)}</td><td>${L.esc(p.title)}<br><span class="muted">${L.esc(p.desc)}</span></td><td><a href="view.html#${p.id}" target="_blank">${L.esc(p.name)}</a></td><td class="row" style="flex-wrap:nowrap">${hideBtn(p.id)}<button class="danger small" data-del="${p.id}">Delete</button></td></tr>`).join('') : '<tr><td class="muted">None yet.</td></tr>';
+    `<tr><td>${L.esc(p.icon)}</td><td>${L.esc(p.title)}<br><span class="muted">📁 ${L.esc(L.subjectOf(p))} · ${L.esc(p.desc)} ${L.esc(L.lenTag(p))}</span></td><td><a href="view.html#${p.id}" target="_blank">${L.esc(p.name)}</a></td><td class="row" style="flex-wrap:nowrap">${hideBtn(p.id)}<button class="ghost small" data-edit="${p.id}">✏️ Folder</button><button class="danger small" data-del="${p.id}">Delete</button></td></tr>`).join('') : '<tr><td class="muted">None yet.</td></tr>';
 
+  $('subjects').innerHTML = [...new Set(S.map(L.subjectOf))].map(x => `<option value="${L.esc(x)}">`).join('');
   const K = await Promise.all(site.passkeys.map(async e => { const key = L.fmtKey(e.id, await secretOf(e)); return { ...e, name: await nameOf(e), key, link: linkFor(key) }; }));
   $('klist').innerHTML = K.length ? '<tr><th>Name</th><th>ID</th><th>Passkey</th><th>Status</th><th></th></tr>' + K.map(e =>
     `<tr><td>${L.esc(e.name)}</td><td class="key">${e.id}</td><td class="key">${e.key}</td><td><span class="pill ${e.active ? '' : 'off'}">${e.active ? 'active' : 'deactivated'}</span></td>
@@ -181,6 +183,14 @@ const listAction = busy(async e => {
     if (!confirm('Delete this file?')) return;
     await del(p.path, 'Delete file'); site.projects = site.projects.filter(x => x !== p);
     await saveSite('Remove project'); render();
+  } else if (t.dataset.edit) {
+    const p = site.projects.find(x => x.id === t.dataset.edit), m = await L.meta(mkey, p);
+    const sub = prompt('Subject / folder (e.g. Storia):', L.subjectOf(m)); if (sub === null) return;
+    const use = prompt('Use: type "studio" (to study) or "ripasso" (to review):', m.use || 'studio'); if (use === null) return;
+    const min = prompt('About how many minutes to read it?', m.min || ''); if (min === null) return;
+    Object.assign(m, { subject: sub.trim() || 'Altro', use: /^r/i.test(use) ? 'ripasso' : 'studio', min: Math.round(+min) || undefined });
+    p.meta = await sealB(mkey, te.encode(JSON.stringify(m)));
+    await saveSite('Edit project folder'); render();
   } else if (t.dataset.copy) { await navigator.clipboard.writeText(t.dataset.copy); status('Copied ✓'); await new Promise(r => setTimeout(r, 1200)); }
   else if (t.dataset.toggle) {
     const k = site.passkeys.find(x => x.id === t.dataset.toggle);
@@ -195,14 +205,25 @@ const listAction = busy(async e => {
     await saveSite(`Delete passkey ${k.id}`); render();
   }
 });
-document.addEventListener('click', e => { const t = e.target.closest('button'); if (t && (t.dataset.hide || t.dataset.del || t.dataset.copy || t.dataset.toggle || t.dataset.rm)) listAction(e); });
+document.addEventListener('click', e => { const t = e.target.closest('button'); if (t && (t.dataset.edit || t.dataset.hide || t.dataset.del || t.dataset.copy || t.dataset.toggle || t.dataset.rm)) listAction(e); });
 
+// Reading time from the file's text (~180 words a minute); "auto" = studio if over 15 minutes.
+function lengthOf(bytes, f, use) {
+  let min;
+  if (/html/.test(f.type) || /\.html?$/i.test(f.name)) {
+    const d = new DOMParser().parseFromString(td.decode(bytes), 'text/html'); d.querySelectorAll('script,style,svg,noscript').forEach(e => e.remove());
+    const w = (d.body?.textContent || '').split(/\s+/).filter(Boolean).length;
+    if (w > 300) min = Math.max(5, Math.round(w / 180 / 5) * 5);
+  }
+  return { use: use !== 'auto' ? use : min > 15 ? 'studio' : 'ripasso', ...(min && { min }) };
+}
 $('t-upload').onsubmit = busy(async () => {
   const files = [...$('ufile').files], cat = $('ucat').value;
   for (const [i, f] of files.entries()) {
     status(`Uploading ${i + 1}/${files.length}: ${f.name}…`);
     const id = L.randStr(8).toLowerCase(), bytes = new Uint8Array(await f.arrayBuffer());
     const info = { title: (files.length === 1 && $('utitle').value.trim()) || f.name.replace(/\.[^.]+$/, ''), desc: $('udesc').value.trim(), icon: $('uicon').value.trim() || '📄' };
+    if (cat === 'school') Object.assign(info, { subject: $('usub').value.trim() || 'Altro' }, lengthOf(bytes, f, $('uuse').value));
     if (cat === 'personal') {
       let name = f.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
       if (site.projects.some(p => p.path === 'personal/' + name)) name = id + '-' + name;
