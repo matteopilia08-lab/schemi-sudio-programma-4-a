@@ -128,6 +128,14 @@
       "path": "school/accendi-la-ragione.bin",
       "v": 1,
       "meta": "Fw89hJ8C7RDq7p/uEIu5+GwHEwasUHWn6KgRwCEcghCJWwM0jejJktiCKJOsB28yFGYsn2FHHhg6Btiy8h30JKuTVK3QlP334LSXBGKYNI6JSWBBYEuBeLY03gluFEQ+7beaxELp4tnGMj+CelRvqQVov6agal16VX3mQQOonUXPQvvpycD+GeVreawwclzgCQQ878u9rCI0Z92IcyOWhOhdvZqHa8LCv1jZeSUaealqAQz12t8IoUBVdLv1AhuTWCn58JCARIHAycL055rFiXCmk6k4QFJTGS8NMCZBrxo7FR0CW97rCXSy"
+    },
+    {
+      "id": "trasmissione-calore",
+      "category": "personal",
+      "title": "Trasmissione del calore",
+      "desc": "Fisica: conduzione, convezione, irraggiamento. Quiz e schemi.",
+      "icon": "🔥",
+      "path": "personal/trasmissione-calore.html"
     }
   ],
   "requestEmail": "matteopilia375@gmail.com"
