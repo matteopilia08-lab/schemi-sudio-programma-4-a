@@ -23,6 +23,24 @@
       "wrapped": "/pt10iJSoFsZxGTX+0Kx9+CfbxIAqesbk201sOi4s+wVG+2m7IVhtJYcfFGJAMzCxSeUOE27c8HH+QkR",
       "n": "D+LONlFHPSfzM3ucaHvFn/bY5dK/IL/vRCwgIfgCBTzX5fY=",
       "who": "Gc+c05jihqd+K7LzeC/ysAJt/5S2Ucs2uCnEbSH1ydphrUA="
+    },
+    {
+      "id": "CUVF",
+      "name": "matteo p",
+      "active": true,
+      "created": "2026-12-16",
+      "secret": "nBCVsh3bu8j6rL0+5tBtX3SgW4Seq3XVUAlzpcbr0XmnXk21m+UtQsSzcA0=",
+      "salt": "D3tCNIkM/CDfaYxzRSlFYA==",
+      "wrapped": "n+RurGsQNMoC+hKg08xiSc2mCO1QyolJswfEe89kqWtcKDi9s8Lb6VuBu3R8yU08EZtDsGzzQxgkaOMC"
+    },
+    {
+      "id": "56DQ",
+      "name": "gaviano",
+      "active": true,
+      "created": "2026-12-16",
+      "secret": "NCgK89vmV57Nzgrt7zoWxMUgn+J0FjnIVJ0F0nDjXRVKDkdL0iWDec5kS48=",
+      "salt": "JhH+cNnbkUpwVS3jark+Tg==",
+      "wrapped": "0maRekn1D5E3IGbVzn41IP6C62p75Dw2ULV5TjL4kI24DOTRON3Yym+s3Z3YFk+5NcUoRLshF/zsO49J"
     }
   ],
   "projects": [
