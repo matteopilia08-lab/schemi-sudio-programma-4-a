@@ -1,4 +1,4 @@
-import * as L from './lib.js?v=9';
+import * as L from './lib.js?v=10';
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
 const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
@@ -260,19 +260,21 @@ $('blist').onclick = busy(async e => { const b = e.target.closest('button[data-u
 
 // ---------- access log ----------
 // New entries come from ntfy.sh (it keeps them 12 h); every time Admin opens they are merged into data/accessi.bin (encrypted).
-let accLog = null;
+let accLog = null, logErr = '';
 async function loadLog() {
   let old = []; // read through the API (Pages may still serve an old copy); if that fails, never overwrite
   if (await getSha('data/accessi.bin')) old = JSON.parse(td.decode(await L.open(mkey, await getRaw('data/accessi.bin'))));
-  let fresh = [];
+  let fresh = []; logErr = '';
   if (site.logTopic) try {
-    const t = await (await fetch(`https://ntfy.sh/${site.logTopic}/json?poll=1&since=all`)).text();
+    const r = await fetch(`https://ntfy.sh/${site.logTopic}/json?poll=1&since=all`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 429 ? ' (troppe richieste, riprova tra un minuto)' : ''));
+    const t = await r.text();
     fresh = t.split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message').map(m => {
       const [head, dev] = [m.message.split('\n')[0], m.message.split('\n').slice(1).join('\n')], i = head.indexOf(' · ');
       let d; try { if (dev) d = JSON.parse(dev); } catch {}
       return { id: m.id, t: m.time, n: i < 0 ? head : head.slice(0, i), p: i < 0 ? '' : head.slice(i + 3), ...(d ? { d } : {}) };
     });
-  } catch (e) { console.warn('ntfy', e); }
+  } catch (e) { console.warn('ntfy', e); logErr = e.message === 'Failed to fetch' ? 'ntfy.sh non raggiungibile da questo browser (rete, blocco pubblicità o estensione)' : e.message; }
   const seen = new Set(old.map(x => x.id)), add = fresh.filter(x => !seen.has(x.id));
   accLog = [...old, ...add].sort((a, b) => b.t - a.t).slice(0, 1000);
   if (add.length) try { await put('data/accessi.bin', await L.seal(mkey, te.encode(JSON.stringify(accLog))), `Access log +${add.length}`); } catch (e) { console.warn(e); }
@@ -300,10 +302,26 @@ async function renderLog() {
     const today = new Set(accLog.filter(x => Date.now() / 1000 - x.t < 86400).map(x => x.n.toLowerCase())).size;
     $('lnote').textContent = site.logTopic ? `${accLog.length} accessi salvati · ${today} persone nelle ultime 24 h · aggiornato alle ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : 'Registro non attivo.';
     $('llist').innerHTML = accLog.length ? '<tr><th>Quando</th><th>Chi</th><th>Dove</th><th>Dispositivo</th></tr>' + accLog.slice(0, 200).map(x => `<tr><td>${fmt(x.t)}</td><td><b>${L.esc(x.n)}</b></td><td class="muted">${L.esc(x.p)}</td><td class="muted" style="font-size:.85rem"${x.d ? ` title="${L.esc(`Schermo ${x.d.w}×${x.d.h} @${x.d.r}x · finestra ${x.d.vw}px · ${x.d.l}${x.d.dark ? ' · tema scuro' : ''}${x.d.net ? ' · rete ' + x.d.net : ''}`)}"` : ''}>${L.esc(devLabel(x.d))}</td></tr>`).join('') : '<tr><td class="muted">Ancora nessun accesso.</td></tr>';
+    if (logErr) $('lnote').textContent += ' · ⚠️ Nuovi accessi non letti: ' + logErr;
     $('dstats').innerHTML = devStats(accLog);
   })().finally(() => { logBusy = null; });
   return logBusy;
 }
+// Checks the whole chain from this device: send a test access to ntfy, then read it back.
+$('ltest').onclick = async () => {
+  const out = $('ltres'); out.hidden = false; out.textContent = 'Provo…';
+  if (!site.logTopic) { out.textContent = '⚠️ Registro non attivo (manca logTopic in data/site.json).'; return; }
+  const url = 'https://ntfy.sh/' + site.logTopic, mark = '🧪 Test ' + Math.random().toString(36).slice(2, 6);
+  let send, read;
+  try { const r = await fetch(url, { method: 'POST', body: `${mark} · Prova registro\n${JSON.stringify(L.deviceInfo())}` }); send = r.ok ? '✅ invio ok' : `❌ invio: HTTP ${r.status} ${await r.text().catch(() => '')}`; }
+  catch (e) { send = '❌ invio fallito: ntfy.sh non raggiungibile (' + e.message + ')'; }
+  try { const r = await fetch(url + '/json?poll=1&since=all', { cache: 'no-store' }), t = r.ok ? await r.text() : '';
+    const n = t.split('\n').filter(l => l.includes('"event":"message"')).length;
+    read = !r.ok ? `❌ lettura: HTTP ${r.status}` : t.includes(mark) ? `✅ lettura ok (${n} messaggi nelle ultime 12 h)` : `❌ il test non risulta nel registro (${n} messaggi letti)`; }
+  catch (e) { read = '❌ lettura fallita (' + e.message + ')'; }
+  out.textContent = send + ' · ' + read;
+  renderLog().catch(() => {});
+};
 $('lref').onclick = () => renderLog().catch(e => $('lnote').textContent = '⚠️ ' + e.message);
 // Always reload the log when the Classmates tab is opened, and when you come back to this browser tab while it's open.
 document.querySelector('[data-tab="t-users"]').addEventListener('click', () => $('lref').click());
