@@ -150,5 +150,9 @@
     "hash": "VL/zKIFoG/HeHHuMLLhCjwrc1lXxowMblsR1obFFhpM="
   },
   "blocked": [],
-  "logTopic": "schemi4a-qumx7ub0snopoxxsonzkna"
+  "logTopic": "schemi4a-qumx7ub0snopoxxsonzkna",
+  "code": {
+    "salt": "ZgzVXiPU5A7vaIBSLRxrtw==",
+    "hash": "mCDCaJJXyt5NGnsJ00kQUKkP2PO7wGmgJe0lIoabxxc="
+  }
 }
