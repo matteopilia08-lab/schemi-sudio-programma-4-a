@@ -11,6 +11,7 @@ if (!p || (!priv && !plain(p))) $('t').textContent = 'Not found';
 else if (priv && !mk) { $('t').textContent = '🔒 Privato'; $('out').innerHTML = '<p class="muted">Questo file è privato: si apre solo dal PC dell\u2019admin. <a href="index.html">Vai alla pagina iniziale</a>.</p>'; }
 else try {
   const m = priv ? await meta(mk, p) : p;
+  let vsLabel = '';
   // Simple + interactive versions of one guide are two stored files shown as one: a button switches between them.
   // The interactive one has variantOf = id of the main (simple) one.
   const all = site.projects.filter(x => x.category === p.category && !x.hidden && (priv || plain(x)));
@@ -22,6 +23,7 @@ else try {
     if (onMain && localStorage.getItem('vmode') === 'i') { location.hash = other.id; await new Promise(() => {}); } // remembered choice: open the interactive one
     const b = $('vs'); b.hidden = false; b.textContent = onMain ? '🔬 Versione interattiva' : '📖 Guida studio';
     b.onclick = () => { localStorage.setItem('vmode', onMain ? 'i' : 's'); location.hash = other.id; };
+    vsLabel = b.textContent;
   }
   document.title = $('t').textContent = m.title;
   const res = await fetch(p.path + '?v=' + (p.v || 1), { cache: 'no-store' });
@@ -47,12 +49,22 @@ setTimeout(()=>{const t=document.getElementById(decodeURIComponent(h.slice(1)));
       const tag = `<script>${plus.replace(/<\/script/gi, '<\\/script')}<\/script>`, i = html.lastIndexOf('</body>');
       html = i >= 0 ? html.slice(0, i) + tag + html.slice(i) : html + tag;
     }
+    // Switch button next to the guide's own search box (falls back to the top bar if the page has none).
+    if (vsLabel) {
+      const vs = `<script>addEventListener('DOMContentLoaded',()=>{const q=document.getElementById('q')||document.querySelector('input[type=search]');if(!q)return;
+const b=document.createElement('button');b.type='button';b.id='vswitch';b.textContent=${JSON.stringify(vsLabel)};
+b.style.cssText='margin-left:8px;padding:6px 12px;border-radius:999px;border:1.5px solid #6366f1;background:#6366f1;color:#fff;font:600 .85rem system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex:0 0 auto';
+b.onclick=()=>parent.postMessage({vs:1},'*');q.insertAdjacentElement('afterend',b);parent.postMessage({vsok:1},'*')})<\/script>`;
+      html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, h => h + vs) : vs + html;
+    }
     const f = document.createElement('iframe'); f.className = 'full';
     f.sandbox = 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals';
     f.srcdoc = html; $('out').append(f);
     addEventListener('message', e => {
       if (e.source !== f.contentWindow) return;
       if (typeof e.data?.gs === 'string') try { if (JSON.parse(e.data.gs) && typeof JSON.parse(e.data.gs) === 'object') localStorage.setItem(sk, e.data.gs); } catch {}
+      if (e.data?.vs) $('vs').click();
+      if (e.data?.vsok) $('vs').hidden = true;
       if (typeof e.data?.open === 'string' && site.projects.some(x => x.id === e.data.open && x.category === p.category)) location.hash = e.data.open;
     });
   } else if (m.type.startsWith('image/')) $('out').innerHTML = `<img src="${url}" style="max-width:100%;border-radius:12px">`;
