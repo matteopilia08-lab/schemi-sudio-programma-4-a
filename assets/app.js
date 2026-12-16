@@ -1,4 +1,6 @@
-import { loadSite, getMaster, unlockWith, remember, forget, rawKey, meta, card, subjectOf, esc, randStr, fmtKey } from './lib.js?v=5';
+import { loadGuides, rank, snippet } from './search.js?v=6';
+import { mountAssistant } from './assistant.js?v=6';
+import { loadSite, getMaster, unlockWith, remember, forget, rawKey, meta, card, subjectOf, esc, randStr, fmtKey } from './lib.js?v=6';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 document.title = $('title').textContent = site.title;
@@ -10,7 +12,9 @@ const personal = site.projects.filter(p => p.category === 'personal' && !p.hidde
 $('personal').innerHTML = personal.map(p => card(p, p.path)).join('');
 $('psec').hidden = !personal.length;
 
+let MK, AI;
 async function showHome(mk) {
+  MK = mk;
   const who = localStorage.getItem('who');
   $('hello').textContent = who ? `Ciao ${who.split(' ')[0]}! 👋` : 'Ciao! 👋';
   const items = await Promise.all(site.projects.filter(p => p.category === 'school' && !p.hidden).map(async p => ({ ...await meta(mk, p), id: p.id })));
@@ -33,7 +37,19 @@ async function showHome(mk) {
     $('a2hs').hidden = false;
   }
   views('home');
+  if (!AI) { AI = 1; mountAssistant(async q => { // the assistant reads the 2 guides that best match the question
+    const gs = await loadGuides(site, MK), top = rank(gs, q, false).slice(0, 2);
+    return { label: top.map(g => g.title).join(' + ') || 'tutte le guide', text: (top.length ? top : gs.slice(0, 2)).map(g => `# ${g.title}\n${g.text}`).join('\n\n') };
+  }); }
 }
+let st;
+$('sq').oninput = () => { clearTimeout(st); st = setTimeout(async () => {
+  const q = $('sq').value.trim(), on = q.length > 1; $('list').hidden = on; $('sres').hidden = !on; if (!on) return;
+  $('sres').innerHTML = '<p class="muted"><span class="spin"></span> Cerco…</p>';
+  const hits = rank(await loadGuides(site, MK), q);
+  if ($('sq').value.trim() !== q) return;
+  $('sres').innerHTML = hits.map(g => `<a class="hit" href="view.html#${esc(g.id)}"><b>${esc(g.title)}</b><span>📁 ${esc(g.subject)}</span><p>${snippet(g, q)}</p></a>`).join('') || '<p class="muted">Nessun risultato.</p>';
+}, 250); };
 async function login(value) {
   $('err').textContent = ''; $('go').disabled = true; $('go').innerHTML = '<span class="spin"></span>';
   try { const r = await unlockWith(site, value); remember(r); await showHome(await rawKey(r.raw)); }

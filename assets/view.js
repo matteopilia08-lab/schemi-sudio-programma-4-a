@@ -1,4 +1,6 @@
-import { loadSite, getMaster, meta, open, td, esc } from './lib.js?v=5';
+import { textOf } from './search.js?v=6';
+import { mountAssistant } from './assistant.js?v=6';
+import { loadSite, getMaster, meta, open, td, esc } from './lib.js?v=6';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 addEventListener('hashchange', () => location.reload());
@@ -11,6 +13,8 @@ else try {
   document.title = $('t').textContent = m.title;
   const res = await fetch(p.path + '?v=' + (p.v || 1), { cache: 'no-store' });
   const bytes = await open(mk, new Uint8Array(await res.arrayBuffer()));
+  const gtext = m.type === 'text/html' ? textOf(td.decode(bytes)) : '';
+  mountAssistant(async () => ({ label: m.title, text: gtext || '(Questo file non ha testo leggibile.)' }));
   const url = URL.createObjectURL(new Blob([bytes], { type: m.type }));
   Object.assign($('dl'), { href: url, download: m.name, hidden: false, title: 'Download' });
   if (m.type === 'text/html') {

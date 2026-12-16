@@ -1,4 +1,4 @@
-import * as L from './lib.js?v=5';
+import * as L from './lib.js?v=6';
 const REQ = location.hash.match(/^#req=(.+)/)?.[1]; // access request link from a classmate's email
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
