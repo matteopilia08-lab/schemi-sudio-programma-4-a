@@ -149,6 +149,7 @@ def main():
     ap.add_argument("--setup", action="store_true")
     ap.add_argument("--repo"); ap.add_argument("--title"); ap.add_argument("--subject"); ap.add_argument("--desc")
     ap.add_argument("--use", choices=["studio", "ripasso"]); ap.add_argument("--icon", default="📄")
+    ap.add_argument("--variant-of", metavar="TITLE", help="this is the INTERACTIVE version of the guide with that title: they show as one card with a switch button")
     ap.add_argument("--dry-run", action="store_true", help="unlock and show what would happen, upload nothing")
     a = ap.parse_args()
     if a.setup:
@@ -174,7 +175,20 @@ def main():
         token, master = unlock(get_site(repo), pw)
         site = get_site(repo, token)  # fresh copy through the API (the public one can be cached)
         projects = site.setdefault("projects", [])
-        existing = None
+        existing = base = None
+        metas = {}
+        for p in projects:
+            if p.get("category") == "school" and p.get("meta"):
+                try:
+                    metas[p["id"]] = json.loads(unseal(master, unb64(p["meta"])))
+                except Exception:
+                    pass
+        if a.variant_of:
+            base = next((i for i, o in metas.items() if o.get("title", "").lower() == a.variant_of.lower() and not o.get("variantOf")), None)
+            if not base:
+                raise SiteError(f"no guide titled «{a.variant_of}» on the site: publish the simple one first")
+            m["subject"], m["desc"] = metas[base].get("subject", m["subject"]), metas[base].get("desc", m["desc"])
+            m["variantOf"] = base
         for p in projects:
             if p.get("category") != "school" or not p.get("meta"):
                 continue
@@ -182,7 +196,7 @@ def main():
                 old = json.loads(unseal(master, unb64(p["meta"])))
             except Exception:
                 continue
-            if old.get("title") == m["title"] and old.get("subject") == m["subject"]:
+            if old.get("title") == m["title"] and old.get("subject") == m["subject"] and old.get("variantOf") == base:
                 existing = p; m.setdefault("icon", old.get("icon")); break
         m.setdefault("icon", a.icon)
         if a.dry_run:

@@ -189,7 +189,13 @@ const listAction = busy(async e => {
     const sub = prompt('Subject / folder (e.g. Storia):', L.subjectOf(m)); if (sub === null) return;
     const use = prompt('Use: type "studio" (to study) or "ripasso" (to review):', m.use || 'studio'); if (use === null) return;
     const min = prompt('About how many minutes to read it?', m.min || ''); if (min === null) return;
-    Object.assign(m, { subject: sub.trim() || 'Altro', use: /^r/i.test(use) ? 'ripasso' : 'studio', min: Math.round(+min) || undefined });
+    // Pair a simple guide with its interactive version: they show as one card, with a switch button.
+    const others = (await Promise.all(site.projects.filter(x => x.category === 'school' && x !== p).map(async x => ({ id: x.id, ...await L.meta(mkey, x) })))).filter(x => !x.variantOf);
+    const cur = m.variantOf && others.find(x => x.id === m.variantOf)?.title;
+    const vo = prompt('Questa è la versione INTERATTIVA di quale guida? Scrivi il titolo della guida semplice (vuoto = nessuna, è una guida a sé).\n\nGuide: ' + others.map(x => x.title).join(' | '), cur || ''); if (vo === null) return;
+    const base = vo.trim() && others.find(x => x.title.toLowerCase() === vo.trim().toLowerCase());
+    if (vo.trim() && !base) throw new Error('Non trovo una guida con quel titolo.');
+    Object.assign(m, { subject: sub.trim() || 'Altro', use: /^r/i.test(use) ? 'ripasso' : 'studio', min: Math.round(+min) || undefined, variantOf: base ? base.id : undefined });
     p.meta = await sealB(mkey, te.encode(JSON.stringify(m)));
     await saveSite('Edit project folder'); render();
   } else if (t.dataset.copy) { await navigator.clipboard.writeText(t.dataset.copy); status('Copied ✓'); await new Promise(r => setTimeout(r, 1200)); }

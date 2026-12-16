@@ -10,6 +10,17 @@ if (!p) $('t').textContent = 'Not found';
 else if (!mk) { $('t').textContent = '🔒 Locked'; $('out').innerHTML = '<p class="muted">Prima entra con la tua passkey: <a href="index.html">vai alla pagina iniziale</a>.</p>'; }
 else try {
   const m = await meta(mk, p);
+  // Simple + interactive versions of one guide are two stored files shown as one: a button switches between them.
+  // The interactive one has meta.variantOf = id of the main (simple) one.
+  const all = site.projects.filter(x => x.category === 'school' && !x.hidden);
+  const metas = Object.fromEntries(await Promise.all(all.map(async x => [x.id, x.id === p.id ? m : await meta(mk, x).catch(() => ({}))])));
+  const mainId = m.variantOf && metas[m.variantOf] ? m.variantOf : p.id, other = all.find(x => x.id !== p.id && (x.id === mainId || metas[x.id].variantOf === mainId));
+  if (other) {
+    const onMain = p.id === mainId;
+    if (onMain && localStorage.getItem('vmode') === 'i') { location.hash = other.id; await new Promise(() => {}); } // remembered choice: open the interactive one
+    const b = $('vs'); b.hidden = false; b.textContent = onMain ? '🎯 Interattiva' : '📋 Semplice';
+    b.onclick = () => { localStorage.setItem('vmode', onMain ? 'i' : 's'); location.hash = other.id; };
+  }
   document.title = $('t').textContent = m.title;
   const res = await fetch(p.path + '?v=' + (p.v || 1), { cache: 'no-store' });
   const bytes = await open(mk, new Uint8Array(await res.arrayBuffer()));
