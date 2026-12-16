@@ -102,11 +102,18 @@
     },
     {
       "id": "seicento-ieri",
+      "hidden": true,
+      "v": 2,
       "category": "school",
-      "path": "school/seicento-ieri.bin",
-      "v": 1,
-      "meta": "s2E8s3wY2hPc9+njIRAWcXFM+1VX/E9QjBC6s3/sf8EiLPapDX7O6luVoNg9/+C5zvpalevan8LbHItezz8hWLauHXkk3/U0YQ2X/aB80IUp5c5UFnaqbPHmRvxAGY43fnY+j4bGbTp/GHdMiw6QqmSZGE5qKPh/wER/UxXWR/GIQWM/t8QoHAPiJwjYuX4ZzR0Z9dzYbUF56pMuxTNXQ6A5rsPUAXKd89mNfUesrxEOXaeE1qQrZWrob9ubY2tWeqYrZsrTTS/30fTdOm6ppMsMWwghjO5XPZj9VNrC/kSy",
-      "hidden": true
+      "path": "school/storia/seicento-ieri.html",
+      "title": "Il Seicento (versione di ieri)",
+      "desc": "Inghilterra, Russia, Ottomani e Luigi XIV",
+      "icon": "📜",
+      "subject": "Storia",
+      "use": "studio",
+      "min": 30,
+      "name": "seicento-ieri.html",
+      "type": "text/html"
     },
     {
       "id": "donatello-guida",
