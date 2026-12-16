@@ -18,7 +18,7 @@
   <div id="codewrap" hidden><label>Setup code (given to you by Claude)</label><input id="scode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off"></div>
   <label>Repository (owner/name)</label><input id="repo" required placeholder="username/username.github.io">
   <label>GitHub token</label><input id="token" type="password" required>
-  <label>Admin password (min 8 chars)</label><input id="pw1" type="password" required minlength="8">
+  <label>Admin password (min 12 chars, a short sentence is best)</label><input id="pw1" type="password" required minlength="12">
   <label>Repeat password</label><input id="pw2" type="password" required>
   <p><button>Set up</button></p>
 </form>
@@ -69,7 +69,7 @@
     </form>
     <div class="panel">
       <div class="row"><h3 style="flex:1">Classmates</h3><button id="copyall" class="ghost small">Copy all links</button></div>
-      <p class="muted">Deactivating someone re-encrypts all school files, so their old key (even saved in a browser) stops working.</p>
+      <p class="muted">Deactivating someone re-encrypts all school files, so they can't see anything new. Note: GitHub keeps old file versions, so someone who already had access could still dig out what existed before.</p>
       <table id="klist"></table>
     </div>
   </div>
@@ -85,11 +85,11 @@
       <h3>High school section</h3>
       <div class="row"><span>Show section on homepage</span><button id="tvis" class="ghost small"></button></div>
       <div class="row" style="margin-top:10px"><span>Passkey protection</span><button id="tlock" class="ghost small"></button></div>
-      <p class="muted">Turning protection off makes school files readable by anyone. Turning it back on re-encrypts everything with a new key.</p>
+      <p class="muted">⚠️ Turning protection off publishes the school key in the repo: everything uploaded so far stays readable forever (GitHub keeps history), even after you turn it back on. Only new files after that are protected again.</p>
     </div>
     <form id="pwf" class="panel">
       <h3>Change admin password</h3>
-      <label>New password</label><input id="npw1" type="password" minlength="8" required>
+      <label>New password (min 12 chars)</label><input id="npw1" type="password" minlength="12" required>
       <label>Repeat</label><input id="npw2" type="password" required>
       <p><button>Change</button></p>
     </form>

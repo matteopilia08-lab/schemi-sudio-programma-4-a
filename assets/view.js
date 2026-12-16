@@ -2,11 +2,11 @@ import { loadSite, getMaster, meta, open, td, esc } from './lib.js';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 addEventListener('hashchange', () => location.reload());
-const p = site.projects.find(x => x.id === location.hash.slice(1) && x.category === 'school');
+const p = site.projects.find(x => x.id === location.hash.slice(1) && x.category === 'school' && !x.hidden);
 const mk = p && await getMaster(site);
 if (!p) $('t').textContent = 'Not found';
 else if (!mk) { $('t').textContent = '🔒 Locked'; $('out').innerHTML = '<p class="muted">Prima entra con la tua passkey: <a href="index.html">vai alla pagina iniziale</a>.</p>'; }
-else {
+else try {
   const m = await meta(mk, p);
   document.title = $('t').textContent = m.title;
   const res = await fetch(p.path + '?v=' + (p.v || 1), { cache: 'no-store' });
@@ -34,4 +34,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   } else if (m.type.startsWith('image/')) $('out').innerHTML = `<img src="${url}" style="max-width:100%;border-radius:12px">`;
   else if (m.type === 'application/pdf' || m.type.startsWith('text/')) { const f = document.createElement('iframe'); f.className = 'full'; f.src = url; $('out').append(f); }
   else $('out').innerHTML = `<p class="muted">No preview for ${esc(m.name)}. Use ⬇ Download.</p>`;
+} catch (e) { // e.g. GitHub Pages is mid-update after a re-encryption
+  console.error(e); $('t').textContent = 'Un attimo…';
+  $('out').innerHTML = '<p class="muted">Il sito si sta aggiornando. Riprova tra un minuto. <button onclick="location.reload()" class="small">Riprova</button></p>';
 }

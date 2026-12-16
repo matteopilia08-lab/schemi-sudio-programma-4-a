@@ -50,4 +50,5 @@ $('out').onclick = () => { if (confirm('Vuoi uscire? Dovrai rimettere la passkey
 const link = location.hash.match(/^#k=([A-Za-z0-9-]+)/)?.[1];
 if (!site.school.visible || !site.check) $('school').hidden = true;
 else if (link) { history.replaceState(null, '', location.pathname); await login(link); }
-else { const mk = await getMaster(site); mk ? showHome(mk) : views('gate'); }
+else try { const mk = await getMaster(site); mk ? await showHome(mk) : views('gate'); }
+catch (e) { console.error(e); views('gate'); $('err').textContent = 'Il sito si sta aggiornando. Riprova tra un minuto.'; }
