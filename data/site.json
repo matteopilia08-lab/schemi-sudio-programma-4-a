@@ -142,6 +142,21 @@
       "min": 10,
       "name": "cicerone-autore.html",
       "type": "text/html"
+    },
+    {
+      "id": "cicerone-sito",
+      "v": 1,
+      "category": "school",
+      "path": "school/latino/cicerone-sito.html",
+      "title": "Il cammino di Cicerone · sito interattivo",
+      "desc": "gioco delle 9 tappe, scaffale delle opere, stile, Sogno di Scipione, quiz",
+      "icon": "🗣️",
+      "subject": "Latino",
+      "use": "ripasso",
+      "min": 20,
+      "variantOf": "cicerone-autore",
+      "name": "cicerone-sito.html",
+      "type": "text/html"
     }
   ],
   "requestEmail": "matteopilia375@gmail.com",
