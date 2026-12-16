@@ -74,7 +74,7 @@
     },
     {
       "id": "illuminismo",
-      "v": 2,
+      "v": 3,
       "category": "school",
       "path": "school/scienze-umane/illuminismo-rousseau-itard.html",
       "title": "Illuminismo, Rousseau e Itard",
@@ -82,7 +82,7 @@
       "icon": "📚",
       "subject": "Scienze umane",
       "use": "studio",
-      "min": 20,
+      "min": 30,
       "name": "illuminismo-rousseau-itard.html",
       "type": "text/html"
     },
