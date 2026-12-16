@@ -8,7 +8,11 @@
   },
   "openKey": null,
   "check": "R7sO8XC+HPSKNUYtPbNRb66KdERmYqn5c1VQtFW/",
-  "admin": null,
+  "admin": {
+    "salt": "15mxnBilaXMNYDbnF8YwyA==",
+    "token": "ZJigYlmnSkG9sR1DV1cy+Uab6YYdKVEjbd53gGpIHWKUdz7ys6P8oUaBSyqoYwwUlZVaU4WsgGYUxFRHaXxVGxUl5OV5D6u2sYqyoQ700YWKGU3vUEk7wpswejvJqmjx8GaPZSvCGCy33FGCNl+FJhBP9gT9L4aeiQ==",
+    "master": "jOxjUCTI4HV2isyMR/f6+WmzM3YDpiGJh/HbjBv2eEayA0yG2QnZmtLQSOB4/IzRWIvpKufi3MnCK016"
+  },
   "passkeys": [],
   "projects": [
     {
@@ -53,9 +57,5 @@
       "v": 1,
       "meta": "1V/vh0NnfTP4HvG6LSve3crDmF/4uIKkEiJqw3WvHlUeCkLSmzMYNibDPhNHc/2Xbm5sGnFi5/T+R/RI/dAevnJmvR6jC0nMhR0X45Olt+eGBA8o7CcvmINv3mGbuv6vk9y+2lMMZ8c/aV2cDe3elLDFo/DzdOQUXz4KwQzKNS1n+0dHEujqpTN5m5vuIEn7xrMW+Bjag8DZah2C6m5x81P95hSK5JRpY+385VM4IN1e+vFpScRxcZZjJvhGQkElP3rgt6BWSbw="
     }
-  ],
-  "pending": {
-    "salt": "UIC7tyLwkGF5yT7CLK8IZw==",
-    "master": "OlwaOwT4E2u1KZzm5WnGnhJww1aAuPrC1ZF9JM3ucu1+yUnvwctW9xiu5a4x8dFpx5hgnV0tPTuvcxaG"
-  }
+  ]
 }
