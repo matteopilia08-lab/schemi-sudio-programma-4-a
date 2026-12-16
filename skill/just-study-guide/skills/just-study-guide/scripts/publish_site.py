@@ -143,6 +143,55 @@ def guess_meta(page, name):
                 min=max(5, round(w / 180 / 5) * 5) if w > 300 else None)
 
 
+def cleanup(repo, pw, a):
+    """Pair guide + interactive site inside the given subjects, by writing meta.variantOf. Ambiguous cases are listed, never guessed."""
+    try:
+        token, master = unlock(get_site(repo), pw)
+        site = get_site(repo, token)
+        metas = {}
+        for p in site["projects"]:
+            if p.get("category") == "school" and p.get("meta"):
+                try:
+                    metas[p["id"]] = json.loads(unseal(master, unb64(p["meta"])))
+                except Exception:
+                    pass
+        is_site = lambda i: re.search(r"sito|interattiv", i + " " + metas[i].get("title", ""), re.I)
+        stem = lambda i: i.split("-")[0]
+        todo, ask = {}, []
+        for subj in a.cleanup:
+            ids = [i for i, m in metas.items() if m.get("subject", "").lower() == subj.lower() and not m.get("variantOf")]
+            if not ids:
+                ask.append(f"{subj}: cartella vuota o non trovata"); continue
+            if a.interactive:
+                pick = next((i for i in ids if metas[i].get("title", "").lower() == a.interactive.lower()), None)
+                rest = [i for i in ids if i != pick]
+                if pick and len(rest) == 1:
+                    todo[pick] = rest[0]; continue
+            sites = [i for i in ids if is_site(i)]
+            for i in sites:
+                base = [j for j in ids if j != i and not is_site(j) and stem(j) == stem(i)]
+                if len(base) == 1:
+                    todo[i] = base[0]
+            left = [i for i in ids if i not in todo and i not in todo.values()]
+            if len(left) > 1 and not any(i in todo for i in ids):
+                ask.append(f"{subj}: non so quale è la versione interattiva fra: " + " | ".join(metas[i].get("title", i) for i in left))
+        for i, base in todo.items():
+            print(f"PAIR «{metas[i].get('title')}» → versione interattiva di «{metas[base].get('title')}»")
+        if todo and not a.dry_run:
+            site = get_site(repo, token)
+            for p in site["projects"]:
+                if p["id"] in todo:
+                    m = {**metas[p["id"]], "variantOf": todo[p["id"]]}
+                    p["meta"] = b64(seal(master, json.dumps(m, ensure_ascii=False).encode()))
+            put_file(repo, token, "data/site.json", (json.dumps(site, indent=2, ensure_ascii=False) + "\n").encode(), "Pair interactive versions")
+    except SiteError as e:
+        print(f"CLEANUP FAILED: {e}", file=sys.stderr); return 3
+    for q in ask:
+        print("ASK:", q)
+    print("Fatto." if not ask else "Chiedi all'utente le righe ASK, poi rilancia con --interactive \"<titolo>\".")
+    return 4 if ask and not todo else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("file", nargs="?")
@@ -150,12 +199,14 @@ def main():
     ap.add_argument("--repo"); ap.add_argument("--title"); ap.add_argument("--subject"); ap.add_argument("--desc")
     ap.add_argument("--use", choices=["studio", "ripasso"]); ap.add_argument("--icon", default="📄")
     ap.add_argument("--variant-of", metavar="TITLE", help="this is the INTERACTIVE version of the guide with that title: they show as one card with a switch button")
+    ap.add_argument("--cleanup", nargs="+", metavar="SUBJECT", help="tidy these subject folders: pair each guide with its interactive site (one card, one switch button). No file needed")
+    ap.add_argument("--interactive", metavar="TITLE", help="with --cleanup: title of the guide that is the interactive one, when names do not say it")
     ap.add_argument("--dry-run", action="store_true", help="unlock and show what would happen, upload nothing")
     a = ap.parse_args()
     if a.setup:
         return setup()
-    if not a.file:
-        ap.error("give the guide .html file")
+    if not a.file and not a.cleanup:
+        ap.error("give the guide .html file (or --cleanup SUBJECT)")
     conf = load_conf()
     repo = a.repo or conf["repo"]
     if not repo:
@@ -164,6 +215,8 @@ def main():
     if not pw:
         print("NOT CONFIGURED: no admin password (set STUDY_SITE_PASSWORD or run --setup)", file=sys.stderr); return 2
 
+    if a.cleanup:
+        return cleanup(repo, pw, a)
     path = Path(a.file)
     data = path.read_bytes()
     m = guess_meta(data.decode("utf-8", "replace"), path.name)
