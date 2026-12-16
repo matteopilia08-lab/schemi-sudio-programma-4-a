@@ -16,12 +16,13 @@
   "passkeys": [
     {
       "id": "2XFV",
-      "name": "lorenzo",
       "active": true,
       "created": "2026-12-16",
       "secret": "FKJnLAhQf3uvy/cqfUCSxZMnLbHlk/WBuu1uzLst6OdFLY4TsGsdKa8BG+o=",
-      "salt": "OavEy/BjcqPKJuu2ZPtnEA==",
-      "wrapped": "2wMU4iqZHGs0CpifNc67g4B2yeSJFc3soeiaORx7DqfOHKoMaTlOzolBn2ejGMGmZD/AaF/1XCUSdZH8"
+      "salt": "3hGYAUDBGDpyaGXIDuPk9Q==",
+      "wrapped": "/pt10iJSoFsZxGTX+0Kx9+CfbxIAqesbk201sOi4s+wVG+2m7IVhtJYcfFGJAMzCxSeUOE27c8HH+QkR",
+      "n": "D+LONlFHPSfzM3ucaHvFn/bY5dK/IL/vRCwgIfgCBTzX5fY=",
+      "who": "Gc+c05jihqd+K7LzeC/ysAJt/5S2Ucs2uCnEbSH1ydphrUA="
     }
   ],
   "projects": [
