@@ -80,3 +80,14 @@ export async function userLogin(site, name, pw) {
   return u;
 }
 export const userStillOk = (site, name, hash) => (site.users || []).some(u => u.name === name && u.hash === hash && !u.blocked);
+// Sends to accesso.html unless a valid, unblocked classmate is logged in.
+export function requireUser(site) {
+  if (!site.users?.length) return null;
+  let s = null; try { s = JSON.parse(localStorage.getItem('user')); } catch {}
+  if (s && userStillOk(site, s.name, s.hash)) return s.name;
+  const was = !!s; localStorage.removeItem('user');
+  const here = location.pathname.split('/').pop() || 'index.html';
+  location.replace('accesso.html?next=' + encodeURIComponent(here + location.hash) + (was ? '&blocked' : ''));
+  throw new Error('login required');
+}
+export function logout() { localStorage.removeItem('user'); location.replace('accesso.html'); }

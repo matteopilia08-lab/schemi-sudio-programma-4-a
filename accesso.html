@@ -1,4 +1,47 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Schemi di studio</title>
-<script>location.replace('index.html')</script><meta http-equiv="refresh" content="0;url=index.html"></head>
-<body><a href="index.html">Vai agli schemi</a></body></html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Accedi · Schemi di studio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="theme-color" content="#6366f1">
+<link rel="stylesheet" href="assets/style.css?v=7">
+<style>
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(circle at 15% 10%,rgba(99,102,241,.22),transparent 45%),radial-gradient(circle at 85% 90%,rgba(236,72,153,.18),transparent 45%),var(--bg)}
+.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 28px 28px;box-shadow:0 20px 60px rgba(0,0,0,.12);text-align:center}
+.logo{width:72px;height:72px;border-radius:18px;margin:0 auto 14px;display:block}
+h1{margin:0 0 4px;font-size:1.7rem;letter-spacing:-.02em;background:linear-gradient(90deg,var(--accent),#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:0 0 22px}
+label{display:block;text-align:left;font-size:.85rem;font-weight:600;color:var(--muted);margin:14px 0 6px}
+input{width:100%;padding:14px 16px;font-size:1.05rem;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg)}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.2)}
+.pw{position:relative}.pw input{padding-right:52px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.2rem;cursor:pointer;padding:8px;color:var(--muted)}
+button.go{width:100%;margin-top:22px;padding:15px;font-size:1.1rem;font-weight:700;border:0;border-radius:14px;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--accent),#ec4899);transition:transform .1s,opacity .2s}
+button.go:active{transform:scale(.98)}button.go:disabled{opacity:.6}
+#err{color:#ef4444;min-height:1.4em;margin:14px 0 0;font-weight:600}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.foot{margin-top:18px;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<form class="box" id="f" autocomplete="on">
+  <img class="logo" src="assets/icon-192.png" alt="">
+  <h1 id="title">Schemi di studio</h1>
+  <p class="sub">Accedi con il nome e la password che ti ho dato.</p>
+  <label for="n">Nome</label>
+  <input id="n" autocomplete="username" autocapitalize="words" required autofocus>
+  <label for="p">Password</label>
+  <div class="pw"><input id="p" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Mostra password">👁</button></div>
+  <button class="go" id="go">Entra</button>
+  <p id="err" aria-live="polite"></p>
+  <p class="foot">Non hai le credenziali? Chiedile a chi gestisce il sito.</p>
+</form>
+<script type="module" src="assets/accesso.js?v=7"></script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 import { textOf } from './search.js?v=7';
-import { pairs, loadSite, getMaster, meta, open, td, esc, isPlain } from './lib.js?v=7';
+import { requireUser, pairs, loadSite, getMaster, meta, open, td, esc, isPlain } from './lib.js?v=7';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
+requireUser(site);
 addEventListener('hashchange', () => location.reload());
 const p = site.projects.find(x => x.id === location.hash.slice(1) && !x.hidden);
 const priv = p?.category === 'personal', plain = x => isPlain(x);
