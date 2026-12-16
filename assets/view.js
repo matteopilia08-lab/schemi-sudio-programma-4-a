@@ -20,7 +20,7 @@ else try {
   if (other) {
     const onMain = p.id === mainId;
     if (onMain && localStorage.getItem('vmode') === 'i') { location.hash = other.id; await new Promise(() => {}); } // remembered choice: open the interactive one
-    const b = $('vs'); b.hidden = false; b.textContent = onMain ? '🌐 Sito interattivo' : '📖 Guida studio';
+    const b = $('vs'); b.hidden = false; b.textContent = onMain ? '🔬 Versione interattiva' : '📖 Guida studio';
     b.onclick = () => { localStorage.setItem('vmode', onMain ? 'i' : 's'); location.hash = other.id; };
   }
   document.title = $('t').textContent = m.title;
