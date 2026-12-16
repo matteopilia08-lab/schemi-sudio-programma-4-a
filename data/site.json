@@ -145,10 +145,17 @@
     },
     {
       "id": "illuminismo",
+      "v": 2,
       "category": "school",
-      "path": "school/illuminismo.bin",
-      "v": 1,
-      "meta": "gnI5q1D3acBrL/q2dXs0K17BIjvbYGdIvPSau6JOB56NwVyW5sVd34+ZgPIrGitWAEDo87pYlKBGaJY1Gx/wTLf7ZuGaxXeZZWb8d/rhS1PezMJ0jW+8GVARoR1PZjYcyDW+Jmb3Twy4HJndIe4/gOgV57SRFEvW/smVWLk6ifqVf0UeGOhlOtZOgTb8EJ+76eGrhUrrfwpV1HYufoyh6/MjRVRACrsvfq4cfKjBQmenkiTX4VARJ0Vp5UdhsLrVC6PGW2Y17/4ETLr//+if+A5D2RNZ/HBdrVI="
+      "path": "school/scienze-umane/illuminismo-rousseau-itard.html",
+      "title": "Illuminismo, Rousseau e Itard",
+      "desc": "guida di studio",
+      "icon": "📚",
+      "subject": "Scienze umane",
+      "use": "studio",
+      "min": 20,
+      "name": "illuminismo-rousseau-itard.html",
+      "type": "text/html"
     },
     {
       "id": "accendi-la-ragione",
