@@ -88,10 +88,17 @@
   "projects": [
     {
       "id": "seicento",
+      "v": 2,
       "category": "school",
-      "path": "school/seicento.bin",
-      "v": 1,
-      "meta": "KPXTex0Rp+TTWeNK3raYMzOMLsb98P3yfEAPRA1aZNZxAmRzeI/q5bfoOAMfdZdV6Sab4IyvmOn2ZHIuPKfGiWUiKQbSCRUCoNJSV2nqu+VszCUQYotcXsI2O3jmUU6CQjB2pWiDLjxXKhAB5a6lOTQ22nS8CLZfC81Tw9y3Ij40nyjEFtBBWEFFRobEA4yZEzPsfDs1VTBG6q21ytmQbXWAJtGf6uTQulgmmCnN6xnf3yJZ7UqSbC76Nb3dAnZbjRbtKHm+VCvvvn51zKE7mIzBs0TkZhAV0RlfpAKqiR0="
+      "path": "school/storia/seicento.html",
+      "title": "Il Seicento: Inghilterra, Russia, Ottomani e Luigi XIV",
+      "desc": "versione più recente",
+      "icon": "👑",
+      "subject": "Storia",
+      "use": "studio",
+      "min": 30,
+      "name": "seicento.html",
+      "type": "text/html"
     },
     {
       "id": "seicento-ieri",
