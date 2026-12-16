@@ -1,5 +1,5 @@
 // Full-text search over the public school guides (text kept in memory only).
-import { pairs, isPlain, esc, subjectOf } from './lib.js?v=12';
+import { pairs, isPlain, esc, subjectOf } from './lib.js?v=13';
 export const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export function textOf(html) {
   const d = new DOMParser().parseFromString(html, 'text/html');

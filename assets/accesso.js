@@ -1,4 +1,4 @@
-import { loadSite, userLogin, userStillOk, getUser, saveUser, logAccess, isCode } from './lib.js?v=12';
+import { loadSite, userLogin, userStillOk, getUser, saveUser, logAccess, isCode } from './lib.js?v=13';
 const $ = id => document.getElementById(id);
 const next = () => { const n = new URLSearchParams(location.search).get('next') || 'index.html'; return /^[\w.-]+\.html(#[\w-]*)?$/.test(n) ? n : 'index.html'; };
 const site = await loadSite();

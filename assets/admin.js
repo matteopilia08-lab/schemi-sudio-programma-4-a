@@ -1,4 +1,4 @@
-import * as L from './lib.js?v=12';
+import * as L from './lib.js?v=13';
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
 const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
@@ -353,7 +353,7 @@ async function loadLog() {
     const { list, res } = await readChannels(); fresh = list;
     const bad = res.filter(r => r.e), good = res.filter(r => !r.e);
     // ntfy blocked but Google fine is normal on some networks: only mention it when nothing could be read.
-    if (!good.length) logErr = bad.map(r => `${r.n}: ${r.e}`).join(' · ');
+    if (!good.length) logErr = bad.map(r => `${r.n}: ${r.e}`).join(' · ') + (csvOk(site.logCsv) ? '' : ' → collega il Modulo Google nel riquadro 📡 qui sotto');
   } catch (e) { console.warn('log', e); logErr = noNet(e); }
   const seen = new Set(old.map(x => x.id)), add = fresh.filter(x => !seen.has(x.id));
   accLog = [...old, ...add].sort((a, b) => b.t - a.t).slice(0, 1000);
@@ -396,7 +396,7 @@ $('ltest').onclick = async () => {
   if (L.formOk(site.logForm)) {
     try { await fetch(site.logForm.action, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [site.logForm.field]: body }) }); lines.push('✅ Google: inviato'); }
     catch (e) { lines.push('❌ Google: invio ' + noNet(e)); }
-  } else lines.push('⚪ Google: non collegato (vedi sotto)');
+  } else lines.push('👉 Google: non ancora collegato. Fai i 4 passi del riquadro 📡 qui sotto: è il canale che funziona sulla tua rete.');
   if (site.logTopic) {
     try { const r = await fetch('https://ntfy.sh/' + site.logTopic, { method: 'POST', body }); lines.push(r.ok ? '✅ ntfy: inviato' : `❌ ntfy: HTTP ${r.status}`); }
     catch (e) { lines.push('❌ ntfy: ' + noNet(e)); }
