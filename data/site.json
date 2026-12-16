@@ -88,7 +88,7 @@
     },
     {
       "id": "accendi-la-ragione",
-      "v": 2,
+      "v": 3,
       "category": "school",
       "path": "school/scienze-umane/accendi-la-ragione.html",
       "title": "Accendi la ragione",
@@ -96,7 +96,8 @@
       "icon": "💡",
       "subject": "Scienze umane",
       "use": "ripasso",
-      "min": 15,
+      "min": 10,
+      "variantOf": "illuminismo",
       "name": "accendi-la-ragione.html",
       "type": "text/html"
     },
