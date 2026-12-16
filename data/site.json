@@ -1,0 +1,61 @@
+{
+  "title": "Schemi di studio · 4ª A",
+  "tagline": "Guide di studio interattive per la classe.",
+  "repo": "matteopilia08-lab/schemi-sudio-programma-4-a",
+  "school": {
+    "visible": true,
+    "locked": true
+  },
+  "openKey": null,
+  "check": "R7sO8XC+HPSKNUYtPbNRb66KdERmYqn5c1VQtFW/",
+  "admin": null,
+  "passkeys": [],
+  "projects": [
+    {
+      "id": "seicento",
+      "category": "school",
+      "path": "school/seicento.bin",
+      "v": 1,
+      "meta": "uey3AJ5syBGPVP7xAlJE48vjojcyxg1qvVdQu23j1fA3/3A6Gyys8MFYzBbWwSqFEMaNgAw0MnRSVAfSTqXwSAjyCkrWrg2BTHGWN3Y8pnL587Lw5xh67pAwFbbIfK1WTz3JnY37lMZSfDl5sZHynz99N95esjvVr+wKFvhqWZozSu89L7IDMmv/UzIgYutzW6CFTnn3EiSnEWYPyoptTRnLq1CAwjk7GAAqbARewzFHF3SwbPfrD1V6rKjdkQQ="
+    },
+    {
+      "id": "seicento-ieri",
+      "category": "school",
+      "path": "school/seicento-ieri.bin",
+      "v": 1,
+      "meta": "XTiuZvO4CufMWDXM8jqBuEILzAEIQYCrIKywHJ6m8w53ThYdQCQHzz9AiqQM6wUVk0relJwSwer6VbjnUuA0tS1iB1B81VpOjzFR9RPXdVboj0egn9H7h5jVf2x8ZBOr/BUvubaP9MqkxEjQ7xSxYAOt5IIS5ThId7blmHJjnXHnsjbflWssuRKbBZdZacrYwPAfiFnMNQ7nqz2XNYw+dsMGA2qbzRPq7XxIV6FL1yDqreO5KVl4QsrGF9iewCO+"
+    },
+    {
+      "id": "donatello-guida",
+      "category": "school",
+      "path": "school/donatello-guida.bin",
+      "v": 1,
+      "meta": "RQ5LxDDZLkXvvirc1rD/NJBp1XSBX5nTZ9YCF0ayKpIrJ0pv4iJE4zFdZyxxZclZvWac7NuRyMKXZ3oXF3hyAxlPjNVg/ORXHQMmUJnQMSiOptWeW53cyJX3vQkSWmECpg0aa+ofDqBid1JykyogAqs88EPZOFniGgksLeVJvUCCvmiIBKqzy5PMtNnLiQQM8PHFLL7tn0LMa/olSHSBg6fLCRubYuw9Mw8wodimywgakfA="
+    },
+    {
+      "id": "donatello-sito",
+      "category": "school",
+      "path": "school/donatello-sito.bin",
+      "v": 1,
+      "meta": "Qt0J67ebYkwb0/PxKzGIEf0lswpCcB3AqLkL6ox6yhwH1JpGTFVWTxEKploZTLlynoSVBNdGy8VvCVOvZvVZfvv6gkPggaWUOnDuZXKCchjPvUGnzlJvPUGj6G9yFE8Reg1DKSikHwvF2u9A74VsXO72hi17sZeAAUqRJ1pVLMUKBrevV3pmFdrZ/EzuFCpv/OnOgwaeQF3hGKLRTLxEbReki4Z77AD9xwPhw1xZFVrTHVysd/aRUsXuJWdL2IkZNbkxm9G0"
+    },
+    {
+      "id": "illuminismo",
+      "category": "school",
+      "path": "school/illuminismo.bin",
+      "v": 1,
+      "meta": "J1luvz8cbw+R6nmZGSdtan1rIloMoPoqshzZEp0DkME5oBebyZSGbve+9V3MzLeyzvUMPrvwlOuxUnYR4S+NT0hW+eggsbs+CRs9eM+ue5WO2hEFlEIswclCWwELeWhrzBuvrEclBnxeqVtrzFGnCJnDQbO9ekyWtqtbSHgvYB8Sxon4rFQZ5uC7I+zy0b/rtiuVRxTsyYT6mcYUPTbnvATFb5JM2h9pNVV8Alwqc+fFKtEc1cX3Qto="
+    },
+    {
+      "id": "accendi-la-ragione",
+      "category": "school",
+      "path": "school/accendi-la-ragione.bin",
+      "v": 1,
+      "meta": "1V/vh0NnfTP4HvG6LSve3crDmF/4uIKkEiJqw3WvHlUeCkLSmzMYNibDPhNHc/2Xbm5sGnFi5/T+R/RI/dAevnJmvR6jC0nMhR0X45Olt+eGBA8o7CcvmINv3mGbuv6vk9y+2lMMZ8c/aV2cDe3elLDFo/DzdOQUXz4KwQzKNS1n+0dHEujqpTN5m5vuIEn7xrMW+Bjag8DZah2C6m5x81P95hSK5JRpY+385VM4IN1e+vFpScRxcZZjJvhGQkElP3rgt6BWSbw="
+    }
+  ],
+  "pending": {
+    "salt": "UIC7tyLwkGF5yT7CLK8IZw==",
+    "master": "OlwaOwT4E2u1KZzm5WnGnhJww1aAuPrC1ZF9JM3ucu1+yUnvwctW9xiu5a4x8dFpx5hgnV0tPTuvcxaG"
+  }
+}

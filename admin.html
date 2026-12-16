@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="hero small-hero"><h1>Admin</h1><p><a href="index.html">← Back to site</a></p></header>
+
+<!-- First-time setup -->
+<form id="setup" class="panel" hidden>
+  <h3>First-time setup</h3>
+  <p class="muted">Set your admin password and give the site a GitHub token so it can upload files. Token: GitHub → Settings → Developer settings → Fine-grained tokens → only this repo → <b>Contents: Read and write</b>.</p>
+  <div id="codewrap" hidden><label>Setup code (given to you by Claude)</label><input id="scode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off"></div>
+  <label>Repository (owner/name)</label><input id="repo" required placeholder="username/username.github.io">
+  <label>GitHub token</label><input id="token" type="password" required>
+  <label>Admin password (min 8 chars)</label><input id="pw1" type="password" required minlength="8">
+  <label>Repeat password</label><input id="pw2" type="password" required>
+  <p><button>Set up</button></p>
+</form>
+
+<!-- Login -->
+<form id="login" class="panel" hidden style="max-width:420px;margin:0 auto 20px">
+  <h3>🔐 Admin login</h3>
+  <label>Password</label><input id="pw" type="password" required autofocus>
+  <p><button>Log in</button></p>
+</form>
+
+<!-- Dashboard -->
+<div id="dash" hidden>
+  <nav class="tabs">
+    <button data-tab="t-projects" class="on">📁 Projects</button>
+    <button data-tab="t-upload">⬆ Upload</button>
+    <button data-tab="t-keys">🔑 Passkeys</button>
+    <button data-tab="t-settings">⚙ Settings</button>
+    <button id="logout" class="ghost">Log out</button>
+  </nav>
+
+  <div id="t-projects">
+    <div class="panel"><h3>✨ Personal projects (public)</h3><table id="plist"></table></div>
+    <div class="panel"><h3>🎓 High school (encrypted)</h3><table id="slist"></table></div>
+  </div>
+
+  <form id="t-upload" class="panel" hidden>
+    <h3>Upload files</h3>
+    <label>Section</label>
+    <select id="ucat"><option value="personal">✨ Personal (public)</option><option value="school">🎓 High school (passkey only, encrypted)</option></select>
+    <label>File(s): HTML, PDF, images, anything</label><input id="ufile" type="file" multiple required>
+    <div class="row">
+      <div><label>Title (single file; defaults to filename)</label><input id="utitle"></div>
+      <div style="flex:0 0 90px"><label>Icon</label><input id="uicon" value="📄"></div>
+    </div>
+    <label>Description</label><input id="udesc">
+    <p><button>Upload</button></p>
+  </form>
+
+  <div id="t-keys" hidden>
+    <form id="genform" class="panel">
+      <h3>Generate passkeys</h3>
+      <p class="muted">One classmate name per line. Each gets a unique ID and passkey.</p>
+      <textarea id="names" required placeholder="Luca Rossi&#10;Giulia Bianchi"></textarea>
+      <p><button>Generate</button></p>
+      <div id="newkeys"></div>
+    </form>
+    <div class="panel">
+      <div class="row"><h3 style="flex:1">Classmates</h3><button id="copyall" class="ghost small">Copy all</button></div>
+      <p class="muted">Deactivating someone re-encrypts all school files, so their old key (even saved in a browser) stops working.</p>
+      <table id="klist"></table>
+    </div>
+  </div>
+
+  <div id="t-settings" hidden>
+    <form id="sitef" class="panel">
+      <h3>Site</h3>
+      <label>Title</label><input id="stitle">
+      <label>Tagline</label><input id="stag">
+      <p><button>Save</button></p>
+    </form>
+    <div class="panel">
+      <h3>High school section</h3>
+      <div class="row"><span>Show section on homepage</span><button id="tvis" class="ghost small"></button></div>
+      <div class="row" style="margin-top:10px"><span>Passkey protection</span><button id="tlock" class="ghost small"></button></div>
+      <p class="muted">Turning protection off makes school files readable by anyone. Turning it back on re-encrypts everything with a new key.</p>
+    </div>
+    <form id="pwf" class="panel">
+      <h3>Change admin password</h3>
+      <label>New password</label><input id="npw1" type="password" minlength="8" required>
+      <label>Repeat</label><input id="npw2" type="password" required>
+      <p><button>Change</button></p>
+    </form>
+    <form id="tokf" class="panel">
+      <h3>Replace GitHub token</h3>
+      <label>New token</label><input id="ntok" type="password" required>
+      <p><button>Save</button></p>
+    </form>
+  </div>
+</div>
+</div>
+<div id="status"></div>
+<script type="module" src="assets/admin.js"></script>
+</body>
+</html>

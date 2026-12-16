@@ -1,0 +1,218 @@
+import * as L from './lib.js';
+const { toB64: b64, fromB64: unb64, te, td } = L;
+const $ = id => document.getElementById(id);
+const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
+const status = (msg = '') => $('status').textContent = msg;
+let site, repo, token, master, mkey, akey; // master = raw school key, mkey = its CryptoKey, akey = admin-password key
+
+// Wrap handlers: disable button, show errors.
+const busy = fn => async e => {
+  e?.preventDefault();
+  const btn = e?.submitter || e?.target?.closest?.('button'); if (btn) btn.disabled = true;
+  status('Working…');
+  try { await fn(e); status(''); } catch (err) { console.error(err); status('⚠️ ' + (err.message || err)); }
+  finally { if (btn) btn.disabled = false; }
+};
+
+// ---------- GitHub contents API ----------
+async function gh(path, opts = {}) {
+  const r = await fetch(`https://api.github.com/repos/${repo}${path ? '/' + path : ''}`, {
+    cache: 'no-store', ...opts,
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...opts.headers },
+  });
+  if (!r.ok && !(r.status === 404 && opts.allow404)) throw new Error(`GitHub ${r.status}: ${(await r.text()).slice(0, 150)}`);
+  return r;
+}
+const enc = p => p.split('/').map(encodeURIComponent).join('/');
+async function getSha(path) { const r = await gh('contents/' + enc(path), { allow404: true }); return r.status === 404 ? null : (await r.json()).sha; }
+async function getRaw(path) { return new Uint8Array(await (await gh('contents/' + enc(path), { headers: { Accept: 'application/vnd.github.raw' } })).arrayBuffer()); }
+async function put(path, bytes, message) {
+  const sha = await getSha(path);
+  await gh('contents/' + enc(path), { method: 'PUT', body: JSON.stringify({ message, content: b64(bytes), ...(sha && { sha }) }) });
+}
+async function del(path, message) { const sha = await getSha(path); if (sha) await gh('contents/' + enc(path), { method: 'DELETE', body: JSON.stringify({ message, sha }) }); }
+const saveSite = msg => put('data/site.json', te.encode(JSON.stringify(site, null, 2) + '\n'), msg);
+const loadFresh = async () => JSON.parse(td.decode(await getRaw('data/site.json')));
+
+// ---------- crypto helpers ----------
+const sealB = async (k, d) => b64(await L.seal(k, d));
+const openB = (k, s) => L.open(k, unb64(s));
+async function wrapFor(e, secret) { const salt = L.rand(16); e.salt = b64(salt); e.wrapped = await sealB(await L.secretKey(secret, salt), master); }
+const secretOf = async e => td.decode(await openB(akey, e.secret));
+
+// Re-encrypt every school file with a fresh key (resumable if interrupted).
+async function rotate() {
+  let nm;
+  if (site.admin.next) nm = await openB(akey, site.admin.next);
+  else { nm = L.rand(32); site.admin.next = await sealB(akey, nm); await saveSite('Prepare key rotation'); }
+  const nk = await L.rawKey(nm);
+  const school = site.projects.filter(p => p.category === 'school');
+  for (const [i, p] of school.entries()) {
+    status(`Re-encrypting ${i + 1}/${school.length}…`);
+    const data = await getRaw(p.path);
+    try { await put(p.path, await L.seal(nk, await L.open(mkey, data)), 'Update school file'); p.v = (p.v || 1) + 1; }
+    catch (err) { if (!(err instanceof DOMException)) throw err; await L.open(nk, data); } // already rotated in an earlier run
+    try { p.meta = await sealB(nk, await openB(mkey, p.meta)); } catch (err) { if (!(err instanceof DOMException)) throw err; }
+  }
+  master = nm; mkey = nk;
+  for (const e of site.passkeys) if (e.active) await wrapFor(e, await secretOf(e));
+  site.admin.master = await sealB(akey, master);
+  site.check = await sealB(mkey, te.encode('ok'));
+  site.openKey = site.school.locked === false ? b64(master) : null;
+  delete site.admin.next;
+}
+
+// ---------- boot ----------
+const pub = await L.loadSite();
+if (!pub.admin) {
+  show('setup');
+  if (pub.pending) { $('codewrap').hidden = false; $('scode').required = true; }
+  const h = location.hostname, seg = location.pathname.split('/').filter(Boolean)[0];
+  if (h.endsWith('.github.io')) $('repo').value = pub.repo || (seg && !seg.includes('.') ? `${h.split('.')[0]}/${seg}` : `${h.split('.')[0]}/${h}`);
+} else show('login');
+
+$('setup').onsubmit = busy(async () => {
+  repo = $('repo').value.trim(); token = $('token').value.trim();
+  const pw = $('pw1').value; if (pw !== $('pw2').value) throw new Error('Passwords do not match');
+  const info = await (await gh('')).json();
+  if (!info.permissions?.push) throw new Error('This token cannot write to ' + repo);
+  site = await loadFresh();
+  if (site.admin) throw new Error('Admin is already set up. Reload and log in.');
+  const salt = L.rand(16); akey = await L.pwKey(pw, salt);
+  if (site.pending) { // files were pre-encrypted: unlock their key with the one-time setup code
+    const k = L.parseKey($('scode').value) || { id: '', secret: '' };
+    try { master = await L.open(await L.secretKey(k.id + k.secret, unb64(site.pending.salt)), unb64(site.pending.master)); }
+    catch { throw new Error('Wrong setup code'); }
+    delete site.pending;
+  } else master = L.rand(32);
+  mkey = await L.rawKey(master);
+  site.repo = repo;
+  site.admin = { salt: b64(salt), token: await sealB(akey, te.encode(token)), master: await sealB(akey, master) };
+  site.check ||= await sealB(mkey, te.encode('ok'));
+  await saveSite('Admin setup');
+  enter();
+});
+
+$('login').onsubmit = busy(async () => {
+  status('Checking password…');
+  const k = await L.pwKey($('pw').value, unb64(pub.admin.salt));
+  try { token = td.decode(await openB(k, pub.admin.token)); } catch { throw new Error('Wrong password'); }
+  akey = k; repo = pub.repo;
+  site = await loadFresh();
+  master = await openB(akey, site.admin.master); mkey = await L.rawKey(master);
+  if (site.admin.next) { await rotate(); await saveSite('Finish key rotation'); }
+  $('pw').value = '';
+  enter();
+});
+$('logout').onclick = () => location.reload();
+
+function enter() { show('dash'); render(); }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach(x => { x.classList.toggle('on', x === b); $(x.dataset.tab).hidden = x !== b; });
+});
+
+// ---------- render ----------
+const hideBtn = id => site.projects.find(p => p.id === id).hidden ? `<button class="small" data-hide="${id}">👁 Show</button>` : `<button class="ghost small" data-hide="${id}">Hide</button>`;
+async function render() {
+  const P = site.projects.filter(p => p.category === 'personal');
+  $('plist').innerHTML = P.length ? '<tr><th></th><th>Title</th><th>File</th><th></th></tr>' + P.map(p =>
+    `<tr><td>${L.esc(p.icon)}</td><td>${L.esc(p.title)}<br><span class="muted">${L.esc(p.desc)}</span></td><td><a href="${L.esc(p.path)}" target="_blank">${L.esc(p.path)}</a></td><td class="row" style="flex-wrap:nowrap">${hideBtn(p.id)}<button class="danger small" data-del="${p.id}">Delete</button></td></tr>`).join('') : '<tr><td class="muted">None yet.</td></tr>';
+  const S = await Promise.all(site.projects.filter(p => p.category === 'school').map(async p => ({ ...await L.meta(mkey, p), id: p.id })));
+  $('slist').innerHTML = S.length ? '<tr><th></th><th>Title</th><th>File</th><th></th></tr>' + S.map(p =>
+    `<tr><td>${L.esc(p.icon)}</td><td>${L.esc(p.title)}<br><span class="muted">${L.esc(p.desc)}</span></td><td><a href="view.html#${p.id}" target="_blank">${L.esc(p.name)}</a></td><td class="row" style="flex-wrap:nowrap">${hideBtn(p.id)}<button class="danger small" data-del="${p.id}">Delete</button></td></tr>`).join('') : '<tr><td class="muted">None yet.</td></tr>';
+
+  const K = await Promise.all(site.passkeys.map(async e => ({ ...e, key: L.fmtKey(e.id, await secretOf(e)) })));
+  $('klist').innerHTML = K.length ? '<tr><th>Name</th><th>ID</th><th>Passkey</th><th>Status</th><th></th></tr>' + K.map(e =>
+    `<tr><td>${L.esc(e.name)}</td><td class="key">${e.id}</td><td class="key">${e.key}</td><td><span class="pill ${e.active ? '' : 'off'}">${e.active ? 'active' : 'deactivated'}</span></td>
+     <td class="row" style="flex-wrap:nowrap"><button class="ghost small" data-copy="${e.key}">Copy</button><button class="ghost small" data-toggle="${e.id}">${e.active ? 'Deactivate' : 'Activate'}</button><button class="danger small" data-rm="${e.id}">Delete</button></td></tr>`).join('') : '<tr><td class="muted">No passkeys yet.</td></tr>';
+  $('copyall').onclick = () => { navigator.clipboard.writeText(K.map(e => `${e.name}\t${e.id}\t${e.key}\t${e.active ? 'active' : 'deactivated'}`).join('\n')); status('Copied ✓'); setTimeout(status, 1500); };
+
+  $('stitle').value = site.title; $('stag').value = site.tagline || '';
+  $('tvis').textContent = site.school.visible ? '✅ Shown (click to hide)' : '🚫 Hidden (click to show)';
+  $('tlock').textContent = site.school.locked !== false ? '🔒 On (click to turn off)' : '🔓 Off (click to turn on)';
+}
+
+// ---------- projects ----------
+const listAction = busy(async e => {
+  const t = e.target.closest('button');
+  if (t.dataset.hide) {
+    const p = site.projects.find(x => x.id === t.dataset.hide); p.hidden = !p.hidden;
+    await saveSite(`${p.hidden ? 'Hide' : 'Show'} project`); render();
+  } else if (t.dataset.del) {
+    const p = site.projects.find(x => x.id === t.dataset.del);
+    if (!confirm('Delete this file?')) return;
+    await del(p.path, 'Delete file'); site.projects = site.projects.filter(x => x !== p);
+    await saveSite('Remove project'); render();
+  } else if (t.dataset.copy) { await navigator.clipboard.writeText(t.dataset.copy); status('Copied ✓'); await new Promise(r => setTimeout(r, 1200)); }
+  else if (t.dataset.toggle) {
+    const k = site.passkeys.find(x => x.id === t.dataset.toggle);
+    if (k.active) { if (!confirm(`Deactivate ${k.name}? School files will be re-encrypted.`)) return; k.active = false; delete k.wrapped; delete k.salt; await rotate(); }
+    else { k.active = true; await wrapFor(k, await secretOf(k)); }
+    await saveSite(`${k.active ? 'Activate' : 'Deactivate'} passkey ${k.id}`); render();
+  } else if (t.dataset.rm) {
+    const k = site.passkeys.find(x => x.id === t.dataset.rm);
+    if (!confirm(`Delete ${k.name}'s passkey permanently?`)) return;
+    site.passkeys = site.passkeys.filter(x => x !== k); if (k.active) await rotate();
+    await saveSite(`Delete passkey ${k.id}`); render();
+  }
+});
+document.addEventListener('click', e => { const t = e.target.closest('button'); if (t && (t.dataset.hide || t.dataset.del || t.dataset.copy || t.dataset.toggle || t.dataset.rm)) listAction(e); });
+
+$('t-upload').onsubmit = busy(async () => {
+  const files = [...$('ufile').files], cat = $('ucat').value;
+  for (const [i, f] of files.entries()) {
+    status(`Uploading ${i + 1}/${files.length}: ${f.name}…`);
+    const id = L.randStr(8).toLowerCase(), bytes = new Uint8Array(await f.arrayBuffer());
+    const info = { title: (files.length === 1 && $('utitle').value.trim()) || f.name.replace(/\.[^.]+$/, ''), desc: $('udesc').value.trim(), icon: $('uicon').value.trim() || '📄' };
+    if (cat === 'personal') {
+      let name = f.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+      if (site.projects.some(p => p.path === 'personal/' + name)) name = id + '-' + name;
+      await put('personal/' + name, bytes, 'Upload ' + name);
+      site.projects.push({ id, category: 'personal', ...info, path: 'personal/' + name });
+    } else {
+      const path = `school/${id}.bin`;
+      await put(path, await L.seal(mkey, bytes), 'Upload school file');
+      site.projects.push({ id, category: 'school', path, v: 1, meta: await sealB(mkey, te.encode(JSON.stringify({ ...info, name: f.name, type: f.type || 'application/octet-stream' }))) });
+    }
+  }
+  await saveSite(`Add ${files.length} file(s)`);
+  $('t-upload').reset(); $('uicon').value = '📄'; render();
+  status(`Uploaded ✓ Live in about a minute.`); await new Promise(r => setTimeout(r, 2500));
+});
+
+// ---------- passkeys ----------
+$('genform').onsubmit = busy(async () => {
+  const names = $('names').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const out = [];
+  for (const name of names) {
+    let id; do id = L.randStr(4); while (site.passkeys.some(p => p.id === id));
+    const secret = L.randStr(16), e = { id, name, active: true, created: new Date().toISOString().slice(0, 10), secret: await sealB(akey, te.encode(secret)) };
+    await wrapFor(e, secret); site.passkeys.push(e); out.push(`${L.esc(name)}: <span class="key">${L.fmtKey(id, secret)}</span>`);
+  }
+  await saveSite(`Add ${names.length} passkey(s)`);
+  $('names').value = ''; $('newkeys').innerHTML = '<p class="ok">Created:</p>' + out.join('<br>'); render();
+});
+
+// ---------- settings ----------
+$('sitef').onsubmit = busy(async () => { site.title = $('stitle').value.trim() || 'My Pages'; site.tagline = $('stag').value.trim(); await saveSite('Update site info'); render(); });
+$('tvis').onclick = busy(async () => { site.school.visible = !site.school.visible; await saveSite('Toggle school section'); render(); });
+$('tlock').onclick = busy(async () => {
+  if (site.school.locked !== false) {
+    if (!confirm('Turn OFF passkey protection? Anyone will be able to open school files.')) return;
+    site.school.locked = false; site.openKey = b64(master);
+  } else { site.school.locked = true; site.openKey = null; await rotate(); } // old key was public: replace it
+  await saveSite('Toggle passkey protection'); render();
+});
+$('pwf').onsubmit = busy(async () => {
+  const pw = $('npw1').value; if (pw !== $('npw2').value) throw new Error('Passwords do not match');
+  const secrets = await Promise.all(site.passkeys.map(secretOf));
+  const salt = L.rand(16); akey = await L.pwKey(pw, salt);
+  site.admin = { salt: b64(salt), token: await sealB(akey, te.encode(token)), master: await sealB(akey, master) };
+  for (const [i, e] of site.passkeys.entries()) e.secret = await sealB(akey, te.encode(secrets[i]));
+  await saveSite('Change admin password'); $('pwf').reset();
+  status('Password changed ✓'); await new Promise(r => setTimeout(r, 2000));
+});
+$('tokf').onsubmit = busy(async () => {
+  token = $('ntok').value.trim(); await gh('');
+  site.admin.token = await sealB(akey, te.encode(token)); await saveSite('Replace token'); $('tokf').reset();
+});

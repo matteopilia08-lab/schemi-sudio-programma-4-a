@@ -1,0 +1,37 @@
+import { loadSite, getMaster, meta, open, td, esc } from './lib.js';
+const $ = id => document.getElementById(id);
+const site = await loadSite();
+addEventListener('hashchange', () => location.reload());
+const p = site.projects.find(x => x.id === location.hash.slice(1) && x.category === 'school');
+const mk = p && await getMaster(site);
+if (!p) $('t').textContent = 'Not found';
+else if (!mk) { $('t').textContent = '🔒 Locked'; $('out').innerHTML = '<p class="muted">Unlock the High School section on the <a href="index.html">homepage</a> first.</p>'; }
+else {
+  const m = await meta(mk, p);
+  document.title = $('t').textContent = m.title;
+  const res = await fetch(p.path + '?v=' + (p.v || 1), { cache: 'no-store' });
+  const bytes = await open(mk, new Uint8Array(await res.arrayBuffer()));
+  const url = URL.createObjectURL(new Blob([bytes], { type: m.type }));
+  Object.assign($('dl'), { href: url, download: m.name, hidden: false, title: 'Download' });
+  if (m.type === 'text/html') {
+    // The page runs sandboxed (it can't touch this site's storage). Give it its own saved storage
+    // through the parent, and let "#open:<id>" links jump to another school file.
+    const sk = 'g:' + p.id, saved = localStorage.getItem(sk) || '{}';
+    const shim = `<script>(()=>{const d=${saved.replace(/</g, '\\u003c')},sync=()=>parent.postMessage({gs:JSON.stringify(d)},'*');
+const s={getItem:k=>k in d?d[k]:null,setItem:(k,v)=>{d[k]=String(v);sync()},removeItem:k=>{delete d[k];sync()},clear:()=>{for(const k in d)delete d[k];sync()},key:i=>Object.keys(d)[i]??null,get length(){return Object.keys(d).length}};
+try{Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e){}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#open:"]');if(a){e.preventDefault();parent.postMessage({open:a.getAttribute('href').slice(6)},'*')}},true)})()<\/script>`;
+    let html = td.decode(bytes);
+    html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, h => h + shim) : shim + html;
+    const f = document.createElement('iframe'); f.className = 'full';
+    f.sandbox = 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals';
+    f.srcdoc = html; $('out').append(f);
+    addEventListener('message', e => {
+      if (e.source !== f.contentWindow) return;
+      if (typeof e.data?.gs === 'string') try { if (JSON.parse(e.data.gs) && typeof JSON.parse(e.data.gs) === 'object') localStorage.setItem(sk, e.data.gs); } catch {}
+      if (typeof e.data?.open === 'string' && site.projects.some(x => x.id === e.data.open)) location.hash = e.data.open;
+    });
+  } else if (m.type.startsWith('image/')) $('out').innerHTML = `<img src="${url}" style="max-width:100%;border-radius:12px">`;
+  else if (m.type === 'application/pdf' || m.type.startsWith('text/')) { const f = document.createElement('iframe'); f.className = 'full'; f.src = url; $('out').append(f); }
+  else $('out').innerHTML = `<p class="muted">No preview for ${esc(m.name)}. Use ⬇ Download.</p>`;
+}

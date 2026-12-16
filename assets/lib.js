@@ -1,0 +1,42 @@
+// Shared crypto + site helpers (browser WebCrypto, no dependencies).
+export const te = new TextEncoder(), td = new TextDecoder();
+export const rand = n => crypto.getRandomValues(new Uint8Array(n));
+export function toB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); }
+export function fromB64(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+
+// Unambiguous alphabet (no 0/O, 1/I/L). 31 chars, rejection-sampled.
+const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export function randStr(n) { let s = ''; while (s.length < n) for (const x of rand(n * 2)) if (x < 248 && s.length < n) s += ALPH[x % 31]; return s; }
+
+export const rawKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+export async function seal(key, data) { const iv = rand(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data)); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out; }
+export async function open(key, data) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12))); }
+// Admin password (low entropy) -> slow PBKDF2. Passkey secrets (~79 bits random) -> HKDF.
+export async function pwKey(pw, salt) { const b = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+export async function secretKey(secret, salt) { const b = await crypto.subtle.importKey('raw', te.encode(secret), 'HKDF', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: te.encode('passkey') }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+
+// Passkey = 4-char ID + 16-char secret, shown as XXXX-XXXX-XXXX-XXXX-XXXX.
+export const fmtKey = (id, secret) => (id + secret).match(/.{4}/g).join('-');
+export function parseKey(s) { const c = s.toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 20 ? { id: c.slice(0, 4), secret: c.slice(4) } : null; }
+
+export async function loadSite() { const r = await fetch('data/site.json?t=' + Date.now(), { cache: 'no-store' }); return r.json(); }
+
+export async function checkMaster(site, raw) { try { const k = await rawKey(raw); await open(k, fromB64(site.check)); return k; } catch { return null; } }
+export async function getMaster(site) {
+  if (!site.check) return null;
+  if (site.school.locked === false && site.openKey) return checkMaster(site, fromB64(site.openKey));
+  const c = localStorage.getItem('mk'); if (!c) return null;
+  const k = await checkMaster(site, fromB64(c));
+  if (!k) localStorage.removeItem('mk'); // key rotated or access revoked
+  return k;
+}
+export async function unlockWith(site, input) {
+  const k = parseKey(input); if (!k) throw new Error('A passkey looks like XXXX-XXXX-XXXX-XXXX-XXXX');
+  const e = site.passkeys.find(p => p.id === k.id && p.active && p.wrapped);
+  if (!e) throw new Error('This passkey is not valid or has been deactivated');
+  try { return await open(await secretKey(k.secret, fromB64(e.salt)), fromB64(e.wrapped)); }
+  catch { throw new Error('Wrong passkey'); }
+}
+export const meta = async (key, p) => JSON.parse(td.decode(await open(key, fromB64(p.meta))));
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const card = (p, href) => `<a class="card" href="${esc(href)}"><div class="icon">${esc(p.icon || '📄')}</div><h2>${esc(p.title)}</h2><p>${esc(p.desc)}</p></a>`;

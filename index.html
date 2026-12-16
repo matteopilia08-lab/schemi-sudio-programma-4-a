@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Pages</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="hero wrap"><h1 id="title">My Pages</h1><p id="tagline"></p></header>
+<main class="wrap">
+  <section>
+    <h2 class="sec">✨ Personal</h2>
+    <div class="grid" id="personal"></div>
+  </section>
+  <section id="school" hidden>
+    <h2 class="sec">🎓 High School</h2>
+    <form id="unlock" class="lock" hidden>
+      <div style="font-size:2rem">🔒</div>
+      <p class="muted">This section is for classmates. Enter your passkey.</p>
+      <input id="pk" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+      <button>Unlock</button>
+      <p class="err" id="pkerr"></p>
+    </form>
+    <div class="grid" id="schoolgrid"></div>
+    <button id="lockbtn" class="ghost small" hidden>🔒 Lock again</button>
+  </section>
+</main>
+<footer><a href="admin.html">Admin</a></footer>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
