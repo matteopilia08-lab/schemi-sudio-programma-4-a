@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio del calore</title>
+<style>
+:root{--bg:#f7f6fb;--card:#fff;--fg:#1f2330;--mut:#667;--line:#e3e1ee;--acc:#6d4fd6;--hot:#e5483a;--cold:#2f7fd8}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:860px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}p{margin:.4em 0}.mut{color:var(--mut);font-size:.92rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tabs button{flex:1 1 auto;padding:11px 12px;border:1px solid var(--line);background:var(--card);border-radius:12px;font:600 .95rem inherit;cursor:pointer;color:var(--fg)}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaff;border:1px solid var(--line)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:12px 0}
+label{display:block;font-size:.88rem;color:var(--mut)}label b{color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--acc)}select,.opt button{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff;width:100%}
+.opt{display:flex;gap:6px}.opt button{cursor:pointer;width:auto;flex:1}.opt button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.read{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.read div{flex:1 1 150px;background:#f1eefb;border-radius:12px;padding:8px 12px}
+.read span{display:block;font-size:.78rem;color:var(--mut)}.read strong{font-size:1.25rem}
+.note{background:#fff7e6;border:1px solid #f1d9a0;border-radius:12px;padding:10px 12px;font-size:.92rem;margin-top:10px}
+.q{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px}.q .opt{margin-top:8px}.q .fb{margin-top:8px;font-size:.92rem}
+.ok{color:#1b7a3d}.no{color:#b3261e}
+</style></head><body><div class="wrap">
+<h1>🔬 Laboratorio del calore</h1>
+<p class="mut">Muovi i cursori e guarda cosa succede. Schemi qualitativi: i numeri servono a capire le proporzioni.</p>
+<div class="tabs" id="tabs"><button data-t="c1" class="on">🥄 Conduzione</button><button data-t="c2">🌊 Convezione</button><button data-t="c3">☀️ Irraggiamento</button><button data-t="c4">🎯 Che modo è?</button></div>
+
+<section class="panel" id="c1">
+<canvas id="cv1" width="720" height="300"></canvas>
+<div class="ctl">
+<label>Materiale <select id="mat"><option value="390">Rame (λ 390)</option><option value="205">Alluminio (λ 205)</option><option value="1" selected>Vetro (λ 1)</option><option value="0.6">Acqua (λ 0,6)</option><option value="0.15">Legno (λ 0,15)</option><option value="0.026">Aria ferma (λ 0,026)</option></select></label>
+<label>Spessore d: <b id="vd"></b><input id="d" type="range" min="0.01" max="0.5" step="0.01" value="0.2"></label>
+<label>Area A: <b id="va"></b><input id="a" type="range" min="0.5" max="5" step="0.5" value="1.5"></label>
+<label>Faccia calda: <b id="vt1"></b><input id="t1" type="range" min="25" max="100" value="60"></label>
+<label>Faccia fredda: <b id="vt2"></b><input id="t2" type="range" min="0" max="25" value="15"></label>
+</div>
+<div class="read"><div><span>Flusso di calore Φ</span><strong id="phi"></strong></div><div><span>Equivale a</span><strong id="eq"></strong></div></div>
+<div class="note">Φ = λ · A · ΔT / d. Prova: <b>raddoppia lo spessore</b> e il flusso si dimezza; passa da <b>rame ad aria</b> e quasi si ferma. Le palline vibrano di più dove è più caldo; i puntini arancioni sono l'energia che passa.</div>
+</section>
+
+<section class="panel" id="c2" hidden>
+<canvas id="cv2" width="720" height="340"></canvas>
+<div class="ctl">
+<label>Fornello (calore): <b id="vh"></b><input id="h" type="range" min="0" max="100" value="60"></label>
+<label>Ventola (convezione forzata)<div class="opt"><button id="fan">Spenta</button></div></label>
+<label>Moti convettivi<div class="opt"><button id="ov">⭕ Mostra i cerchi</button></div></label>
+</div>
+<div class="read"><div><span>Velocità della corrente</span><strong id="cvel"></strong></div><div><span>Temperatura media in alto / in basso</span><strong id="ctmp"></strong></div></div>
+<div class="note">Il fluido vicino al fornello si scalda, si dilata e diventa <b>meno denso</b>: sale (rosso). In alto cede calore, torna denso e scende (blu). Si forma una corrente che gira in tondo: le <b>celle convettive</b> (premi ⭕ per vederle). Senza fornello il moto si ferma. Con la <b>ventola</b> il moto è imposto da fuori: convezione forzata.</div>
+</section>
+
+<section class="panel" id="c3" hidden>
+<canvas id="cv3" width="720" height="300"></canvas>
+<div class="ctl">
+<label>Temperatura della sorgente: <b id="vts"></b><input id="ts" type="range" min="1000" max="6000" step="100" value="3000"></label>
+<label>Superficie della piastra<div class="opt" id="surf"><button data-s="0.95" class="on">⬛ Nera</button><button data-s="0.2">⬜ Bianca</button><button data-s="0.05">🪞 Argento</button></div></label>
+</div>
+<div class="read"><div><span>Potenza emessa (rispetto a 3000 K)</span><strong id="pw"></strong></div><div><span>Temperatura piastra</span><strong id="pt"></strong></div></div>
+<div class="note">P = ε·σ·A·T⁴: <b>raddoppia T → potenza ×16</b>. Una superficie nera assorbe quasi tutta la radiazione e si scalda; bianca o argentata la riflette e resta fresca. Funziona anche nel vuoto: non serve aria tra sorgente e piastra.</div>
+</section>
+
+<section class="panel" id="c4" hidden><h3 style="margin-top:0">Quale modo di trasmissione?</h3><div id="quiz"></div><p id="score" class="mut"></p></section>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const tabs=[...document.querySelectorAll('#tabs button')];let cur='c1';
+tabs.forEach(b=>b.onclick=()=>{cur=b.dataset.t;tabs.forEach(x=>x.classList.toggle('on',x===b));['c1','c2','c3','c4'].forEach(s=>$(s).hidden=s!==cur)});
+const fmtW=w=>w>=1e6?(w/1e6).toFixed(1).replace('.',',')+' MW':w>=1e3?(w/1e3).toFixed(1).replace('.',',')+' kW':w>=10?Math.round(w)+' W':w.toFixed(1).replace('.',',')+' W';
+const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));const COLD=[47,127,216],HOT=[229,72,58];const rgb=c=>`rgb(${c})`;
+// ---- 1 conduzione
+const c1=$('cv1').getContext('2d');let pk=[];
+function phi(){return +$('mat').value*+$('a').value*(+$('t1').value-+$('t2').value)/ +$('d').value}
+function upd1(){$('vd').textContent=(+$('d').value*100).toFixed(0)+' cm';$('va').textContent=(+$('a').value).toFixed(1).replace('.',',')+' m²';$('vt1').textContent=$('t1').value+' °C';$('vt2').textContent=$('t2').value+' °C';
+ const p=phi();$('phi').textContent=fmtW(p);const s=p/1000;$('eq').textContent=s<0.05?'meno di una lampadina':s<1?'~'+(Math.round(s*10)/10+'').replace('.',',')+' stufe':'~'+Math.round(s)+' stufe da 1 kW'}
+['mat','d','a','t1','t2'].forEach(i=>$(i).oninput=upd1);upd1();
+function draw1(t){const W=720,H=300,x0=190,wid=60+(+$('d').value/0.5)*300,h=60+(+$('a').value/5)*160,y0=(H-h)/2,T1=+$('t1').value,T2=+$('t2').value;
+ c1.clearRect(0,0,W,H);
+ const tc=T=>mix(COLD,HOT,(T-0)/100);
+ c1.fillStyle=rgb(tc(T1));c1.fillRect(x0-60,y0-10,60,h+20);c1.fillStyle=rgb(tc(T2));c1.fillRect(x0+wid,y0-10,60,h+20);
+ c1.fillStyle='#fff';c1.font='600 15px system-ui';c1.textAlign='center';c1.fillText(T1+'°',x0-30,y0+h/2+5);c1.fillText(T2+'°',x0+wid+30,y0+h/2+5);
+ c1.fillStyle='#ece9f7';c1.fillRect(x0,y0,wid,h);c1.strokeStyle='#bcb3dd';c1.strokeRect(x0,y0,wid,h);
+ const nx=Math.max(3,Math.round(wid/22)),ny=Math.max(3,Math.round(h/22));
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const f=(i+.5)/nx,T=T1+(T2-T1)*f,amp=1+T/100*5;
+  const cx=x0+f*wid+Math.sin(t/90+i*7+j*3)*amp,cy=y0+(j+.5)/ny*h+Math.cos(t/80+i*5+j*9)*amp;
+  c1.fillStyle=rgb(tc(T));c1.beginPath();c1.arc(cx,cy,5,0,7);c1.fill()}
+ const rate=Math.min(1,Math.log10(phi()+1)/5.5);const need=Math.round(rate*26);
+ while(pk.length<need)pk.push({x:Math.random(),y:Math.random()});if(pk.length>need)pk.length=need;
+ pk.forEach(q=>{q.x+=0.004+rate*0.012;if(q.x>1){q.x=0;q.y=Math.random()}c1.fillStyle='#ff9f1c';c1.beginPath();c1.arc(x0+q.x*wid,y0+q.y*h,3.2,0,7);c1.fill()});
+ c1.fillStyle='#667';c1.font='13px system-ui';c1.fillText('spessore d',x0+wid/2,y0+h+34);c1.fillRect(x0,y0+h+14,wid,2)}
+// ---- 2 convezione
+const c2=$('cv2').getContext('2d'),W2=720,H2=340,TOP=24,BOT=H2-16,P2=[];let fan=false,ov=false,S=0,F=0,paths=null,pkey='';
+// Flow from a stream function: two cells rising in the middle (natural), one big loop pushed by the fan (forced).
+const Hh=BOT-TOP,yy=y=>(y-TOP)/Hh;
+function psi(x,y){const X=x/W2,Y=yy(y);return -S*Math.sin(2*Math.PI*X)*Math.sin(Math.PI*Y)*(1-F)+F*1.6*Math.sin(Math.PI*X)*Math.sin(Math.PI*Y)}
+function vel(x,y){const e=1;return[(psi(x,y+e)-psi(x,y-e))/(2*e)*260,-(psi(x+e,y)-psi(x-e,y))/(2*e)*260]}
+for(let i=0;i<320;i++)P2.push({x:20+Math.random()*(W2-40),y:TOP+6+Math.random()*(Hh-12),t:.25+Math.random()*.1});
+$('fan').onclick=()=>{fan=!fan;$('fan').textContent=fan?'🌀 Accesa':'Spenta';$('fan').classList.toggle('on',fan)};
+$('ov').onclick=()=>{ov=!ov;$('ov').textContent=ov?'⭕ Nascondi i cerchi':'⭕ Mostra i cerchi';$('ov').classList.toggle('on',ov)};
+$('h').oninput=()=>$('vh').textContent=$('h').value+'%';$('h').oninput();
+// Streamlines = level curves of the stream function, traced exactly: sin(X')·sin(Y') = k is a closed loop.
+function streams(){const out=[],two=F<.5,cells=two?[0,.5]:[0];
+ for(const c0 of cells)for(const k of[.25,.55,.85]){const a0=Math.asin(k),top=[],bot=[];
+  for(let i=0;i<=80;i++){const Xp=a0+(Math.PI-2*a0)*i/80,q=Math.min(1,k/Math.sin(Xp)),Yp=Math.asin(q);
+   const x=W2*(two?c0+Xp/(2*Math.PI):Xp/Math.PI);top.push([x,TOP+Hh*Yp/Math.PI]);bot.push([x,TOP+Hh*(1-Yp/Math.PI)])}
+  out.push(top.concat(bot.reverse()))}
+ return out}
+function label(txt,x,y,c){c2.font='600 13px system-ui';const w=c2.measureText(txt).width+12;c2.fillStyle='rgba(255,255,255,.85)';c2.fillRect(x-w/2,y-13,w,19);c2.fillStyle=c;c2.fillText(txt,x,y)}
+function arrow(x,y,u,v,c){const a=Math.atan2(v,u);c2.save();c2.translate(x,y);c2.rotate(a);c2.beginPath();c2.moveTo(8,0);c2.lineTo(-5,-6);c2.lineTo(-5,6);c2.closePath();c2.fillStyle=c;c2.fill();c2.restore()}
+function draw2(t){const heat=+$('h').value/100;
+ S+=((heat*1.0)-S)*.02;F+=((fan?1:0)-F)*.03;
+ c2.clearRect(0,0,W2,H2);
+ c2.fillStyle='#dcebfa';c2.fillRect(0,0,W2,TOP);c2.fillStyle='#667';c2.font='12px system-ui';c2.textAlign='center';c2.fillText('❄️ coperchio freddo: cede calore',W2/2,16);
+ c2.fillStyle='#f3e3dc';c2.fillRect(0,BOT,W2,H2-BOT);c2.fillStyle=`rgba(229,72,58,${.15+heat*.85})`;c2.fillRect(W2/2-110,BOT,220,H2-BOT);
+ c2.fillStyle='#fff';c2.fillText(heat?'🔥 fornello':'fornello spento',W2/2,BOT+12);
+ // particles: carried by the flow, heated at the bottom middle, cooled at the top, a little random motion (diffusion)
+ let up=0,nu=0,dn=0,nd=0,sp=0;
+ for(const p of P2){const[u,v]=vel(p.x,p.y);p.x+=u+(Math.random()-.5)*.6;p.y+=v+(Math.random()-.5)*.6;sp+=Math.hypot(u,v);
+  if(p.y>BOT-28&&Math.abs(p.x-W2/2)<110)p.t+=(1-p.t)*.06*heat;
+  if(p.y<TOP+26)p.t+=(0-p.t)*.05;
+  p.t+=(.25-p.t)*.002;
+  if(p.x<18)p.x+=.5;else if(p.x>W2-18)p.x-=.5;if(p.y<TOP+12)p.y+=.4;else if(p.y>BOT-12)p.y-=.4; // no stagnant corners
+  p.x=Math.min(W2-6,Math.max(6,p.x));p.y=Math.min(BOT-5,Math.max(TOP+5,p.y));
+  if(p.y<TOP+Hh/3){up+=p.t;nu++}else if(p.y>BOT-Hh/3){dn+=p.t;nd++}
+  c2.fillStyle=rgb(mix(COLD,HOT,Math.min(1,Math.max(0,p.t))));c2.beginPath();c2.arc(p.x,p.y,4,0,7);c2.fill()}
+ const toC=x=>Math.round(15+x*65);
+ $('cvel').textContent=S<.03&&F<.05?'ferma':(sp/P2.length<.8?'lenta':sp/P2.length<1.6?'media':'veloce');
+ $('ctmp').textContent=`${toC(nu?up/nu:.25)} °C / ${toC(nd?dn/nd:.25)} °C`;
+ if(ov&&(S>.03||F>.05)){const key=F<.5?'n':'f';if(key!==pkey){pkey=key;paths=streams()}
+  c2.lineWidth=2.5;c2.setLineDash([7,6]);c2.lineDashOffset=-t/40;
+  for(const pts of paths){c2.strokeStyle='rgba(109,79,214,.75)';c2.beginPath();pts.forEach(([x,y],i)=>i?c2.lineTo(x,y):c2.moveTo(x,y));c2.stroke();
+   for(const f of[.12,.37,.62,.87]){const i=Math.floor(pts.length*f),[x,y]=pts[i],[u,v]=vel(x,y);arrow(x,y,u,v,'rgba(109,79,214,.95)')}}
+  c2.setLineDash([]);c2.lineWidth=1;
+  if(F<.5){label('⬆ sale: caldo, meno denso',W2/2,TOP+Hh*.45,'#b3261e');label('⬇ scende: freddo',70,TOP+Hh*.55,'#1f5fa8');label('⬇ scende: freddo',W2-70,TOP+Hh*.55,'#1f5fa8');label('⬅ si raffredda in alto ➡',W2/2,TOP+16,'#1f5fa8')}
+  else label('🌀 la ventola spinge tutto il fluido in un unico giro',W2/2,TOP+Hh/2,'#4a3a99')}
+ else if(ov)label('Accendi il fornello: senza differenza di temperatura non c\'è convezione',W2/2,TOP+Hh/2,'#445')
+}
+// ---- 3 irraggiamento
+const c3=$('cv3').getContext('2d');let ph=[],plate=20,surf=.95;
+document.querySelectorAll('#surf button').forEach(b=>b.onclick=()=>{surf=+b.dataset.s;document.querySelectorAll('#surf button').forEach(x=>x.classList.toggle('on',x===b));plate=20});
+const Ts=()=>+$('ts').value;
+function glow(T){const t=(T-1000)/5000;return mix([200,60,20],[255,245,220],Math.min(1,t))}
+function upd3(){$('vts').textContent=Ts()+' K';const r=Math.pow(Ts()/3000,4);$('pw').textContent='×'+(r<10?r.toFixed(2):r.toFixed(0)).replace('.',',');$('pt').textContent=Math.round(plate)+' °C'}
+$('ts').oninput=upd3;
+function draw3(){const W=720,H=300,sx=90,px=600,pw=26,py=60,ph_=180;c3.clearRect(0,0,W,H);
+ const r=Math.pow(Ts()/3000,4);
+ const g=glow(Ts());c3.fillStyle=`rgba(${g},.25)`;c3.beginPath();c3.arc(sx,H/2,62,0,7);c3.fill();c3.fillStyle=rgb(g);c3.beginPath();c3.arc(sx,H/2,40,0,7);c3.fill();
+ const pc=mix([120,120,130],[230,70,50],Math.min(1,Math.max(0,(plate-20)/120)));
+ c3.fillStyle=surf>.5?'#222':surf>.1?'#f4f4f4':'#cfd6de';c3.fillRect(px,py,pw,ph_);c3.strokeStyle=rgb(pc);c3.lineWidth=4;c3.strokeRect(px,py,pw,ph_);c3.lineWidth=1;
+ if(Math.random()<Math.min(.95,.15+r*.2))ph.push({x:sx+40,y:H/2+(Math.random()-.5)*60,vy:(Math.random()-.5)*.8,vx:3.2,ref:false,k:Math.random()});
+ let absorbed=0;
+ ph=ph.filter(p=>{p.x+=p.vx;p.y+=p.vy;
+  if(!p.ref&&p.x>=px){if(p.k<surf){absorbed++;return false}p.ref=true;p.vx=-3.2;p.vy=(Math.random()-.5)*3}
+  if(p.x<sx-30||p.y<0||p.y>H)return false;
+  c3.strokeStyle=p.ref?'#9aa':'#f0a020';c3.beginPath();for(let i=-8;i<=8;i++){c3.lineTo(p.x+i*1.5,p.y+Math.sin((p.x+i*1.5)/5)*4)}c3.stroke();return true});
+ plate+=absorbed*2.2-(plate-20)*.012;plate=Math.max(20,Math.min(plate,140));
+ c3.fillStyle='#667';c3.font='12px system-ui';c3.textAlign='center';c3.fillText('sorgente',sx,H-14);c3.fillText('piastra',px+pw/2,H-14);c3.fillText('vuoto: nessuna materia in mezzo',350,H-14);upd3()}
+// ---- 4 quiz
+const Q=[['Il manico del cucchiaio nella minestra diventa caldo',0],['L’aria calda sale sopra il termosifone',1],['Senti caldo davanti al camino, anche se l’aria è fredda',2],['Il Sole scalda la Terra',2],['L’asciugacapelli soffia aria calda sulla pelle',1],['Un piumino ti tiene caldo (aria ferma: il calore passa pochissimo)',0]];
+const N=['Conduzione','Convezione','Irraggiamento'];let sc=0,done=0;
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b><div class="opt">${N.map((n,j)=>`<button data-i="${i}" data-j="${j}">${n}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,box=b.closest('.q');if(box.dataset.done)return;box.dataset.done=1;done++;
+ const ok=Q[i][1]===j;if(ok)sc++;box.querySelector('.fb').innerHTML=ok?'<span class="ok">✅ Giusto!</span>':`<span class="no">❌ In realtà è ${N[Q[i][1]].toLowerCase()}.</span>`;
+ $('score').textContent=`Punteggio: ${sc}/${Q.length}`};
+// ---- loop
+function loop(t){if(cur==='c1')draw1(t);else if(cur==='c2')draw2(t);else if(cur==='c3')draw3();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

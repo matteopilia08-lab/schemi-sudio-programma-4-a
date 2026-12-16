@@ -81,13 +81,28 @@ export async function userLogin(site, name, pw) {
 }
 export const userStillOk = (site, name, hash) => (site.users || []).some(u => u.name === name && u.hash === hash && !u.blocked);
 // Sends to accesso.html unless a valid, unblocked classmate is logged in.
+// The login is kept in a 1-year cookie AND in localStorage: if the browser clears one, the other logs back in.
+const CK = 'schemi_user';
+export function getUser() {
+  try { const l = localStorage.getItem('user'); if (l) return JSON.parse(l); } catch {}
+  const c = document.cookie.split('; ').find(x => x.startsWith(CK + '='));
+  try { if (c) { const u = JSON.parse(decodeURIComponent(c.slice(CK.length + 1))); localStorage.setItem('user', JSON.stringify(u)); return u; } } catch {}
+  return null;
+}
+export function saveUser(u) {
+  const v = JSON.stringify({ name: u.name, hash: u.hash });
+  localStorage.setItem('user', v);
+  document.cookie = `${CK}=${encodeURIComponent(v)}; max-age=31536000; path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+  navigator.storage?.persist?.().catch(() => {});
+}
+export function clearUser() { localStorage.removeItem('user'); document.cookie = `${CK}=; max-age=0; path=/`; }
 export function requireUser(site) {
   if (!site.users?.length) return null;
-  let s = null; try { s = JSON.parse(localStorage.getItem('user')); } catch {}
-  if (s && userStillOk(site, s.name, s.hash)) return s.name;
-  const was = !!s; localStorage.removeItem('user');
+  const s = getUser();
+  if (s && userStillOk(site, s.name, s.hash)) { saveUser(s); return s.name; }
+  const was = !!s; clearUser();
   const here = location.pathname.split('/').pop() || 'index.html';
   location.replace('accesso.html?next=' + encodeURIComponent(here + location.hash) + (was ? '&blocked' : ''));
   throw new Error('login required');
 }
-export function logout() { localStorage.removeItem('user'); location.replace('accesso.html'); }
+export function logout() { clearUser(); location.replace('accesso.html'); }

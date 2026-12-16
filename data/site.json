@@ -106,14 +106,28 @@
       "category": "school",
       "path": "school/fisica/trasmissione-calore.html",
       "v": 2,
-      "title": "Trasmissione del calore",
-      "desc": "Conduzione, convezione, irraggiamento. Gas ideali. Quiz e schemi.",
+      "title": "Trasmissione del calore · Guida studio",
+      "desc": "Spiegazione, formule, gas ideali, quiz. Nella guida, il pulsante 🔬 apre il laboratorio interattivo.",
       "icon": "🔥",
       "subject": "Fisica",
       "use": "studio",
       "min": 15,
       "name": "trasmissione-calore.html",
       "type": "text/html"
+    },
+    {
+      "id": "trasmissione-calore-lab",
+      "category": "school",
+      "path": "school/fisica/laboratorio-calore.html",
+      "v": 2,
+      "title": "Trasmissione del calore · Laboratorio",
+      "desc": "Simulazioni interattive di conduzione, convezione e irraggiamento.",
+      "icon": "🔬",
+      "subject": "Fisica",
+      "use": "ripasso",
+      "name": "laboratorio-calore.html",
+      "type": "text/html",
+      "variantOf": "trasmissione-calore"
     }
   ],
   "requestEmail": "matteopilia375@gmail.com"
