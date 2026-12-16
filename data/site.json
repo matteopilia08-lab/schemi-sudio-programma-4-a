@@ -53,6 +53,16 @@
       "salt": "IyJaClj/vw6VWthr7q4s3g==",
       "wrapped": "2zQrPcoEQ7jFcs6AGvd0ONekGfezaUP2OtyZfjVHDw9fKAGc+xZoYIFRcS+diRjU8YncO4joHb9IW1+N",
       "who": "8EwhxBM5dX4vS2nVkGi3jVHNoJWcf0+fLI0JvWu4/J3ApQ=="
+    },
+    {
+      "id": "Z8S8",
+      "active": true,
+      "created": "2026-12-16",
+      "secret": "S9nO7LeA4NtZsxKedR0e/Hs7+8/QNtXY+tozi4rjJrhe0ng8x5udOFEWZO4=",
+      "n": "mIeDaUsm3+dVnXenXmg7EMI7Mnn2gUcv92HqHkmPXVcx",
+      "salt": "NkmhEv6WGTvBBfn8xV9Y6Q==",
+      "wrapped": "gUZlBur/YnxSsbqbbizfpgRpNPA5ab4oKm42Xyepes1tNDYqUEgfFPpej1e/hfvbkZsWeBuvtU6fjAsm",
+      "who": "sS5icikc8Uq/lvwfvdi293kpz24Gz4NEZo6EGOpjksNK"
     }
   ],
   "projects": [
