@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin</title>
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 </head>
 <body>
 <div class="wrap">
@@ -81,7 +81,12 @@
     <div class="panel">
       <div class="row"><h3 style="margin:0;flex:1">👀 Ultimi accessi</h3><button type="button" id="lref" class="ghost small">↻ Aggiorna</button></div>
       <p class="muted" id="lnote"></p>
-      <table id="llist"></table>
+      <div style="overflow-x:auto"><table id="llist"></table></div>
+    </div>
+    <div class="panel">
+      <h3>📊 Dispositivi usati</h3>
+      <p class="muted">Per ottimizzare il sito: tipo, sistema, browser, dimensione schermo. Nessun IP né dato personale.</p>
+      <div id="dstats"></div>
     </div>
     <form id="bf" class="panel">
       <h3>🚫 Blocked names (shadowban)</h3>
@@ -118,6 +123,6 @@
 </div>
 </div>
 <div id="status"></div>
-<script type="module" src="assets/admin.js?v=8"></script>
+<script type="module" src="assets/admin.js?v=9"></script>
 </body>
 </html>

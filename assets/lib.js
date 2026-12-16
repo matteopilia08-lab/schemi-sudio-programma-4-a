@@ -129,9 +129,27 @@ export function logout() { clearUser(); location.replace('accesso.html'); }
 
 // Access log: each visit (once per browser session) is sent to a private ntfy.sh topic.
 // Admin reads it from there (kept 12 h by ntfy) and stores it encrypted in data/accessi.bin.
+// Line 1: "name · page". Line 2: device info as JSON (no IP, no IDs), used to optimize the site for the devices people use.
 const pageLabel = site => { const id = location.hash.slice(1), p = id && site.projects.find(x => x.id === id); return p?.title || (/view\.html/.test(location.pathname) ? 'Guida' : 'Home'); };
+export function deviceInfo() {
+  const ua = navigator.userAgent, v = re => (ua.match(re) || [])[1]?.replace(/_/g, '.') || '';
+  const iPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const os = /Windows NT/.test(ua) ? 'Windows' : iPad ? 'iPadOS ' + v(/OS (\d+[_.]\d+)/) || 'iPadOS'
+    : /iPhone/.test(ua) ? 'iOS ' + v(/OS (\d+[_.]\d+)/) : /Android/.test(ua) ? 'Android ' + v(/Android (\d+(?:\.\d+)?)/)
+    : /CrOS/.test(ua) ? 'ChromeOS' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Altro';
+  const b = /Edg\//.test(ua) ? 'Edge ' + v(/Edg\/(\d+)/) : /OPR\//.test(ua) ? 'Opera ' + v(/OPR\/(\d+)/)
+    : /SamsungBrowser/.test(ua) ? 'Samsung ' + v(/SamsungBrowser\/(\d+)/) : /Firefox|FxiOS/.test(ua) ? 'Firefox ' + v(/(?:Firefox|FxiOS)\/(\d+)/)
+    : /CriOS|Chrome\//.test(ua) ? 'Chrome ' + v(/(?:CriOS|Chrome)\/(\d+)/) : /Safari/.test(ua) ? 'Safari ' + v(/Version\/(\d+(?:\.\d+)?)/) : 'Altro';
+  const w = screen.width, h = screen.height, small = Math.min(w, h);
+  const t = iPad || (/Android/.test(ua) && !/Mobile/.test(ua)) ? 'Tablet' : /Mobi|iPhone|Android/.test(ua) || small < 500 ? 'Telefono' : 'PC';
+  const mm = q => matchMedia(q).matches;
+  return { t, os: os.trim(), b: b.trim(), w, h, r: Math.round(devicePixelRatio * 10) / 10, vw: innerWidth, l: navigator.language || '',
+    app: mm('(display-mode: standalone)') || navigator.standalone === true ? 1 : 0, dark: mm('(prefers-color-scheme: dark)') ? 1 : 0,
+    net: navigator.connection?.effectiveType || '' };
+}
 export function logAccess(site, name, where) {
   sessionStorage.setItem('logged', '1');
   if (!site.logTopic) return;
-  try { fetch('https://ntfy.sh/' + site.logTopic, { method: 'POST', body: `${normName(name)} · ${where || pageLabel(site)}`, keepalive: true, mode: 'no-cors' }).catch(() => {}); } catch {}
+  let d = ''; try { d = '\n' + JSON.stringify(deviceInfo()); } catch {}
+  try { fetch('https://ntfy.sh/' + site.logTopic, { method: 'POST', body: `${normName(name)} · ${where || pageLabel(site)}${d}`, keepalive: true, mode: 'no-cors' }).catch(() => {}); } catch {}
 }

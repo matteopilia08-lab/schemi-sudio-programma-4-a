@@ -1,5 +1,5 @@
-import { loadGuides, rank, snippet } from './search.js?v=8';
-import { requireUser, logout, pairs, loadSite, getMaster, meta, card, subjectOf, esc, isPlain } from './lib.js?v=8';
+import { loadGuides, rank, snippet } from './search.js?v=9';
+import { requireUser, logout, pairs, loadSite, getMaster, meta, card, subjectOf, esc, isPlain } from './lib.js?v=9';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 const who = requireUser(site);

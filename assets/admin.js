@@ -1,4 +1,4 @@
-import * as L from './lib.js?v=8';
+import * as L from './lib.js?v=9';
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
 const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
@@ -267,19 +267,44 @@ async function loadLog() {
   let fresh = [];
   if (site.logTopic) try {
     const t = await (await fetch(`https://ntfy.sh/${site.logTopic}/json?poll=1&since=all`)).text();
-    fresh = t.split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message').map(m => { const i = m.message.indexOf(' · '); return { id: m.id, t: m.time, n: i < 0 ? m.message : m.message.slice(0, i), p: i < 0 ? '' : m.message.slice(i + 3) }; });
+    fresh = t.split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message').map(m => {
+      const [head, dev] = [m.message.split('\n')[0], m.message.split('\n').slice(1).join('\n')], i = head.indexOf(' · ');
+      let d; try { if (dev) d = JSON.parse(dev); } catch {}
+      return { id: m.id, t: m.time, n: i < 0 ? head : head.slice(0, i), p: i < 0 ? '' : head.slice(i + 3), ...(d ? { d } : {}) };
+    });
   } catch (e) { console.warn('ntfy', e); }
   const seen = new Set(old.map(x => x.id)), add = fresh.filter(x => !seen.has(x.id));
   accLog = [...old, ...add].sort((a, b) => b.t - a.t).slice(0, 1000);
   if (add.length) try { await put('data/accessi.bin', await L.seal(mkey, te.encode(JSON.stringify(accLog))), `Access log +${add.length}`); } catch (e) { console.warn(e); }
 }
+const devLabel = d => d ? `${{ Telefono: '📱', Tablet: '📲', PC: '💻' }[d.t] || ''} ${d.os} · ${d.b} · ${d.w}×${d.h}${d.app ? ' · app' : ''}` : '—';
+// Device stats for optimizing the site: one vote per person+device (so whoever logs in 50 times doesn't skew it).
+function devStats(log) {
+  const uniq = new Map(); for (const x of log) if (x.d) { const k = [x.n.toLowerCase(), x.d.os, x.d.b, x.d.w].join('|'); if (!uniq.has(k)) uniq.set(k, x.d); }
+  const ds = [...uniq.values()]; if (!ds.length) return '<p class="muted">Ancora nessun dato sui dispositivi: arriva con i prossimi accessi.</p>';
+  const width = d => { const w = d.vw || Math.min(d.w, d.h); return w < 400 ? '< 400 px' : w < 768 ? '400–767 px' : w < 1200 ? '768–1199 px' : '≥ 1200 px'; };
+  const group = (title, f) => { const c = new Map(); ds.forEach(d => { const k = f(d) || '?'; c.set(k, (c.get(k) || 0) + 1); });
+    return `<tr><th colspan="2">${title}</th></tr>` + [...c].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) =>
+      `<tr><td>${L.esc(k)}</td><td style="width:45%"><span style="display:inline-block;height:8px;border-radius:4px;background:var(--accent);width:${Math.max(3, n / ds.length * 65)}%;vertical-align:middle"></span> <span class="muted">${Math.round(n / ds.length * 100)}% (${n})</span></td></tr>`).join(''); };
+  return `<p class="muted">${ds.length} dispositivi diversi.</p><table>` + group('Tipo', d => d.t) + group('Sistema', d => d.os.split(' ')[0]) + group('Browser', d => d.b.split(' ')[0])
+    + group('Larghezza finestra', width) + group('Installato come app', d => d.app ? 'Sì' : 'No') + group('Tema scuro', d => d.dark ? 'Sì' : 'No')
+    + group('Lingua', d => d.l) + group('Rete', d => d.net) + '</table>';
+}
+let logBusy = null;
 async function renderLog() {
-  $('lnote').textContent = 'Carico…';
-  await loadLog();
-  const fmt = t => new Date(t * 1000).toLocaleString('it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const today = new Set(accLog.filter(x => Date.now() / 1000 - x.t < 86400).map(x => x.n.toLowerCase())).size;
-  $('lnote').textContent = site.logTopic ? `${accLog.length} accessi salvati · ${today} persone nelle ultime 24 h` : 'Registro non attivo.';
-  $('llist').innerHTML = accLog.length ? '<tr><th>Quando</th><th>Chi</th><th>Dove</th></tr>' + accLog.slice(0, 200).map(x => `<tr><td>${fmt(x.t)}</td><td><b>${L.esc(x.n)}</b></td><td class="muted">${L.esc(x.p)}</td></tr>`).join('') : '<tr><td class="muted">Ancora nessun accesso.</td></tr>';
+  if (logBusy) return logBusy; // a click while it's still loading waits for the same load
+  logBusy = (async () => {
+    $('lnote').textContent = 'Carico…';
+    await loadLog();
+    const fmt = t => new Date(t * 1000).toLocaleString('it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const today = new Set(accLog.filter(x => Date.now() / 1000 - x.t < 86400).map(x => x.n.toLowerCase())).size;
+    $('lnote').textContent = site.logTopic ? `${accLog.length} accessi salvati · ${today} persone nelle ultime 24 h · aggiornato alle ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : 'Registro non attivo.';
+    $('llist').innerHTML = accLog.length ? '<tr><th>Quando</th><th>Chi</th><th>Dove</th><th>Dispositivo</th></tr>' + accLog.slice(0, 200).map(x => `<tr><td>${fmt(x.t)}</td><td><b>${L.esc(x.n)}</b></td><td class="muted">${L.esc(x.p)}</td><td class="muted" style="font-size:.85rem"${x.d ? ` title="${L.esc(`Schermo ${x.d.w}×${x.d.h} @${x.d.r}x · finestra ${x.d.vw}px · ${x.d.l}${x.d.dark ? ' · tema scuro' : ''}${x.d.net ? ' · rete ' + x.d.net : ''}`)}"` : ''}>${L.esc(devLabel(x.d))}</td></tr>`).join('') : '<tr><td class="muted">Ancora nessun accesso.</td></tr>';
+    $('dstats').innerHTML = devStats(accLog);
+  })().finally(() => { logBusy = null; });
+  return logBusy;
 }
 $('lref').onclick = () => renderLog().catch(e => $('lnote').textContent = '⚠️ ' + e.message);
-document.querySelector('[data-tab="t-users"]').addEventListener('click', () => { if (!accLog) $('lref').click(); });
+// Always reload the log when the Classmates tab is opened, and when you come back to this browser tab while it's open.
+document.querySelector('[data-tab="t-users"]').addEventListener('click', () => $('lref').click());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mkey && !$('t-users').hidden) $('lref').click(); });
