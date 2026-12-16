@@ -128,6 +128,20 @@
       "name": "laboratorio-calore.html",
       "type": "text/html",
       "variantOf": "trasmissione-calore"
+    },
+    {
+      "id": "cicerone-autore",
+      "v": 1,
+      "category": "school",
+      "path": "school/latino/cicerone-autore.html",
+      "title": "Cicerone come autore",
+      "desc": "ripasso veloce: vita, orazioni, opere, lettere, stile",
+      "icon": "🏛️",
+      "subject": "Latino",
+      "use": "ripasso",
+      "min": 10,
+      "name": "cicerone-autore.html",
+      "type": "text/html"
     }
   ],
   "requestEmail": "matteopilia375@gmail.com",
