@@ -130,5 +130,10 @@
       "variantOf": "trasmissione-calore"
     }
   ],
-  "requestEmail": "matteopilia375@gmail.com"
+  "requestEmail": "matteopilia375@gmail.com",
+  "access": {
+    "salt": "cuTcaRj/dHvHRF8SUfUpyA==",
+    "hash": "EibarUrhCYZTypq/2qVWBSUtu9Y7D2abKrIlNuiZFiQ="
+  },
+  "blocked": []
 }

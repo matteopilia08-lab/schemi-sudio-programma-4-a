@@ -33,14 +33,14 @@ button.go:active{transform:scale(.98)}button.go:disabled{opacity:.6}
 <form class="box" id="f" autocomplete="on">
   <img class="logo" src="assets/icon-192.png" alt="">
   <h1 id="title">Schemi di studio</h1>
-  <p class="sub">Accedi con il nome e la password che ti ho dato.</p>
-  <label for="n">Nome</label>
-  <input id="n" autocomplete="username" autocapitalize="words" required autofocus>
+  <p class="sub">Scrivi il tuo nome e la password della classe.</p>
+  <label for="n">Il tuo nome</label>
+  <input id="n" autocomplete="username" placeholder="es. Marco Rossi" autocapitalize="words" required autofocus>
   <label for="p">Password</label>
   <div class="pw"><input id="p" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Mostra password">👁</button></div>
   <button class="go" id="go">Entra</button>
   <p id="err" aria-live="polite"></p>
-  <p class="foot">Non hai le credenziali? Chiedile a chi gestisce il sito.</p>
+  <p class="foot">Non sai la password? Chiedila in classe.</p>
 </form>
 <script type="module" src="assets/accesso.js?v=7"></script>
 </body>

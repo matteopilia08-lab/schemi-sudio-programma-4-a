@@ -70,16 +70,22 @@ export function pairs(list) {
   return out;
 }
 
-// Classmate login (name + password). Hash only; blocked users are refused.
-export async function userHash(name, pw, salt) { const b = await crypto.subtle.importKey('raw', te.encode(name.trim().toLowerCase() + '\n' + pw), 'PBKDF2', false, ['deriveBits']); return toB64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, b, 256))); }
-export async function makeUser(name, pw) { const salt = rand(16); return { name: name.trim(), salt: toB64(salt), hash: await userHash(name, pw, salt), blocked: false }; }
+// Classmate login: everyone types their own name + the shared class password (site.access).
+// The admin password works on the same page and opens Admin.
+export async function accessHash(pw, salt) { const b = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']); return toB64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, b, 256))); }
+export async function makeAccess(pw) { const salt = rand(16); return { salt: toB64(salt), hash: await accessHash(pw, salt) }; }
+export const normName = n => String(n || '').trim().replace(/\s+/g, ' ');
+export const isBlocked = (site, name) => (site.blocked || []).some(b => b.toLowerCase() === normName(name).toLowerCase());
+export async function isAdminPw(site, pw) { if (!site.admin) return false; try { await open(await pwKey(pw, fromB64(site.admin.salt)), fromB64(site.admin.token)); return true; } catch { return false; } }
 export async function userLogin(site, name, pw) {
-  const u = (site.users || []).find(x => x.name.trim().toLowerCase() === name.trim().toLowerCase());
-  if (!u || await userHash(name, pw, fromB64(u.salt)) !== u.hash) throw new Error('Nome o password sbagliati.');
-  if (u.blocked) throw new Error('Accesso bloccato.');
-  return u;
+  name = normName(name); if (name.length < 2) throw new Error('Scrivi il tuo nome.');
+  if (isBlocked(site, name)) throw new Error('Accesso bloccato.');
+  if (await accessHash(pw, fromB64(site.access.salt)) === site.access.hash) return { name, hash: site.access.hash, admin: false };
+  if (await isAdminPw(site, pw)) return { name, hash: site.access.hash, admin: true };
+  throw new Error('Password sbagliata.');
 }
-export const userStillOk = (site, name, hash) => (site.users || []).some(u => u.name === name && u.hash === hash && !u.blocked);
+// Still valid while the class password is unchanged and the name is not blocked.
+export const userStillOk = (site, name, hash) => !!name && hash === site.access?.hash && !isBlocked(site, name);
 // Sends to accesso.html unless a valid, unblocked classmate is logged in.
 // The login is kept in a 1-year cookie AND in localStorage: if the browser clears one, the other logs back in.
 const CK = 'schemi_user';
@@ -97,7 +103,7 @@ export function saveUser(u) {
 }
 export function clearUser() { localStorage.removeItem('user'); document.cookie = `${CK}=; max-age=0; path=/`; }
 export function requireUser(site) {
-  if (!site.users?.length) return null;
+  if (!site.access) return null;
   const s = getUser();
   if (s && userStillOk(site, s.name, s.hash)) { saveUser(s); return s.name; }
   const was = !!s; clearUser();

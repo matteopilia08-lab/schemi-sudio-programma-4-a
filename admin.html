@@ -63,12 +63,18 @@
   </form>
 
   <div id="t-users" hidden>
-    <form id="uf" class="panel">
-      <h3>Add classmate</h3>
-      <div class="row"><div><label>Name</label><input id="un" required></div><div><label>Password</label><input id="up" required></div></div>
-      <p><button>Add</button></p>
+    <form id="af" class="panel">
+      <h3>🔑 Class password</h3>
+      <p class="muted" id="astate"></p>
+      <label>New class password</label><input id="apw" required>
+      <p><button>Save</button> <button type="button" id="aoff" class="ghost">Turn login off</button></p>
+      <p class="muted">Changing it logs everyone out. Your admin password also works on the login page and opens Admin.</p>
     </form>
-    <div class="panel"><h3>Classmates</h3><table id="ulist"></table></div>
+    <form id="bf" class="panel">
+      <h3>🚫 Blocked names</h3>
+      <div class="row"><div><input id="bn" placeholder="Name to block" required></div><div style="flex:0 0 auto"><button>Block</button></div></div>
+      <table id="blist"></table>
+    </form>
   </div>
 
   <div id="t-settings" hidden>
