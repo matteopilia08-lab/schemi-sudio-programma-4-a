@@ -231,6 +231,7 @@ Si usa per il calore che attraversa una parete, un vetro, un pentolino, quando l
 <aside class="box example"><b>Esempio</b>🏖️ Di giorno la terra si scalda più del mare: l'aria sopra la terra sale e quella fresca del mare arriva a sostituirla. È la brezza marina.</aside>
 <aside class="box why"><b>Perché è importante</b>Per questo il termosifone si mette in basso e il condizionatore in alto: il caldo sale, il freddo scende, e la stanza si mescola da sola.</aside>
 <aside class="box warn"><b>Errore comune</b>La convezione non c'è nel vuoto né nei solidi: serve un fluido che possa scorrere.</aside>
+<aside class="box key"><b>La temperatura media sale comunque</b>Le correnti mescolano il fluido, ma non "disperdono" il calore: finché la fonte continua a cedere energia, la temperatura media di tutto il fluido continua a salire. Il caldo sale e il freddo scende, ma la stanza (o la pentola) nel complesso si scalda.</aside>
 <aside class="box recap"><b>In breve</b>Convezione = trasporto di calore da un fluido in movimento. Il fluido caldo è meno denso e sale; il freddo scende. Naturale o forzata.</aside>
 <h3>Mettiti alla prova</h3>
 <div class="mcq"><p class="q">Perché l'aria calda sale sopra un termosifone?</p>
@@ -293,6 +294,39 @@ Si usa per calcolare quanta energia al secondo emette un corpo caldo.</aside>
 <details class="quiz"><summary>Perché sentiamo caldo davanti a un camino anche se l'aria tra noi e il fuoco è fredda?</summary><p>Perché il fuoco irradia onde infrarosse che attraversano l'aria e vengono assorbite dalla pelle, senza bisogno di scaldare l'aria.</p></details>
 </details></section>
 
+<section id="s5"><details open><summary><h2>5. Gas ideali</h2></summary>
+<p class="hook">🎈 Un palloncino lasciato al sole si gonfia e uno nel freezer si affloscia. Il gas reagisce alla temperatura, e la convezione dell'aria si basa proprio su questo.</p>
+<p>Un <b>gas ideale</b> è un modello: particelle puntiformi che non interagiscono tra loro, se non negli urti. Funziona bene per i gas reali a bassa pressione e lontani dalla liquefazione.</p>
+<h3>L'equazione di stato</h3>
+<p style="text-align:center;font-size:1.3em"><b>pV = nRT</b></p>
+<table><tr><th>Simbolo</th><th>Significato</th><th>Unità</th></tr>
+<tr><td>p</td><td>pressione</td><td>Pa</td></tr>
+<tr><td>V</td><td>volume</td><td>m³</td></tr>
+<tr><td>n</td><td>quantità di gas (moli)</td><td>mol</td></tr>
+<tr><td>R</td><td>costante dei gas, 8,31</td><td>J/(mol·K)</td></tr>
+<tr><td>T</td><td>temperatura assoluta</td><td>K (kelvin, mai °C)</td></tr></table>
+<aside class="box warn"><b>Errore comune</b>Nella formula la temperatura va sempre in kelvin: T(K) = T(°C) + 273,15.</aside>
+<h3>Che cosa succede scaldando un gas</h3>
+<ul><li><b>A pressione costante</b>: V cresce con T. Il gas si dilata, la densità cala e sale (è la convezione).</li>
+<li><b>A volume costante</b>: p cresce con T (pentola a pressione).</li>
+<li><b>Livello microscopico</b>: la temperatura è proporzionale all'energia cinetica media delle particelle. Scaldare = particelle più veloci.</li></ul>
+<aside class="box key"><b>La temperatura media sale comunque</b>Anche se alcune particelle restano lente e altre vanno veloci, scaldando il gas l'energia cinetica media cresce, quindi la temperatura media sale. Non importa dove sta il gas caldo: nel complesso il gas si scalda.</aside>
+<aside class="box example"><b>Esempio svolto</b>1 mol di gas a 300 K e 1 atm (≈1,01·10<sup>5</sup> Pa): V = nRT/p = 1·8,31·300 / 1,01·10<sup>5</sup> ≈ 0,0247 m³ ≈ 24,7 L.</aside>
+<aside class="box recap"><b>In breve</b>pV = nRT, con T in kelvin. Scaldare un gas aumenta l'energia cinetica media delle particelle, quindi la temperatura media sale.</aside>
+<h3>Mettiti alla prova</h3>
+<div class="mcq"><p class="q">In pV = nRT, in che unità va espressa la temperatura?</p>
+<button data-ok>Kelvin</button>
+<button data-why="Con i °C la formula darebbe risultati sbagliati (T = 0 non significa zero assoluto).">Gradi Celsius</button>
+<button data-why="La scala Fahrenheit non è quella del SI e non vale con R = 8,31.">Fahrenheit</button>
+<p class="why">Serve la temperatura assoluta: T(K) = T(°C) + 273,15.</p></div>
+<div class="mcq"><p class="q">Scaldi un gas in un recipiente chiuso. Che cosa succede alla pressione?</p>
+<button data-ok>Aumenta, perché il volume è costante e T cresce</button>
+<button data-why="Con V e n costanti, p è proporzionale a T.">Diminuisce</button>
+<button data-why="Con V e n costanti la pressione cambia con T.">Resta uguale</button>
+<p class="why">Da p = nRT/V: se T sale e V è costante, p sale.</p></div>
+<details class="quiz"><summary>Perché scaldare un gas fa salire la sua temperatura media?</summary><p>Aumenta l'energia cinetica media delle particelle, e la temperatura è proporzionale a quella.</p></details>
+</details></section>
+
 <section id="final"><details open><summary><h2>Verifica finale</h2></summary>
 <div class="mcq"><p class="q">Quale grandezza dello spessore compare nella legge di Fourier?</p>
 <button data-ok>d sta al denominatore: più spessa, meno calore passa</button>
@@ -328,7 +362,7 @@ Si usa per calcolare quanta energia al secondo emette un corpo caldo.</aside>
 </details></section>
 
 <section id="summary"><details open><summary><h2>Riepilogo</h2></summary>
-<p>Il calore va dal corpo caldo al freddo. Tre modi: <b>conduzione</b> (Φ = λAΔT/d, senza moto di materia), <b>convezione</b> (moto di un fluido, dovuto alla densità o a un dispositivo), <b>irraggiamento</b> (onde elettromagnetiche, P = εσAT<sup>4</sup>, anche nel vuoto).</p>
+<p>Il calore va dal corpo caldo al freddo. Tre modi: <b>conduzione</b> (Φ = λAΔT/d, senza moto di materia), <b>convezione</b> (moto di un fluido, dovuto alla densità o a un dispositivo), <b>irraggiamento</b> (onde elettromagnetiche, P = εσAT<sup>4</sup>, anche nel vuoto). Nei <b>gas ideali</b> vale pV = nRT (T in kelvin): scaldando, l'energia cinetica media aumenta e la temperatura media sale comunque.</p>
 </details></section>
 
 <section id="glossary"><details><summary><h2>Glossario</h2></summary><dl>
@@ -340,6 +374,7 @@ Si usa per calcolare quanta energia al secondo emette un corpo caldo.</aside>
 <dt>Flusso di calore (Φ)</dt><dd>Calore che passa nell'unità di tempo, in watt.</dd>
 <dt>Emissività (ε)</dt><dd>Numero tra 0 e 1 che dice quanto bene una superficie irraggia rispetto al corpo nero.</dd>
 <dt>Corpo nero</dt><dd>Corpo ideale che assorbe tutta la radiazione e irraggia al massimo (ε = 1).</dd>
+<dt>Gas ideale</dt><dd>Modello di gas con particelle puntiformi senza interazioni, che segue pV = nRT.</dd>
 <dt>Costante di Stefan-Boltzmann (σ)</dt><dd>5,67·10<sup>−8</sup> W/(m²·K<sup>4</sup>).</dd>
 </dl></details></section>
 
