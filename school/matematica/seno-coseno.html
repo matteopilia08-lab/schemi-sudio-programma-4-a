@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seno e coseno</title>
-<meta name="claude:search" content="Pagina interattiva di trigonometria per la scuola superiore su seno e coseno. Si trascina un punto sulla circonferenza goniometrica o si usa uno slider per vedere seno e coseno dell'angolo e il grafico della funzione. Un interruttore passa da seno a coseno e cambia anche il formulario, con proprietà, archi associati, formule di addizione, duplicazione, bisezione, prostaferesi ed equazioni elementari.">
+<meta name="claude:search" content="Pagina interattiva di trigonometria per la scuola superiore su seno e coseno. Si trascina un punto sulla circonferenza goniometrica o si usa uno slider per vedere seno e coseno dell'angolo e il grafico della funzione. Un interruttore passa da seno a coseno e cambia anche il formulario, con proprietà, archi associati, formule di addizione, duplicazione, bisezione, prostaferesi ed equazioni elementari. Spiega passo passo come si ricavano i valori notevoli con il mezzo quadrato e il mezzo triangolo equilatero, e ha uno schema riassuntivo statico con tutti gli angoli notevoli e il confronto tra seno e coseno.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -105,6 +105,210 @@ td:first-child,th:first-child{text-align:left}
   <h2>Valori notevoli</h2>
   <p>La riga della funzione scelta è evidenziata. Tocca un angolo per vederlo sulla circonferenza.</p>
   <div class="scroll"><table id="vt"></table></div>
+</section>
+
+<style>
+.how{padding-top:40px}
+.how h2,.sch h2{font-size:clamp(26px,4vw,36px)}
+.how>p,.sch>p{color:var(--mute);margin:6px 0 18px;max-width:70ch}
+.steps{display:grid;gap:14px;counter-reset:s}
+.step{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border-radius:16px;padding:18px}
+.step.solo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){.step{grid-template-columns:minmax(0,1fr)}}
+.step h3{font-size:20px;margin-bottom:8px;display:flex;gap:10px;align-items:baseline}
+.step h3::before{counter-increment:s;content:counter(s);flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px}
+.step p{margin:0 0 8px}
+.step ol,.step ul{margin:0 0 8px;padding-left:20px}
+.res{display:inline-block;background:var(--bg);border-radius:10px;padding:6px 12px;margin:4px 6px 0 0}
+.res .s{color:var(--sin);font-weight:700}.res .c{color:var(--cos);font-weight:700}
+.step svg{max-width:300px;margin:0 auto}
+.k{font:600 13px Inter,sans-serif;fill:var(--ink)}
+.ks{fill:var(--sin);font:700 13px Inter,sans-serif}.kc{fill:var(--cos);font:700 13px Inter,sans-serif}
+.km{fill:var(--mute);font:12px Inter,sans-serif}
+.sq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;margin:8px 0}
+.sq div{background:var(--bg);border-radius:10px;padding:8px 2px;font-size:14px}
+.sq b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+</style>
+<section class="wrap how">
+  <h2>Come si ricavano i valori</h2>
+  <p>Non serve imparare la tabella a memoria: bastano due triangoli e le simmetrie della circonferenza. Ricorda che il punto P ha coordinate (cos α ; sin α) e che il raggio vale 1.</p>
+  <div class="steps">
+
+    <div class="step">
+      <div>
+        <h3>Angoli sugli assi: 0°, 90°, 180°, 270°</h3>
+        <p>Qui il punto P cade proprio su un asse, quindi le coordinate si leggono direttamente.</p>
+        <ul>
+          <li>0° → P = (1 ; 0)</li>
+          <li>90° → P = (0 ; 1)</li>
+          <li>180° → P = (−1 ; 0)</li>
+          <li>270° → P = (0 ; −1)</li>
+        </ul>
+        <span class="res">sin 90° = <span class="s">1</span></span><span class="res">cos 180° = <span class="c">−1</span></span>
+      </div>
+      <svg viewBox="-150 -110 300 220" aria-hidden="true">
+        <line class="ax" x1="-105" y1="0" x2="105" y2="0"/><line class="ax" x1="0" y1="-100" x2="0" y2="100"/>
+        <circle r="75" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <circle cx="75" r="5" fill="var(--ink)"/><circle cy="-75" r="5" fill="var(--ink)"/><circle cx="-75" r="5" fill="var(--ink)"/><circle cy="75" r="5" fill="var(--ink)"/>
+        <text class="k" x="80" y="-8">0°</text><text class="km" x="80" y="18">(1 ; 0)</text><text class="k" x="6" y="-82">90° (0 ; 1)</text>
+        <text class="k" x="-80" y="-8" text-anchor="end">180°</text><text class="km" x="-80" y="18" text-anchor="end">(−1 ; 0)</text><text class="k" x="6" y="96">270° (0 ; −1)</text>
+      </svg>
+    </div>
+
+    <div class="step">
+      <div>
+        <h3>45°: il mezzo quadrato</h3>
+        <p>Con α = 45° il triangolo rettangolo OHP ha anche l'altro angolo di 45°: è <b>isoscele</b>, quindi i due cateti sono uguali. Chiamiamoli x.</p>
+        <ol>
+          <li>Pitagora con ipotenusa 1: x² + x² = 1</li>
+          <li>2x² = 1 → x² = 1/2</li>
+          <li>x = 1/√2 = √2/2 (razionalizzando)</li>
+        </ol>
+        <span class="res">sin 45° = <span class="s">√2/2</span></span><span class="res">cos 45° = <span class="c">√2/2</span></span>
+      </div>
+      <svg viewBox="0 0 220 175" aria-hidden="true">
+        <polygon points="25,150 155,150 155,20" fill="color-mix(in srgb,var(--sin) 10%,transparent)" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="155" y1="150" x2="155" y2="20" stroke="var(--sin)" stroke-width="5"/>
+        <line x1="25" y1="150" x2="155" y2="150" stroke="var(--cos)" stroke-width="5"/>
+        <polyline points="143,150 143,138 155,138" fill="none" stroke="var(--ink)"/>
+        <path d="M55 150 A30 30 0 0 0 46.2 128.8" fill="none" stroke="var(--ink)"/>
+        <text class="k" x="60" y="140">45°</text><text class="k" x="130" y="48">45°</text>
+        <text class="k" x="72" y="78">1</text>
+        <text class="ks" x="162" y="90">√2/2</text><text class="kc" x="72" y="170">√2/2</text>
+        <text class="km" x="12" y="160">O</text><text class="km" x="160" y="165">H</text><text class="km" x="160" y="18">P</text>
+      </svg>
+    </div>
+
+    <div class="step">
+      <div>
+        <h3>30° e 60°: il mezzo triangolo equilatero</h3>
+        <p>Prendi un triangolo <b>equilatero di lato 1</b> (tutti gli angoli di 60°) e taglialo a metà con l'altezza. Ottieni un triangolo rettangolo con angoli 30°, 60°, 90°.</p>
+        <ol>
+          <li>Il lato di base si dimezza: cateto corto = 1/2</li>
+          <li>Altezza con Pitagora: √(1 − 1/4) = √(3/4) = √3/2</li>
+          <li>Il cateto corto sta di fronte al 30°, quello lungo di fronte al 60°</li>
+        </ol>
+        <span class="res">sin 30° = <span class="s">1/2</span></span><span class="res">cos 30° = <span class="c">√3/2</span></span><br>
+        <span class="res">sin 60° = <span class="s">√3/2</span></span><span class="res">cos 60° = <span class="c">1/2</span></span>
+      </div>
+      <svg viewBox="0 0 220 180" aria-hidden="true">
+        <polygon points="25,160 195,160 110,12.8" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <polygon points="25,160 110,160 110,12.8" fill="color-mix(in srgb,var(--sin) 10%,transparent)" stroke="var(--ink)" stroke-width="2"/>
+        <polyline points="98,160 98,148 110,148" fill="none" stroke="var(--ink)"/>
+        <text class="k" x="40" y="152">60°</text><text class="k" x="96" y="44">30°</text>
+        <text class="k" x="50" y="82">1</text>
+        <text class="ks" x="116" y="92">√3/2</text><text class="kc" x="56" y="176">1/2</text><text class="km" x="140" y="176">1/2</text>
+      </svg>
+    </div>
+
+    <div class="step solo">
+      <div>
+        <h3>Il trucco della radice: √n / 2</h3>
+        <p>Per 0°, 30°, 45°, 60°, 90° il seno vale √0/2, √1/2, √2/2, √3/2, √4/2. Il coseno ha gli stessi valori in ordine inverso, perché cos α = sin(90° − α).</p>
+        <div class="sq">
+          <div><b>0°</b><span style="color:var(--sin)">√0/2</span></div>
+          <div><b>30°</b><span style="color:var(--sin)">√1/2</span></div>
+          <div><b>45°</b><span style="color:var(--sin)">√2/2</span></div>
+          <div><b>60°</b><span style="color:var(--sin)">√3/2</span></div>
+          <div><b>90°</b><span style="color:var(--sin)">√4/2</span></div>
+        </div>
+        <div class="sq">
+          <div><span style="color:var(--cos)">1</span></div><div><span style="color:var(--cos)">√3/2</span></div><div><span style="color:var(--cos)">√2/2</span></div><div><span style="color:var(--cos)">1/2</span></div><div><span style="color:var(--cos)">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div>
+        <h3>Negli altri quadranti: angolo di riferimento + segno</h3>
+        <p>Ogni angolo notevole oltre i 90° "copia" uno di 30°, 45° o 60° per simmetria. Il valore assoluto è lo stesso, cambia solo il segno.</p>
+        <ol>
+          <li>Trova l'angolo di riferimento: la distanza dall'asse x (da 180° o da 360°)</li>
+          <li>Prendi il suo valore dal primo quadrante</li>
+          <li>Metti il segno del quadrante in cui cade α</li>
+        </ol>
+        <p><b>150°</b> = 180° − 30° → II quadrante (sin +, cos −)</p>
+        <span class="res">sin 150° = <span class="s">1/2</span></span><span class="res">cos 150° = <span class="c">−√3/2</span></span>
+        <p style="margin-top:10px"><b>225°</b> = 180° + 45° → III quadrante (entrambi −)</p>
+        <span class="res">sin 225° = <span class="s">−√2/2</span></span><span class="res">cos 225° = <span class="c">−√2/2</span></span>
+        <p style="margin-top:10px"><b>300°</b> = 360° − 60° → IV quadrante (sin −, cos +)</p>
+        <span class="res">sin 300° = <span class="s">−√3/2</span></span><span class="res">cos 300° = <span class="c">1/2</span></span>
+      </div>
+      <svg viewBox="-120 -115 240 250" aria-hidden="true">
+        <line class="ax" x1="-110" y1="0" x2="110" y2="0"/><line class="ax" x1="0" y1="-105" x2="0" y2="105"/>
+        <circle r="85" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="0" y1="0" x2="73.6" y2="-42.5" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="0" y1="0" x2="-73.6" y2="-42.5" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="73.6" y1="0" x2="73.6" y2="-42.5" stroke="var(--sin)" stroke-width="4"/>
+        <line x1="-73.6" y1="0" x2="-73.6" y2="-42.5" stroke="var(--sin)" stroke-width="4"/>
+        <line x1="0" y1="2" x2="73.6" y2="2" stroke="var(--cos)" stroke-width="4"/>
+        <line x1="0" y1="2" x2="-73.6" y2="2" stroke="var(--cos)" stroke-width="4"/>
+        <circle cx="73.6" cy="-42.5" r="5" fill="var(--ink)"/><circle cx="-73.6" cy="-42.5" r="5" fill="var(--ink)"/>
+        <text class="k" x="78" y="-48">30°</text><text class="k" x="-112" y="-48">150°</text>
+        <text class="km" x="0" y="118" text-anchor="middle">stessa altezza (sin), x opposta (cos)</text>
+      </svg>
+    </div>
+
+    <div class="step solo">
+      <div>
+        <h3>Angoli non notevoli e valori ricavati dall'altro</h3>
+        <p>Per angoli come 37° si usa la calcolatrice, controllando che sia in modalità <b>DEG</b> (gradi) o <b>RAD</b> (radianti) secondo come è dato l'angolo.</p>
+        <p>Se conosci solo una delle due funzioni, ricavi l'altra con la relazione fondamentale sin²α + cos²α = 1, scegliendo il segno dal quadrante.</p>
+        <p><b>Esempio:</b> sin α = 3/5 con α nel II quadrante.</p>
+        <ol>
+          <li>cos²α = 1 − (3/5)² = 1 − 9/25 = 16/25</li>
+          <li>cos α = ±4/5</li>
+          <li>Nel II quadrante il coseno è negativo</li>
+        </ol>
+        <span class="res">cos α = <span class="c">−4/5</span></span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.sch{padding-top:40px}
+.sbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.sbox{grid-template-columns:minmax(0,1fr)}}
+#bigC{max-width:520px;margin:0 auto}
+.quads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quad{background:var(--card);border-radius:14px;padding:12px 14px}
+.quad h4{margin:0 0 6px;font:700 16px "Space Grotesk",sans-serif}
+.quad h4 span{font:400 13px Inter,sans-serif;color:var(--mute);display:block}
+.quad div{display:flex;justify-content:space-between;gap:6px;font-size:14px;padding:3px 0;border-top:1px solid var(--line)}
+.quad div i{font-style:normal;color:var(--mute)}
+.cmp{margin-top:22px}
+.cmp th{color:#fff;text-align:center}
+.cmp th.s{background:var(--sin)}.cmp th.c{background:var(--cos)}
+.cmp td{white-space:normal;text-align:center}
+.cmp td:first-child{font-weight:600;color:var(--mute);text-align:left}
+</style>
+<section class="wrap sch">
+  <h2>Schema riassuntivo</h2>
+  <p>Una pagina da guardare e ripassare, non interattiva: tutti gli angoli notevoli con le coordinate (cos ; sin) e il confronto tra le due funzioni.</p>
+  <div class="sbox">
+    <div class="panel"><svg id="bigC" viewBox="-175 -160 350 320" aria-label="Schema della circonferenza goniometrica con gli angoli notevoli"></svg></div>
+    <div class="quads" id="quads"></div>
+  </div>
+  <div class="scroll cmp">
+    <table>
+      <thead><tr><th style="background:none"></th><th class="s">Seno</th><th class="c">Coseno</th></tr></thead>
+      <tbody>
+        <tr><td>Sulla circonferenza</td><td>ordinata y di P</td><td>ascissa x di P</td></tr>
+        <tr><td>Nel triangolo rettangolo</td><td>opposto / ipotenusa</td><td>adiacente / ipotenusa</td></tr>
+        <tr><td>Codominio</td><td>[−1, 1]</td><td>[−1, 1]</td></tr>
+        <tr><td>Periodo</td><td>2π (360°)</td><td>2π (360°)</td></tr>
+        <tr><td>Simmetria</td><td>dispari: sin(−α) = −sin α</td><td>pari: cos(−α) = cos α</td></tr>
+        <tr><td>Valore in 0</td><td>0</td><td>1</td></tr>
+        <tr><td>Zeri</td><td>kπ</td><td>π/2 + kπ</td></tr>
+        <tr><td>Massimo 1</td><td>π/2 + 2kπ</td><td>2kπ</td></tr>
+        <tr><td>Minimo −1</td><td>3π/2 + 2kπ</td><td>π + 2kπ</td></tr>
+        <tr><td>Positivo nei quadranti</td><td>I e II</td><td>I e IV</td></tr>
+        <tr><td>Legame</td><td colspan="2">cos α = sin(α + π/2): il coseno è il seno spostato di 90° a sinistra</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <style>
@@ -218,6 +422,22 @@ const COM=[
 ];
 const card=([t,l])=>`<div class="card"><h3>${t}</h3><ul>${l.map(([f,n])=>`<li><span class="f">${f}</span>${n?`<small>${n}</small>`:''}</li>`).join('')}</ul></div>`;
 $('common').innerHTML=COM.map(card).join('');
+
+/* --- schema statico --- */
+{
+  const BR=110;let s=`<line class="ax" x1="-165" y1="0" x2="165" y2="0"/><line class="ax" x1="0" y1="-150" x2="0" y2="150"/><circle r="${BR}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  for(const d of notable.slice(0,-1)){
+    const r=d*Math.PI/180,c=Math.cos(r),n=Math.sin(r),x=BR*c,y=-BR*n,lx=(BR+16)*c,ly=-(BR+16)*n;
+    const anc=Math.abs(c)<.2?'middle':c>0?'start':'end';
+    s+=`<line class="grid" x1="0" y1="0" x2="${x}" y2="${y}"/><circle cx="${x}" cy="${y}" r="4" fill="${d%90?'var(--ink)':'var(--mute)'}"/>`;
+    s+=`<text class="k" style="font-size:11px" x="${lx}" y="${ly+(n<-.2?10:n>.2?-2:4)}" text-anchor="${anc}">${d}°</text>`;
+    s+=`<text class="km" style="font-size:10px" x="${lx}" y="${ly+(n<-.2?22:n>.2?-14:16)}" text-anchor="${anc}">${EX[d][2]}</text>`;
+  }
+  s+=`<text class="km" x="60" y="-55">I</text><text class="km" x="-66" y="-55">II</text><text class="km" x="-70" y="65">III</text><text class="km" x="60" y="65">IV</text>`;
+  $('bigC').innerHTML=s;
+  const Q=[['I quadrante','sin +, cos +',[0,30,45,60,90]],['II quadrante','sin +, cos −',[90,120,135,150,180]],['III quadrante','sin −, cos −',[180,210,225,240,270]],['IV quadrante','sin −, cos +',[270,300,315,330,360]]];
+  $('quads').innerHTML=Q.map(([t,g,ds])=>`<div class="quad"><h4>${t}<span>${g}</span></h4>${ds.map(d=>`<div><i>${d}°</i><span>(<span style="color:var(--cos)">${EX[d][1]}</span> ; <span style="color:var(--sin)">${EX[d][0]}</span>)</span></div>`).join('')}</div>`).join('');
+}
 
 /* --- disegno --- */
 function draw(){

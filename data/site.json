@@ -160,11 +160,11 @@
     },
     {
       "id": "seno-coseno",
-      "v": 1,
+      "v": 2,
       "category": "school",
       "path": "school/matematica/seno-coseno.html",
       "title": "Seno e coseno · sito interattivo",
-      "desc": "circonferenza goniometrica, grafici, valori notevoli e formulario con interruttore seno/coseno",
+      "desc": "come si ricavano i valori, schema riassuntivo, circonferenza interattiva e formulario seno/coseno",
       "icon": "📐",
       "subject": "Matematica",
       "use": "ripasso",
