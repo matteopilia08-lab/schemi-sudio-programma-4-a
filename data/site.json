@@ -157,6 +157,20 @@
       "variantOf": "cicerone-autore",
       "name": "cicerone-sito.html",
       "type": "text/html"
+    },
+    {
+      "id": "seno-coseno",
+      "v": 1,
+      "category": "school",
+      "path": "school/matematica/seno-coseno.html",
+      "title": "Seno e coseno · sito interattivo",
+      "desc": "circonferenza goniometrica, grafici, valori notevoli e formulario con interruttore seno/coseno",
+      "icon": "📐",
+      "subject": "Matematica",
+      "use": "ripasso",
+      "min": 15,
+      "name": "seno-coseno.html",
+      "type": "text/html"
     }
   ],
   "requestEmail": "matteopilia375@gmail.com",
