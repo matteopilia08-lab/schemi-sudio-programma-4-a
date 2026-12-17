@@ -254,7 +254,7 @@ $$('figure.map').forEach((f,mi)=>{const [x1,y1,x2,y2]=(f.dataset.box||'-10,34,40
 if('speechSynthesis' in window)content.forEach(s=>{const sm=$('details>summary',s);if(!sm)return;const b=el('button','btn say','🔊 '+L.listen);sm.after(b);
  const reset=()=>{b.classList.remove('on');b.textContent='🔊 '+L.listen};
  b.onclick=()=>{const sp=speechSynthesis,was=b.classList.contains('on');sp.cancel();$$('.say.on').forEach(x=>{x.classList.remove('on');x.textContent='🔊 '+L.listen});if(was)return;
-  const c=s.cloneNode(true);$$('.mcq,.order,.quiz,.cards,.ctl,script,.say,svg,.leg,.mcap,summary',c).forEach(x=>x.remove());
+  const c=s.cloneNode(true);$$('.mcq,.order,.quiz,.cards,.ctl,script,.say,svg,.leg,.mcap,summary',c).forEach(x=>x.remove());c.querySelectorAll('li,p,h2,h3,dt,dd,aside,tr').forEach(x=>x.append('. '));c.querySelectorAll('td,th').forEach(x=>x.append('; '));
   const parts=c.textContent.replace(/\s+/g,' ').split(/(?<=[.!?;:])\s+/).filter(x=>x.trim());b.classList.add('on');b.textContent='■ '+L.stop;
   parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=document.documentElement.lang==='it'?'it-IT':'en-GB';u.rate=.95;if(i===parts.length-1)u.onend=reset;u.onerror=reset;sp.speak(u)})}});
 
