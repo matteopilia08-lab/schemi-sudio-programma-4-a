@@ -1,18 +1,43 @@
 {
-  "extraKnownMarketplaces": {
-    "claude-kit": {
-      "source": { "source": "github", "repo": "JohnnyVizz/claude-kit" }
-    },
-    "claude-code-filetree": {
-      "source": { "source": "github", "repo": "data-goblin/claude-code-filetree" }
-    },
-    "claude-reflect-marketplace": {
-      "source": { "source": "github", "repo": "BayramAnnakov/claude-reflect" }
-    }
-  },
   "enabledPlugins": {
     "savvy-progress@claude-kit": true,
     "filetree@claude-code-filetree": true,
-    "reflect-mod@claude-reflect-marketplace": true
+    "reflect-mod@claude-reflect-marketplace": true,
+    "skins@hellosverre-mods": true,
+    "blast-radius@claude-code-playground-mods": true,
+    "replay-theater@claude-code-playground-mods": true,
+    "cc-plugin-you-should-know@builtin": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-kit": {
+      "source": {
+        "source": "github",
+        "repo": "JohnnyVizz/claude-kit"
+      }
+    },
+    "claude-code-filetree": {
+      "source": {
+        "source": "github",
+        "repo": "data-goblin/claude-code-filetree"
+      }
+    },
+    "claude-reflect-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "BayramAnnakov/claude-reflect"
+      }
+    },
+    "hellosverre-mods": {
+      "source": {
+        "source": "github",
+        "repo": "hellosverre/claude-skins"
+      }
+    },
+    "claude-code-playground-mods": {
+      "source": {
+        "source": "directory",
+        "path": "./.claude/mods"
+      }
+    }
   }
 }
