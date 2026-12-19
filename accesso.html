@@ -8,26 +8,30 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="theme-color" content="#6366f1">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<meta name="theme-color" content="#faf9fd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0a12" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=15">
 <style>
 body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
-  background:radial-gradient(circle at 15% 10%,rgba(99,102,241,.22),transparent 45%),radial-gradient(circle at 85% 90%,rgba(236,72,153,.18),transparent 45%),var(--bg)}
-.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 28px 28px;box-shadow:0 20px 60px rgba(0,0,0,.12);text-align:center}
-.logo{width:72px;height:72px;border-radius:18px;margin:0 auto 14px;display:block}
-h1{margin:0 0 4px;font-size:1.7rem;letter-spacing:-.02em;background:linear-gradient(90deg,var(--accent),#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+  background:radial-gradient(circle at 18% 8%,var(--glow),transparent 45%),radial-gradient(circle at 85% 92%,color-mix(in srgb,var(--deep) 18%,transparent),transparent 45%),var(--bg)}
+.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:36px 28px 28px;box-shadow:0 24px 70px var(--glow),var(--shadow);text-align:center}
+.logo{width:72px;height:72px;border-radius:20px;margin:0 auto 16px;display:block;box-shadow:0 10px 30px var(--glow)}
+h1{margin:0 0 6px;font-size:clamp(1.6rem,7vw,2rem);line-height:1.15;text-wrap:balance;letter-spacing:-.02em;background:linear-gradient(120deg,var(--fg) 10%,var(--accent) 70%,var(--deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--muted);margin:0 0 22px}
-label{display:block;text-align:left;font-size:.85rem;font-weight:600;color:var(--muted);margin:14px 0 6px}
-input{width:100%;padding:14px 16px;font-size:1.05rem;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg)}
-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.2)}
+label{display:block;text-align:left;font-size:.85rem;font-weight:500;color:var(--muted);margin:14px 0 6px}
+input{width:100%;padding:14px 16px;font-size:1.05rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg)}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
 .pw{position:relative}.pw input{padding-right:52px}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.2rem;cursor:pointer;padding:8px;color:var(--muted)}
-button.go{width:100%;margin-top:22px;padding:15px;font-size:1.1rem;font-weight:700;border:0;border-radius:14px;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--accent),#ec4899);transition:transform .1s,opacity .2s}
+.eye:hover{background:var(--soft)}
+button.go{width:100%;margin-top:22px;padding:15px;font-size:1.1rem;font-weight:700;border:0;border-radius:14px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--btn),var(--deep));box-shadow:0 8px 24px var(--glow);transition:transform .1s,opacity .2s,filter .15s}
+button.go:hover{filter:brightness(1.08)}
 button.go:active{transform:scale(.98)}button.go:disabled{opacity:.6}
 #err{color:var(--err);min-height:1.4em;margin:14px 0 0;font-weight:600}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .foot{margin-top:18px;font-size:.85rem;color:var(--muted)}
-.mode{margin-top:10px;background:none;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;width:100%;color:var(--accent);font-weight:600;cursor:pointer;font-size:.95rem}
+.mode{margin-top:10px;background:none;border:1px dashed color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:12px;padding:10px 14px;width:100%;color:var(--accent);font-weight:600;cursor:pointer;font-size:.95rem}
+.mode:hover{background:var(--soft)}
 </style>
 </head>
 <body>
@@ -44,6 +48,6 @@ button.go:active{transform:scale(.98)}button.go:disabled{opacity:.6}
   <p class="foot" id="foot">Non sai la password? Chiedila in classe.</p>
   <button type="button" class="mode" id="mode" hidden>🎟 Ho un codice: accedi con codice</button>
 </form>
-<script type="module" src="assets/accesso.js?v=14"></script>
+<script type="module" src="assets/accesso.js?v=15"></script>
 </body>
 </html>
