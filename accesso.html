@@ -9,9 +9,9 @@
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta name="theme-color" content="#6366f1">
-<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="stylesheet" href="assets/style.css?v=14">
 <style>
-body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
   background:radial-gradient(circle at 15% 10%,rgba(99,102,241,.22),transparent 45%),radial-gradient(circle at 85% 90%,rgba(236,72,153,.18),transparent 45%),var(--bg)}
 .box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 28px 28px;box-shadow:0 20px 60px rgba(0,0,0,.12);text-align:center}
 .logo{width:72px;height:72px;border-radius:18px;margin:0 auto 14px;display:block}
@@ -24,7 +24,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(99
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.2rem;cursor:pointer;padding:8px;color:var(--muted)}
 button.go{width:100%;margin-top:22px;padding:15px;font-size:1.1rem;font-weight:700;border:0;border-radius:14px;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--accent),#ec4899);transition:transform .1s,opacity .2s}
 button.go:active{transform:scale(.98)}button.go:disabled{opacity:.6}
-#err{color:#ef4444;min-height:1.4em;margin:14px 0 0;font-weight:600}
+#err{color:var(--err);min-height:1.4em;margin:14px 0 0;font-weight:600}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .foot{margin-top:18px;font-size:.85rem;color:var(--muted)}
 .mode{margin-top:10px;background:none;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;width:100%;color:var(--accent);font-weight:600;cursor:pointer;font-size:.95rem}
@@ -44,6 +44,6 @@ button.go:active{transform:scale(.98)}button.go:disabled{opacity:.6}
   <p class="foot" id="foot">Non sai la password? Chiedila in classe.</p>
   <button type="button" class="mode" id="mode" hidden>🎟 Ho un codice: accedi con codice</button>
 </form>
-<script type="module" src="assets/accesso.js?v=13"></script>
+<script type="module" src="assets/accesso.js?v=14"></script>
 </body>
 </html>

@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schemi 4A">
 <meta name="theme-color" content="#6366f1">
-<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="stylesheet" href="assets/style.css?v=14">
 <style>
-.hero{padding:64px 0 28px}
+.hero{padding-top:64px;padding-bottom:28px}
 .gate{max-width:440px;margin:0 auto;text-align:center}
 #pk{font:600 1.25rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:center;padding:16px;margin:18px 0 12px;border-width:2px;text-transform:uppercase}
 #pk:focus{outline:none;border-color:var(--accent)}
@@ -23,16 +23,21 @@
 .tip{font-size:.9rem;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left}
 .gate .tip{margin-top:24px}
 #hello{font-size:clamp(1.6rem,5vw,2.2rem);margin:0 0 4px}
-#a2hs{margin:16px 0}
+#a2hs{margin:16px 0;position:relative;padding-right:48px}
+#a2x{position:absolute;top:4px;right:4px;width:40px;height:40px;padding:0;border-radius:10px;background:none;color:var(--muted);font-size:1rem}
 .bar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:18px 0 0}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(1turn)}}
 #list{margin-top:18px}
-footer{padding:36px 0 48px}
+footer{padding:36px 0 calc(48px + env(safe-area-inset-bottom))}
+/* Wider screens: small folders sit side by side instead of one card per row. */
+@media(min-width:700px){#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 20px;align-items:start}
+  #list[hidden]{display:none}#list .folder>.grid{grid-template-columns:1fr}
+  #list .folder.wide{grid-column:1/-1}#list .folder.wide>.grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}}
 .adminbtn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:600}
 .adminbtn:hover{border-color:var(--accent);color:var(--accent)}
 @media(max-width:600px){
-  .hero{padding:36px 0 16px}
+  .hero{padding-top:36px;padding-bottom:16px}
   .grid{gap:10px}
   .grid .card{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:14px 16px}
   .grid .card .icon{grid-row:span 3;font-size:1.8rem;text-align:center}
@@ -59,6 +64,6 @@ footer{padding:36px 0 48px}
   </section>
 </main>
 <footer><p><span id="who"></span> <button id="out" class="ghost small" hidden>Esci</button></p><a class="adminbtn" href="admin.html">🔐 Accesso admin</a></footer>
-<script type="module" src="assets/app.js?v=13"></script>
+<script type="module" src="assets/app.js?v=14"></script>
 </body>
 </html>

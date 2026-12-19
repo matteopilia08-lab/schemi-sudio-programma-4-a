@@ -48,7 +48,7 @@ cite{display:block;margin-top:10px;font-style:normal;font-size:14px;color:var(--
 .hero{position:relative;min-height:92svh;display:grid;place-items:center;text-align:center;padding:40px 16px;overflow:hidden}
 .hero svg.rays{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);opacity:.9}
 .hero .t{position:relative;z-index:1;background:var(--bg);padding:18px 26px;border-radius:24px}
-.hero .t p{margin:0 auto;font-size:20px;color:var(--mut)}
+.hero .t p{margin:0 auto;font-size:20px;color:var(--mut);transition:opacity .6s .9s}.hero:has(.dark:not(.on)) .t p{opacity:0}
 .dark{position:absolute;inset:0;z-index:5;background:#060606;color:#f3f1ea;--x:50%;--y:45%;
 -webkit-mask:radial-gradient(circle var(--r) at var(--x) var(--y),transparent 0,transparent 45%,#000 100%);
 mask:radial-gradient(circle var(--r) at var(--x) var(--y),transparent 0,transparent 45%,#000 100%);

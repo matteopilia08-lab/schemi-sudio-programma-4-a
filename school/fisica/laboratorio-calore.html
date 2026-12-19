@@ -65,10 +65,11 @@ input[type=range]{width:100%;accent-color:var(--acc)}select,.opt button{font:inh
 <script>
 const $=i=>document.getElementById(i);
 const tabs=[...document.querySelectorAll('#tabs button')];let cur='c1';
-tabs.forEach(b=>b.onclick=()=>{cur=b.dataset.t;tabs.forEach(x=>x.classList.toggle('on',x===b));['c1','c2','c3','c4'].forEach(s=>$(s).hidden=s!==cur)});
+tabs.forEach(b=>b.onclick=()=>{cur=b.dataset.t;tabs.forEach(x=>x.classList.toggle('on',x===b));['c1','c2','c3','c4'].forEach(s=>$(s).hidden=s!==cur);if(cur==='c3')draw3()});
 const fmtW=w=>w>=1e6?(w/1e6).toFixed(1).replace('.',',')+' MW':w>=1e3?(w/1e3).toFixed(1).replace('.',',')+' kW':w>=10?Math.round(w)+' W':w.toFixed(1).replace('.',',')+' W';
 const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));const COLD=[47,127,216],HOT=[229,72,58];const rgb=c=>`rgb(${c})`;
 // ---- 1 conduzione
+const KS=c=>Math.min(1.8,Math.max(1,.75*720/(c.canvas.clientWidth||720))),fnt=(c,w,px)=>c.font=`${w}${Math.round(px*KS(c))}px system-ui`;
 const c1=$('cv1').getContext('2d');let pk=[];
 function phi(){return +$('mat').value*+$('a').value*(+$('t1').value-+$('t2').value)/ +$('d').value}
 function upd1(){$('vd').textContent=(+$('d').value*100).toFixed(0)+' cm';$('va').textContent=(+$('a').value).toFixed(1).replace('.',',')+' m²';$('vt1').textContent=$('t1').value+' °C';$('vt2').textContent=$('t2').value+' °C';
@@ -78,7 +79,7 @@ function draw1(t){const W=720,H=300,x0=190,wid=60+(+$('d').value/0.5)*300,h=60+(
  c1.clearRect(0,0,W,H);
  const tc=T=>mix(COLD,HOT,(T-0)/100);
  c1.fillStyle=rgb(tc(T1));c1.fillRect(x0-60,y0-10,60,h+20);c1.fillStyle=rgb(tc(T2));c1.fillRect(x0+wid,y0-10,60,h+20);
- c1.fillStyle='#fff';c1.font='600 15px system-ui';c1.textAlign='center';c1.fillText(T1+'°',x0-30,y0+h/2+5);c1.fillText(T2+'°',x0+wid+30,y0+h/2+5);
+ c1.fillStyle='#fff';fnt(c1,'600 ',15);c1.textAlign='center';c1.fillText(T1+'°',x0-30,y0+h/2+5);c1.fillText(T2+'°',x0+wid+30,y0+h/2+5);
  c1.fillStyle='#ece9f7';c1.fillRect(x0,y0,wid,h);c1.strokeStyle='#bcb3dd';c1.strokeRect(x0,y0,wid,h);
  const nx=Math.max(3,Math.round(wid/22)),ny=Math.max(3,Math.round(h/22));
  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const f=(i+.5)/nx,T=T1+(T2-T1)*f,amp=1+T/100*5;
@@ -87,9 +88,9 @@ function draw1(t){const W=720,H=300,x0=190,wid=60+(+$('d').value/0.5)*300,h=60+(
  const rate=Math.min(1,Math.log10(phi()+1)/5.5);const need=Math.round(rate*26);
  while(pk.length<need)pk.push({x:Math.random(),y:Math.random()});if(pk.length>need)pk.length=need;
  pk.forEach(q=>{q.x+=0.004+rate*0.012;if(q.x>1){q.x=0;q.y=Math.random()}c1.fillStyle='#ff9f1c';c1.beginPath();c1.arc(x0+q.x*wid,y0+q.y*h,3.2,0,7);c1.fill()});
- c1.fillStyle='#667';c1.font='13px system-ui';c1.fillText('spessore d',x0+wid/2,y0+h+34);c1.fillRect(x0,y0+h+14,wid,2)}
+ c1.fillStyle='#667';fnt(c1,'',13);c1.fillText('spessore d',x0+wid/2,y0+h+34);c1.fillRect(x0,y0+h+14,wid,2)}
 // ---- 2 convezione
-const c2=$('cv2').getContext('2d'),W2=720,H2=340,TOP=24,BOT=H2-16,P2=[];let fan=false,ov=false,S=0,F=0,paths=null,pkey='';
+const c2=$('cv2').getContext('2d'),W2=720,H2=340,TOP=28,BOT=H2-22,P2=[];let fan=false,ov=false,S=0,F=0,paths=null,pkey='';
 // Flow from a stream function: two cells rising in the middle (natural), one big loop pushed by the fan (forced).
 const Hh=BOT-TOP,yy=y=>(y-TOP)/Hh;
 function psi(x,y){const X=x/W2,Y=yy(y);return -S*Math.sin(2*Math.PI*X)*Math.sin(Math.PI*Y)*(1-F)+F*1.6*Math.sin(Math.PI*X)*Math.sin(Math.PI*Y)}
@@ -105,14 +106,14 @@ function streams(){const out=[],two=F<.5,cells=two?[0,.5]:[0];
    const x=W2*(two?c0+Xp/(2*Math.PI):Xp/Math.PI);top.push([x,TOP+Hh*Yp/Math.PI]);bot.push([x,TOP+Hh*(1-Yp/Math.PI)])}
   out.push(top.concat(bot.reverse()))}
  return out}
-function label(txt,x,y,c){c2.font='600 13px system-ui';const w=c2.measureText(txt).width+12;c2.fillStyle='rgba(255,255,255,.85)';c2.fillRect(x-w/2,y-13,w,19);c2.fillStyle=c;c2.fillText(txt,x,y)}
+function label(txt,x,y,c){let s=13*KS(c2);c2.font=`600 ${s}px system-ui`;let w=c2.measureText(txt).width+12;if(w>W2-8){s*=(W2-20)/(w-12);c2.font=`600 ${s}px system-ui`;w=c2.measureText(txt).width+12}x=Math.min(Math.max(x,w/2+4),W2-w/2-4);c2.fillStyle='rgba(255,255,255,.85)';c2.fillRect(x-w/2,y-s,w,s*1.45);c2.fillStyle=c;c2.fillText(txt,x,y)}
 function arrow(x,y,u,v,c){const a=Math.atan2(v,u);c2.save();c2.translate(x,y);c2.rotate(a);c2.beginPath();c2.moveTo(8,0);c2.lineTo(-5,-6);c2.lineTo(-5,6);c2.closePath();c2.fillStyle=c;c2.fill();c2.restore()}
 function draw2(t){const heat=+$('h').value/100;
  S+=((heat*1.0)-S)*.02;F+=((fan?1:0)-F)*.03;
  c2.clearRect(0,0,W2,H2);
- c2.fillStyle='#dcebfa';c2.fillRect(0,0,W2,TOP);c2.fillStyle='#667';c2.font='12px system-ui';c2.textAlign='center';c2.fillText('❄️ coperchio freddo: cede calore',W2/2,16);
+ c2.fillStyle='#dcebfa';c2.fillRect(0,0,W2,TOP);c2.fillStyle='#667';c2.font=`${Math.min(19,Math.round(12*KS(c2)))}px system-ui`;c2.textAlign='center';c2.textBaseline='middle';c2.fillText('❄️ coperchio freddo: cede calore',W2/2,TOP/2+1);
  c2.fillStyle='#f3e3dc';c2.fillRect(0,BOT,W2,H2-BOT);c2.fillStyle=`rgba(229,72,58,${.15+heat*.85})`;c2.fillRect(W2/2-110,BOT,220,H2-BOT);
- c2.fillStyle='#fff';c2.fillText(heat?'🔥 fornello':'fornello spento',W2/2,BOT+12);
+ c2.fillStyle='#fff';c2.fillText(heat?'🔥 fornello':'fornello spento',W2/2,BOT+(H2-BOT)/2+1);c2.textBaseline='alphabetic';
  // particles: carried by the flow, heated at the bottom middle, cooled at the top, a little random motion (diffusion)
  let up=0,nu=0,dn=0,nd=0,sp=0;
  for(const p of P2){const[u,v]=vel(p.x,p.y);p.x+=u+(Math.random()-.5)*.6;p.y+=v+(Math.random()-.5)*.6;sp+=Math.hypot(u,v);
@@ -154,7 +155,7 @@ function draw3(){const W=720,H=300,sx=90,px=600,pw=26,py=60,ph_=180;c3.clearRect
   if(p.x<sx-30||p.y<0||p.y>H)return false;
   c3.strokeStyle=p.ref?'#9aa':'#f0a020';c3.beginPath();for(let i=-8;i<=8;i++){c3.lineTo(p.x+i*1.5,p.y+Math.sin((p.x+i*1.5)/5)*4)}c3.stroke();return true});
  plate+=absorbed*2.2-(plate-20)*.012;plate=Math.max(20,Math.min(plate,140));
- c3.fillStyle='#667';c3.font='12px system-ui';c3.textAlign='center';c3.fillText('sorgente',sx,H-14);c3.fillText('piastra',px+pw/2,H-14);c3.fillText('vuoto: nessuna materia in mezzo',350,H-14);upd3()}
+ c3.fillStyle='#667';fnt(c3,'',12);c3.textAlign='center';c3.fillText('sorgente',sx,H-14);c3.fillText('piastra',px+pw/2,H-14);c3.fillText('vuoto: nessuna materia in mezzo',350,H-14);upd3()}
 // ---- 4 quiz
 const Q=[['Il manico del cucchiaio nella minestra diventa caldo',0],['L’aria calda sale sopra il termosifone',1],['Senti caldo davanti al camino, anche se l’aria è fredda',2],['Il Sole scalda la Terra',2],['L’asciugacapelli soffia aria calda sulla pelle',1],['Un piumino ti tiene caldo (aria ferma: il calore passa pochissimo)',0]];
 const N=['Conduzione','Convezione','Irraggiamento'];let sc=0,done=0;
