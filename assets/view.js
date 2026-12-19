@@ -1,5 +1,5 @@
-import { textOf } from './search.js?v=13';
-import { requireUser, pairs, loadSite, getMaster, meta, open, td, esc, isPlain } from './lib.js?v=13';
+import { textOf } from './search.js?v=14';
+import { requireUser, pairs, loadSite, getMaster, meta, open, td, esc, isPlain } from './lib.js?v=14';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 requireUser(site);
@@ -20,10 +20,13 @@ else try {
   const mainId = tw.get(p.id) || p.id, other = all.find(x => x.id !== p.id && (x.id === mainId || tw.get(x.id) === mainId));
   if (other) {
     const onMain = p.id === mainId;
-    if (onMain && localStorage.getItem('vmode') === 'i') { location.hash = other.id; await new Promise(() => {}); } // remembered choice: open the interactive one
-    const b = $('vs'); b.hidden = false; b.textContent = onMain ? '🔬 Versione interattiva' : '📖 Guida studio';
-    b.onclick = () => { localStorage.setItem('vmode', onMain ? 'i' : 's'); location.hash = other.id; };
-    vsLabel = b.textContent;
+    // The choice is remembered per guide; replace() keeps it out of history, so Back still leaves the guide.
+    const vk = 'vmode:' + mainId; localStorage.removeItem('vmode');
+    if (onMain && localStorage.getItem(vk) === 'i') { location.replace('#' + other.id); await new Promise(() => {}); } // remembered choice: open the interactive one
+    const [ic, lb] = onMain ? ['🔬', 'Versione interattiva'] : ['📖', 'Guida studio'];
+    const b = $('vs'); b.hidden = false; b.innerHTML = `${ic}<span class="lb"> ${lb}</span>`; b.title = lb; b.setAttribute('aria-label', lb);
+    b.onclick = () => { localStorage.setItem(vk, onMain ? 'i' : 's'); location.replace('#' + other.id); };
+    vsLabel = ic + ' ' + lb;
   }
   document.title = $('t').textContent = m.title;
   const res = await fetch(p.path + '?v=' + (p.v || 1), { cache: 'no-store' });
@@ -38,7 +41,8 @@ else try {
     const shim = `<script>(()=>{const d=${saved.replace(/</g, '\\u003c')},sync=()=>parent.postMessage({gs:JSON.stringify(d)},'*');
 const s={getItem:k=>k in d?d[k]:null,setItem:(k,v)=>{d[k]=String(v);sync()},removeItem:k=>{delete d[k];sync()},clear:()=>{for(const k in d)delete d[k];sync()},key:i=>Object.keys(d)[i]??null,get length(){return Object.keys(d).length}};
 try{Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e){}
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');e.preventDefault();
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('a[href]');if(x&&!x.getAttribute('href').startsWith('#')&&!x.target){x.target='_blank';x.rel='noopener'}
+const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');e.preventDefault();
 if(h.startsWith('#open:'))return parent.postMessage({open:h.slice(6)},'*');
 setTimeout(()=>{const t=document.getElementById(decodeURIComponent(h.slice(1)));if(t&&t.getClientRects().length&&!document.documentElement.classList.contains('focus'))t.scrollIntoView()},0)},true)})()<\/script>`;
     let html = td.decode(bytes);
