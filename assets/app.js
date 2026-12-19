@@ -1,5 +1,5 @@
-import { loadGuides, rank, snippet } from './search.js?v=14';
-import { requireUser, logout, pairs, loadSite, getMaster, meta, card, subjectOf, esc, isPlain } from './lib.js?v=14';
+import { loadGuides, rank, snippet } from './search.js?v=15';
+import { requireUser, logout, pairs, loadSite, getMaster, meta, card, subjectOf, esc, isPlain } from './lib.js?v=15';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 const who = requireUser(site);
@@ -17,7 +17,7 @@ for (const p of shown) {
   if (!p.subject && p.desc?.startsWith(s + ' · ')) p.desc = p.desc.slice(s.length + 3);
 }
 const names = Object.keys(groups).sort((a, b) => (a === 'Altro') - (b === 'Altro') || a.localeCompare(b, 'it'));
-$('list').innerHTML = names.map(s => `<details class="folder${groups[s].length > 2 ? ' wide' : ''}" open><summary>📁 ${esc(s)} <span class="muted">(${groups[s].length})</span></summary>
+$('list').innerHTML = names.map(s => `<details class="folder${groups[s].length > 2 ? ' wide' : ''}" open><summary>📁 ${esc(s)} <span class="muted">${groups[s].length}</span></summary>
   <div class="grid">${groups[s].sort((a, b) => (a.use === 'ripasso') - (b.use === 'ripasso')).map(p => card(p, 'view.html#' + p.id)).join('')}</div></details>`).join('') || '<p class="muted">Ancora niente qui.</p>';
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;

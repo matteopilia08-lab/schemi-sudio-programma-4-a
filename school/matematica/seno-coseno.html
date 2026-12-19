@@ -6,31 +6,32 @@
 <title>Seno e coseno</title>
 <meta name="claude:search" content="Pagina interattiva di trigonometria per la scuola superiore su seno e coseno. Si trascina un punto sulla circonferenza goniometrica o si usa uno slider per vedere seno e coseno dell'angolo e il grafico della funzione. Un interruttore passa da seno a coseno e cambia anche il formulario, con proprietà, archi associati, formule di addizione, duplicazione, bisezione, prostaferesi ed equazioni elementari. Spiega passo passo come si ricavano i valori notevoli con il mezzo quadrato e il mezzo triangolo equilatero, e ha uno schema riassuntivo statico con tutti gli angoli notevoli e il confronto tra seno e coseno.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#14181f,#e9edf3);--mute:light-dark(#5b6472,#9aa4b4);--line:light-dark(#e3e7ee,#283244);--card:light-dark(#f4f6f9,#171e2d);--sin:light-dark(#d62f3a,#ff6b72);--cos:light-dark(#1b63d6,#6aa5ff);--acc:var(--sin);--acc2:var(--cos)}
+:root{color-scheme:light dark;--bg:light-dark(#faf9fd,#0b0a12);--ink:light-dark(#14111f,#f3f1f9);--mute:light-dark(#676179,#a29db8);--line:light-dark(#e6e1f2,#2a2540);--card:light-dark(#ffffff,#13111d);--card2:light-dark(#f3f0fb,#1b1829);--sin:light-dark(#7c3aed,#a78bfa);--cos:light-dark(#b45309,#f0b86e);--on-acc:light-dark(#ffffff,#0b0a12);--glow:light-dark(rgba(124,58,237,.07),rgba(139,92,246,.14));--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--acc:var(--sin);--acc2:var(--cos)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-fn=cos]{--acc:var(--cos);--acc2:var(--sin)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 60%) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 .f{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.12em;white-space:normal}
 button{font:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px;box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 22%,transparent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:var(--acc);color:#fff;transition:background .3s}
+header{background:radial-gradient(90% 140% at 0% 0%,color-mix(in srgb,var(--sin) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--card2),var(--bg));color:var(--ink);border-bottom:1px solid var(--line);transition:background .3s}
 header .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;padding-top:28px;padding-bottom:24px}
-header h1{font-size:clamp(34px,6vw,52px)}
-header p{margin:8px 0 0;max-width:56ch;opacity:.92}
-.tog{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
-.tog button{border:0;border-radius:999px;padding:0 22px;min-height:44px;background:none;color:#fff;font-weight:600;font-size:17px}
-.tog button[aria-pressed=true]{background:#fff;color:var(--acc)}
+header h1{font-size:clamp(34px,6vw,52px);background:linear-gradient(120deg,var(--ink) 0%,var(--acc) 70%,color-mix(in srgb,var(--acc) 70%,#000) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+header p{margin:8px 0 0;max-width:56ch;color:var(--mute)}
+.tog{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tog button{border:0;border-radius:999px;padding:0 22px;min-height:44px;background:none;color:var(--mute);font-weight:600;font-size:17px;transition:background .18s,color .18s}
+.tog button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 30%,transparent)}
 </style>
 <header>
   <div class="wrap">
@@ -48,24 +49,25 @@ header p{margin:8px 0 0;max-width:56ch;opacity:.92}
 <style>
 .lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;padding-top:24px;padding-bottom:12px}
 @media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border-radius:18px;padding:14px}
-.panel h3{font-size:15px;color:var(--mute);font-weight:500;margin:2px 4px 8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.panel h3{font:500 15px Inter,system-ui,sans-serif;letter-spacing:0;color:var(--mute);margin:2px 4px 8px}
 svg{display:block;width:100%;height:auto;touch-action:none}
 #circ{max-width:430px;margin:0 auto;cursor:grab}
 .ax{stroke:var(--mute);stroke-width:1}
 .grid{stroke:var(--line);stroke-width:1}
 .tx{fill:var(--mute);font:11px Inter,sans-serif}
 .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.readout div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.readout div{background:var(--card2);border-radius:12px;padding:10px 12px}
 .readout small{display:block;color:var(--mute);font-size:13px}
-.readout b{font:700 clamp(20px,3.4vw,28px)/1.2 "Space Grotesk",sans-serif}
+.readout b{font:600 clamp(20px,3.4vw,28px)/1.2 var(--serif)}
 .readout .on{box-shadow:inset 0 0 0 2px var(--acc)}
 .readout .on b{color:var(--acc)}
 .ctr{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
 .ctr input[type=range]{flex:1 1 220px;accent-color:var(--acc);height:44px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:44px;min-width:52px;padding:0 12px;font-size:14px}
-.chips button.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;min-height:44px;min-width:52px;padding:0 12px;font-size:14px;transition:border-color .18s,background .18s}
+.chips button:hover{border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.chips button.cur{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .note{color:var(--mute);font-size:14px;margin:12px 4px 0}
 .note b{color:var(--ink)}
 </style>
@@ -113,21 +115,21 @@ td:first-child,th:first-child{text-align:left}
 .how h2,.sch h2{font-size:clamp(26px,4vw,36px)}
 .how>p,.sch>p{color:var(--mute);margin:6px 0 18px;max-width:70ch}
 .steps{display:grid;gap:14px;counter-reset:s}
-.step{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border-radius:16px;padding:18px}
+.step{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .step.solo{grid-template-columns:minmax(0,1fr)}
 @media(max-width:700px){.step{grid-template-columns:minmax(0,1fr)}}
 .step h3{font-size:20px;margin-bottom:8px;display:flex;gap:10px;align-items:baseline}
-.step h3::before{counter-increment:s;content:counter(s);flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px}
+.step h3::before{counter-increment:s;content:counter(s);flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--on-acc);font:600 15px Inter,system-ui,sans-serif}
 .step p{margin:0 0 8px}
 .step ol,.step ul{margin:0 0 8px;padding-left:20px}
-.res{display:inline-block;background:var(--bg);border-radius:10px;padding:6px 12px;margin:4px 6px 0 0}
+.res{display:inline-block;background:var(--card2);border-radius:10px;padding:6px 12px;margin:4px 6px 0 0}
 .res .s{color:var(--sin);font-weight:700}.res .c{color:var(--cos);font-weight:700}
 .step svg{max-width:300px;margin:0 auto}
 .k{font:600 13px Inter,sans-serif;fill:var(--ink)}
 .ks{fill:var(--sin);font:700 13px Inter,sans-serif}.kc{fill:var(--cos);font:700 13px Inter,sans-serif}
 .km{fill:var(--mute);font:12px Inter,sans-serif}
 .sq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;margin:8px 0}
-.sq div{background:var(--bg);border-radius:10px;padding:8px 2px;font-size:14px}
+.sq div{background:var(--card2);border-radius:10px;padding:8px 2px;font-size:14px}
 .sq b{display:block;font-size:13px;color:var(--mute);font-weight:600}
 </style>
 <section class="wrap how">
@@ -274,13 +276,13 @@ td:first-child,th:first-child{text-align:left}
 @media(max-width:820px){.sbox{grid-template-columns:minmax(0,1fr)}}
 #bigC{max-width:520px;margin:0 auto}
 .quads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.quad{background:var(--card);border-radius:14px;padding:12px 14px}
-.quad h4{margin:0 0 6px;font:700 16px "Space Grotesk",sans-serif}
+.quad{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.quad h4{margin:0 0 6px;font:600 17px var(--serif)}
 .quad h4 span{font:400 13px Inter,sans-serif;color:var(--mute);display:block}
 .quad div{display:flex;justify-content:space-between;gap:6px;font-size:14px;padding:3px 0;border-top:1px solid var(--line)}
 .quad div i{font-style:normal;color:var(--mute)}
 .cmp{margin-top:22px}
-.cmp th{color:light-dark(#fff,#0f1420);text-align:center}
+.cmp th{color:var(--on-acc);text-align:center}
 .cmp th.s{background:var(--sin)}.cmp th.c{background:var(--cos)}
 .cmp td{white-space:normal;text-align:center}
 .cmp td:first-child{font-weight:600;color:var(--mute);text-align:left}
@@ -317,7 +319,8 @@ td:first-child,th:first-child{text-align:left}
 .form h2{font-size:clamp(26px,4vw,36px)}
 .form>p{color:var(--mute);margin:6px 0 18px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
-.card{background:var(--card);border-radius:16px;padding:16px 18px;border-top:4px solid var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;border-top:3px solid var(--acc);transition:border-color .18s,box-shadow .18s}
+.card:hover{box-shadow:0 10px 30px color-mix(in srgb,var(--acc) 14%,transparent)}
 .card h3{font-size:19px;margin-bottom:10px}
 .card ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .card li{line-height:1.5}

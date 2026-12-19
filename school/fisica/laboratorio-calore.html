@@ -3,24 +3,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laboratorio del calore</title>
 <style>
-:root{--bg:#f7f6fb;--card:#fff;--fg:#1f2330;--mut:#667;--line:#e3e1ee;--acc:#6d4fd6;--hot:#e5483a;--cold:#2f7fd8}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
-.wrap{max-width:860px;margin:auto;padding:16px}
-h1{font-size:1.5rem;margin:.2em 0}p{margin:.4em 0}.mut{color:var(--mut);font-size:.92rem}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
-.tabs button{flex:1 1 auto;padding:11px 12px;border:1px solid var(--line);background:var(--card);border-radius:12px;font:600 .95rem inherit;cursor:pointer;color:var(--fg)}
-.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-canvas{width:100%;display:block;border-radius:12px;background:#fbfaff;border:1px solid var(--line)}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:12px 0}
+:root{color-scheme:light dark;--bg:#faf9fd;--card:#fff;--card2:#f3f0fb;--fg:#14111f;--mut:#676179;--line:#e6e1f2;--acc:#7c3aed;--acc-deep:#5b21b6;--on-acc:#fff;--soft:rgba(124,58,237,.10);--glow:rgba(124,58,237,.07);--hot:#e85d4a;--cold:#6076f0;--ok:#047857;--no:#b91c1c;
+ --cv-bg:#fdfcff;--cv-slab:#efebfa;--cv-slab-line:#c9bfe6;--cv-lid:#e4e6fb;--cv-base:#f7e4df;--cv-label:rgba(255,255,255,.9);--cv-hot-tx:#b42318;--cv-cold-tx:#3b4cc0;--cv-stream:rgba(91,33,182,.7);--cv-stream-head:rgba(91,33,182,.95);--cv-refl:#9b94b3;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0a12;--card:#13111d;--card2:#1b1829;--fg:#f3f1f9;--mut:#a29db8;--line:#2a2540;--acc:#8b5cf6;--acc-deep:#6d28d9;--on-acc:#fff;--soft:rgba(167,139,250,.14);--glow:rgba(139,92,246,.12);--ok:#34d399;--no:#f87171;
+ --cv-bg:#0f0d18;--cv-slab:#1e1a2e;--cv-slab-line:#433a66;--cv-lid:#1a1d3a;--cv-base:#2a1a1e;--cv-label:rgba(19,17,29,.88);--cv-hot-tx:#ff8a78;--cv-cold-tx:#9aa6ff;--cv-stream:rgba(221,214,254,.7);--cv-stream-head:rgba(221,214,254,.95);--cv-refl:#8a83a3}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(120% 50% at 50% -10%,var(--glow),transparent 60%) no-repeat,var(--bg);color:var(--fg);min-height:100vh}
+.wrap{max-width:860px;margin:auto;padding:20px 16px 32px}
+h1{font:600 clamp(1.7rem,5vw,2.2rem)/1.15 var(--serif);letter-spacing:-.02em;margin:.2em 0;background:linear-gradient(120deg,var(--fg) 0%,var(--acc) 60%,var(--acc-deep) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font:600 1.25rem/1.2 var(--serif);letter-spacing:-.01em}p{margin:.4em 0}.mut{color:var(--mut);font-size:.92rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.tabs button{flex:1 1 auto;padding:10px 12px;border:1px solid transparent;background:transparent;border-radius:11px;font:600 .95rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;color:var(--mut);transition:background .18s,color .18s}
+.tabs button:hover{color:var(--fg);background:var(--soft)}
+.tabs button.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc);box-shadow:0 6px 18px rgba(139,92,246,.28)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px;box-shadow:0 0 0 5px var(--soft)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+canvas{width:100%;display:block;border-radius:12px;background:var(--cv-bg);border:1px solid var(--line)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:14px 0}
 label{display:block;font-size:.88rem;color:var(--mut)}label b{color:var(--fg)}
-input[type=range]{width:100%;accent-color:var(--acc)}select,.opt button{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff;width:100%}
-.opt{display:flex;gap:6px}.opt button{cursor:pointer;width:auto;flex:1}.opt button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.read{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.read div{flex:1 1 150px;background:#f1eefb;border-radius:12px;padding:8px 12px}
-.read span{display:block;font-size:.78rem;color:var(--mut)}.read strong{font-size:1.25rem}
-.note{background:#fff7e6;border:1px solid #f1d9a0;border-radius:12px;padding:10px 12px;font-size:.92rem;margin-top:10px}
-.q{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px}.q .opt{margin-top:8px}.q .fb{margin-top:8px;font-size:.92rem}
-.ok{color:#1b7a3d}.no{color:#b3261e}
+input[type=range]{width:100%;accent-color:var(--acc)}select,.opt button{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);width:100%;transition:border-color .18s,background .18s}
+select:hover,.opt button:hover{border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.opt{display:flex;gap:6px}.opt button{cursor:pointer;width:auto;flex:1}.opt button.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.read{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.read div{flex:1 1 150px;background:var(--soft);border:1px solid color-mix(in srgb,var(--acc) 18%,transparent);border-radius:12px;padding:8px 12px}
+.read span{display:block;font-size:.78rem;color:var(--mut)}.read strong{font:600 1.3rem/1.3 var(--serif)}
+.note{background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;padding:10px 12px;font-size:.92rem;margin-top:10px}
+.q{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}.q .opt{margin-top:8px}.q .opt button{background:var(--card)}.q .fb{margin-top:8px;font-size:.92rem}
+.ok{color:var(--ok)}.no{color:var(--no)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <h1>🔬 Laboratorio del calore</h1>
 <p class="mut">Muovi i cursori e guarda cosa succede. Schemi qualitativi: i numeri servono a capire le proporzioni.</p>
@@ -64,10 +72,11 @@ input[type=range]{width:100%;accent-color:var(--acc)}select,.opt button{font:inh
 </div>
 <script>
 const $=i=>document.getElementById(i);
+const TH={};function readTH(){const g=getComputedStyle(document.documentElement);['mut','fg','acc','cv-slab','cv-slab-line','cv-lid','cv-base','cv-label','cv-hot-tx','cv-cold-tx','cv-stream','cv-stream-head','cv-refl'].forEach(k=>TH[k]=g.getPropertyValue('--'+k).trim())}readTH();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readTH);
 const tabs=[...document.querySelectorAll('#tabs button')];let cur='c1';
 tabs.forEach(b=>b.onclick=()=>{cur=b.dataset.t;tabs.forEach(x=>x.classList.toggle('on',x===b));['c1','c2','c3','c4'].forEach(s=>$(s).hidden=s!==cur);if(cur==='c3')draw3()});
 const fmtW=w=>w>=1e6?(w/1e6).toFixed(1).replace('.',',')+' MW':w>=1e3?(w/1e3).toFixed(1).replace('.',',')+' kW':w>=10?Math.round(w)+' W':w.toFixed(1).replace('.',',')+' W';
-const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));const COLD=[47,127,216],HOT=[229,72,58];const rgb=c=>`rgb(${c})`;
+const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));const COLD=[96,118,240],HOT=[232,93,74];const rgb=c=>`rgb(${c})`;
 // ---- 1 conduzione
 const KS=c=>Math.min(1.8,Math.max(1,.75*720/(c.canvas.clientWidth||720))),fnt=(c,w,px)=>c.font=`${w}${Math.round(px*KS(c))}px system-ui`;
 const c1=$('cv1').getContext('2d');let pk=[];
@@ -80,15 +89,15 @@ function draw1(t){const W=720,H=300,x0=190,wid=60+(+$('d').value/0.5)*300,h=60+(
  const tc=T=>mix(COLD,HOT,(T-0)/100);
  c1.fillStyle=rgb(tc(T1));c1.fillRect(x0-60,y0-10,60,h+20);c1.fillStyle=rgb(tc(T2));c1.fillRect(x0+wid,y0-10,60,h+20);
  c1.fillStyle='#fff';fnt(c1,'600 ',15);c1.textAlign='center';c1.fillText(T1+'°',x0-30,y0+h/2+5);c1.fillText(T2+'°',x0+wid+30,y0+h/2+5);
- c1.fillStyle='#ece9f7';c1.fillRect(x0,y0,wid,h);c1.strokeStyle='#bcb3dd';c1.strokeRect(x0,y0,wid,h);
+ c1.fillStyle=TH['cv-slab'];c1.fillRect(x0,y0,wid,h);c1.strokeStyle=TH['cv-slab-line'];c1.strokeRect(x0,y0,wid,h);
  const nx=Math.max(3,Math.round(wid/22)),ny=Math.max(3,Math.round(h/22));
  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const f=(i+.5)/nx,T=T1+(T2-T1)*f,amp=1+T/100*5;
   const cx=x0+f*wid+Math.sin(t/90+i*7+j*3)*amp,cy=y0+(j+.5)/ny*h+Math.cos(t/80+i*5+j*9)*amp;
   c1.fillStyle=rgb(tc(T));c1.beginPath();c1.arc(cx,cy,5,0,7);c1.fill()}
  const rate=Math.min(1,Math.log10(phi()+1)/5.5);const need=Math.round(rate*26);
  while(pk.length<need)pk.push({x:Math.random(),y:Math.random()});if(pk.length>need)pk.length=need;
- pk.forEach(q=>{q.x+=0.004+rate*0.012;if(q.x>1){q.x=0;q.y=Math.random()}c1.fillStyle='#ff9f1c';c1.beginPath();c1.arc(x0+q.x*wid,y0+q.y*h,3.2,0,7);c1.fill()});
- c1.fillStyle='#667';fnt(c1,'',13);c1.fillText('spessore d',x0+wid/2,y0+h+34);c1.fillRect(x0,y0+h+14,wid,2)}
+ pk.forEach(q=>{q.x+=0.004+rate*0.012;if(q.x>1){q.x=0;q.y=Math.random()}c1.fillStyle='#f5a524';c1.beginPath();c1.arc(x0+q.x*wid,y0+q.y*h,3.2,0,7);c1.fill()});
+ c1.fillStyle=TH.mut;fnt(c1,'',13);c1.fillText('spessore d',x0+wid/2,y0+h+34);c1.fillRect(x0,y0+h+14,wid,2)}
 // ---- 2 convezione
 const c2=$('cv2').getContext('2d'),W2=720,H2=340,TOP=28,BOT=H2-22,P2=[];let fan=false,ov=false,S=0,F=0,paths=null,pkey='';
 // Flow from a stream function: two cells rising in the middle (natural), one big loop pushed by the fan (forced).
@@ -106,14 +115,14 @@ function streams(){const out=[],two=F<.5,cells=two?[0,.5]:[0];
    const x=W2*(two?c0+Xp/(2*Math.PI):Xp/Math.PI);top.push([x,TOP+Hh*Yp/Math.PI]);bot.push([x,TOP+Hh*(1-Yp/Math.PI)])}
   out.push(top.concat(bot.reverse()))}
  return out}
-function label(txt,x,y,c){let s=13*KS(c2);c2.font=`600 ${s}px system-ui`;let w=c2.measureText(txt).width+12;if(w>W2-8){s*=(W2-20)/(w-12);c2.font=`600 ${s}px system-ui`;w=c2.measureText(txt).width+12}x=Math.min(Math.max(x,w/2+4),W2-w/2-4);c2.fillStyle='rgba(255,255,255,.85)';c2.fillRect(x-w/2,y-s,w,s*1.45);c2.fillStyle=c;c2.fillText(txt,x,y)}
+function label(txt,x,y,c){let s=13*KS(c2);c2.font=`600 ${s}px system-ui`;let w=c2.measureText(txt).width+12;if(w>W2-8){s*=(W2-20)/(w-12);c2.font=`600 ${s}px system-ui`;w=c2.measureText(txt).width+12}x=Math.min(Math.max(x,w/2+4),W2-w/2-4);c2.fillStyle=TH['cv-label'];c2.fillRect(x-w/2,y-s,w,s*1.45);c2.fillStyle=c;c2.fillText(txt,x,y)}
 function arrow(x,y,u,v,c){const a=Math.atan2(v,u);c2.save();c2.translate(x,y);c2.rotate(a);c2.beginPath();c2.moveTo(8,0);c2.lineTo(-5,-6);c2.lineTo(-5,6);c2.closePath();c2.fillStyle=c;c2.fill();c2.restore()}
 function draw2(t){const heat=+$('h').value/100;
  S+=((heat*1.0)-S)*.02;F+=((fan?1:0)-F)*.03;
  c2.clearRect(0,0,W2,H2);
- c2.fillStyle='#dcebfa';c2.fillRect(0,0,W2,TOP);c2.fillStyle='#667';c2.font=`${Math.min(19,Math.round(12*KS(c2)))}px system-ui`;c2.textAlign='center';c2.textBaseline='middle';c2.fillText('❄️ coperchio freddo: cede calore',W2/2,TOP/2+1);
- c2.fillStyle='#f3e3dc';c2.fillRect(0,BOT,W2,H2-BOT);c2.fillStyle=`rgba(229,72,58,${.15+heat*.85})`;c2.fillRect(W2/2-110,BOT,220,H2-BOT);
- c2.fillStyle='#fff';c2.fillText(heat?'🔥 fornello':'fornello spento',W2/2,BOT+(H2-BOT)/2+1);c2.textBaseline='alphabetic';
+ c2.fillStyle=TH['cv-lid'];c2.fillRect(0,0,W2,TOP);c2.fillStyle=TH.mut;c2.font=`${Math.min(19,Math.round(12*KS(c2)))}px system-ui`;c2.textAlign='center';c2.textBaseline='middle';c2.fillText('❄️ coperchio freddo: cede calore',W2/2,TOP/2+1);
+ c2.fillStyle=TH['cv-base'];c2.fillRect(0,BOT,W2,H2-BOT);c2.fillStyle=`rgba(232,93,74,${.15+heat*.85})`;c2.fillRect(W2/2-110,BOT,220,H2-BOT);
+ c2.fillStyle=heat>.3?'#fff':TH.fg;c2.fillText(heat?'🔥 fornello':'fornello spento',W2/2,BOT+(H2-BOT)/2+1);c2.textBaseline='alphabetic';
  // particles: carried by the flow, heated at the bottom middle, cooled at the top, a little random motion (diffusion)
  let up=0,nu=0,dn=0,nd=0,sp=0;
  for(const p of P2){const[u,v]=vel(p.x,p.y);p.x+=u+(Math.random()-.5)*.6;p.y+=v+(Math.random()-.5)*.6;sp+=Math.hypot(u,v);
@@ -129,12 +138,12 @@ function draw2(t){const heat=+$('h').value/100;
  $('ctmp').textContent=`${toC(nu?up/nu:.25)} °C / ${toC(nd?dn/nd:.25)} °C`;
  if(ov&&(S>.03||F>.05)){const key=F<.5?'n':'f';if(key!==pkey){pkey=key;paths=streams()}
   c2.lineWidth=2.5;c2.setLineDash([7,6]);c2.lineDashOffset=-t/40;
-  for(const pts of paths){c2.strokeStyle='rgba(109,79,214,.75)';c2.beginPath();pts.forEach(([x,y],i)=>i?c2.lineTo(x,y):c2.moveTo(x,y));c2.stroke();
-   for(const f of[.12,.37,.62,.87]){const i=Math.floor(pts.length*f),[x,y]=pts[i],[u,v]=vel(x,y);arrow(x,y,u,v,'rgba(109,79,214,.95)')}}
+  for(const pts of paths){c2.strokeStyle=TH['cv-stream'];c2.beginPath();pts.forEach(([x,y],i)=>i?c2.lineTo(x,y):c2.moveTo(x,y));c2.stroke();
+   for(const f of[.12,.37,.62,.87]){const i=Math.floor(pts.length*f),[x,y]=pts[i],[u,v]=vel(x,y);arrow(x,y,u,v,TH['cv-stream-head'])}}
   c2.setLineDash([]);c2.lineWidth=1;
-  if(F<.5){label('⬆ sale: caldo, meno denso',W2/2,TOP+Hh*.45,'#b3261e');label('⬇ scende: freddo',70,TOP+Hh*.55,'#1f5fa8');label('⬇ scende: freddo',W2-70,TOP+Hh*.55,'#1f5fa8');label('⬅ si raffredda in alto ➡',W2/2,TOP+16,'#1f5fa8')}
-  else label('🌀 la ventola spinge tutto il fluido in un unico giro',W2/2,TOP+Hh/2,'#4a3a99')}
- else if(ov)label('Accendi il fornello: senza differenza di temperatura non c\'è convezione',W2/2,TOP+Hh/2,'#445')
+  if(F<.5){label('⬆ sale: caldo, meno denso',W2/2,TOP+Hh*.45,TH['cv-hot-tx']);label('⬇ scende: freddo',70,TOP+Hh*.55,TH['cv-cold-tx']);label('⬇ scende: freddo',W2-70,TOP+Hh*.55,TH['cv-cold-tx']);label('⬅ si raffredda in alto ➡',W2/2,TOP+16,TH['cv-cold-tx'])}
+  else label('🌀 la ventola spinge tutto il fluido in un unico giro',W2/2,TOP+Hh/2,TH.acc)}
+ else if(ov)label('Accendi il fornello: senza differenza di temperatura non c\'è convezione',W2/2,TOP+Hh/2,TH.fg)
 }
 // ---- 3 irraggiamento
 const c3=$('cv3').getContext('2d');let ph=[],plate=20,surf=.95;
@@ -146,16 +155,16 @@ $('ts').oninput=upd3;
 function draw3(){const W=720,H=300,sx=90,px=600,pw=26,py=60,ph_=180;c3.clearRect(0,0,W,H);
  const r=Math.pow(Ts()/3000,4);
  const g=glow(Ts());c3.fillStyle=`rgba(${g},.25)`;c3.beginPath();c3.arc(sx,H/2,62,0,7);c3.fill();c3.fillStyle=rgb(g);c3.beginPath();c3.arc(sx,H/2,40,0,7);c3.fill();
- const pc=mix([120,120,130],[230,70,50],Math.min(1,Math.max(0,(plate-20)/120)));
+ const pc=mix([120,116,140],HOT,Math.min(1,Math.max(0,(plate-20)/120)));
  c3.fillStyle=surf>.5?'#222':surf>.1?'#f4f4f4':'#cfd6de';c3.fillRect(px,py,pw,ph_);c3.strokeStyle=rgb(pc);c3.lineWidth=4;c3.strokeRect(px,py,pw,ph_);c3.lineWidth=1;
  if(Math.random()<Math.min(.95,.15+r*.2))ph.push({x:sx+40,y:H/2+(Math.random()-.5)*60,vy:(Math.random()-.5)*.8,vx:3.2,ref:false,k:Math.random()});
  let absorbed=0;
  ph=ph.filter(p=>{p.x+=p.vx;p.y+=p.vy;
   if(!p.ref&&p.x>=px){if(p.k<surf){absorbed++;return false}p.ref=true;p.vx=-3.2;p.vy=(Math.random()-.5)*3}
   if(p.x<sx-30||p.y<0||p.y>H)return false;
-  c3.strokeStyle=p.ref?'#9aa':'#f0a020';c3.beginPath();for(let i=-8;i<=8;i++){c3.lineTo(p.x+i*1.5,p.y+Math.sin((p.x+i*1.5)/5)*4)}c3.stroke();return true});
+  c3.strokeStyle=p.ref?TH['cv-refl']:'#f5a524';c3.beginPath();for(let i=-8;i<=8;i++){c3.lineTo(p.x+i*1.5,p.y+Math.sin((p.x+i*1.5)/5)*4)}c3.stroke();return true});
  plate+=absorbed*2.2-(plate-20)*.012;plate=Math.max(20,Math.min(plate,140));
- c3.fillStyle='#667';fnt(c3,'',12);c3.textAlign='center';c3.fillText('sorgente',sx,H-14);c3.fillText('piastra',px+pw/2,H-14);c3.fillText('vuoto: nessuna materia in mezzo',350,H-14);upd3()}
+ c3.fillStyle=TH.mut;fnt(c3,'',12);c3.textAlign='center';c3.fillText('sorgente',sx,H-14);c3.fillText('piastra',px+pw/2,H-14);c3.fillText('vuoto: nessuna materia in mezzo',350,H-14);upd3()}
 // ---- 4 quiz
 const Q=[['Il manico del cucchiaio nella minestra diventa caldo',0],['L’aria calda sale sopra il termosifone',1],['Senti caldo davanti al camino, anche se l’aria è fredda',2],['Il Sole scalda la Terra',2],['L’asciugacapelli soffia aria calda sulla pelle',1],['Un piumino ti tiene caldo (aria ferma: il calore passa pochissimo)',0]];
 const N=['Conduzione','Convezione','Irraggiamento'];let sc=0,done=0;

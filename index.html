@@ -9,22 +9,26 @@
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schemi 4A">
-<meta name="theme-color" content="#6366f1">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<meta name="theme-color" content="#faf9fd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0a12" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=15">
 <style>
 .hero{padding-top:64px;padding-bottom:28px}
 .gate{max-width:440px;margin:0 auto;text-align:center}
-#pk{font:600 1.25rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:center;padding:16px;margin:18px 0 12px;border-width:2px;text-transform:uppercase}
-#pk:focus{outline:none;border-color:var(--accent)}
+#pk{font:600 1.25rem/1.2 var(--mono);letter-spacing:.06em;text-align:center;padding:16px;margin:18px 0 12px;border-width:1.5px;text-transform:uppercase}
 .gate button{width:100%;padding:15px;font-size:1.1rem;border-radius:14px}
 .gate .ghost{margin-top:10px}
 #askname{font-size:1.1rem;padding:14px;margin:18px 0 12px;text-align:center}
 #askbtn{margin-top:18px}
-.tip{font-size:.9rem;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left}
+.tip{font-size:.9rem;color:var(--muted);background:var(--soft);border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));border-radius:14px;padding:14px 16px;text-align:left}
+.tip b{color:var(--fg)}
 .gate .tip{margin-top:24px}
 #hello{font-size:clamp(1.6rem,5vw,2.2rem);margin:0 0 4px}
 #a2hs{margin:16px 0;position:relative;padding-right:48px}
 #a2x{position:absolute;top:4px;right:4px;width:40px;height:40px;padding:0;border-radius:10px;background:none;color:var(--muted);font-size:1rem}
+#a2x:hover{background:var(--soft);color:var(--fg)}
+.eyebrow{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);background:var(--soft);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);padding:5px 14px;border-radius:999px;margin-bottom:18px}
+.sec+.muted{margin:0 0 4px!important}
 .bar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:18px 0 0}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(1turn)}}
@@ -34,23 +38,25 @@ footer{padding:36px 0 calc(48px + env(safe-area-inset-bottom))}
 @media(min-width:700px){#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 20px;align-items:start}
   #list[hidden]{display:none}#list .folder>.grid{grid-template-columns:1fr}
   #list .folder.wide{grid-column:1/-1}#list .folder.wide>.grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}}
-.adminbtn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:600}
-.adminbtn:hover{border-color:var(--accent);color:var(--accent)}
+.adminbtn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:600;font-size:.9rem;transition:border-color .15s,color .15s,background .15s}
+.adminbtn:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));color:var(--accent);background:var(--soft)}
+footer p{margin:0 0 16px}
 @media(max-width:600px){
   .hero{padding-top:36px;padding-bottom:16px}
   .grid{gap:10px}
-  .grid .card{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:14px 16px}
-  .grid .card .icon{grid-row:span 3;font-size:1.8rem;text-align:center}
+  .grid .card{display:grid;grid-template-columns:46px 1fr;column-gap:14px;align-items:center;padding:14px 16px}
+  .grid .card .icon{grid-row:span 3;font-size:1.4rem;width:46px;height:46px;align-self:start}
+  .grid .card p.len{justify-self:start}
   .grid .card h2{margin:0;font-size:1.05rem;line-height:1.3}
   .grid .card p{font-size:.85rem}.grid .card p.len{margin-top:3px;font-size:.8rem}.grid .card p:empty{display:none}
 }
 </style>
 </head>
 <body>
-<header class="hero wrap"><h1 id="title">Schemi di studio</h1><p id="tagline"></p></header>
+<header class="hero wrap"><span class="eyebrow">Biblioteca di classe</span><h1 id="title">Schemi di studio</h1><p id="tagline"></p></header>
 <main class="wrap">
   <section id="school">
-    <h2 class="sec">🎓 Scuola superiore</h2>
+    <h2 class="sec">Scuola superiore</h2>
     <p class="muted" style="margin:0">Ecco gli schemi della classe. Tocca uno per aprirlo.</p>
     <div class="tip" id="a2hs" hidden></div>
     <input id="sq" type="search" placeholder="🔍 Cerca nelle guide…" autocomplete="off" aria-label="Cerca">
@@ -59,11 +65,11 @@ footer{padding:36px 0 calc(48px + env(safe-area-inset-bottom))}
   </section>
 
   <section id="psec" hidden>
-    <h2 class="sec">🔒 Personal <span class="muted" style="font-size:.8rem">(solo tu)</span></h2>
+    <h2 class="sec">Personal <span class="muted" style="font-size:.8rem">(solo tu)</span></h2>
     <div class="grid" id="personal"></div>
   </section>
 </main>
 <footer><p><span id="who"></span> <button id="out" class="ghost small" hidden>Esci</button></p><a class="adminbtn" href="admin.html">🔐 Accesso admin</a></footer>
-<script type="module" src="assets/app.js?v=14"></script>
+<script type="module" src="assets/app.js?v=15"></script>
 </body>
 </html>

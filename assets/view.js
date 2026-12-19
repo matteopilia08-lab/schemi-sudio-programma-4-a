@@ -1,5 +1,5 @@
-import { textOf } from './search.js?v=14';
-import { requireUser, pairs, loadSite, getMaster, meta, open, td, esc, isPlain } from './lib.js?v=14';
+import { textOf } from './search.js?v=15';
+import { requireUser, pairs, loadSite, getMaster, meta, open, td, esc, isPlain } from './lib.js?v=15';
 const $ = id => document.getElementById(id);
 const site = await loadSite();
 requireUser(site);
@@ -57,7 +57,7 @@ setTimeout(()=>{const t=document.getElementById(decodeURIComponent(h.slice(1)));
     if (vsLabel) {
       const vs = `<script>addEventListener('DOMContentLoaded',()=>{const q=document.getElementById('q')||document.querySelector('input[type=search]');if(!q)return;
 const b=document.createElement('button');b.type='button';b.id='vswitch';b.textContent=${JSON.stringify(vsLabel)};
-b.style.cssText='margin-left:8px;padding:6px 12px;border-radius:999px;border:1.5px solid #6366f1;background:#6366f1;color:#fff;font:600 .85rem system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex:0 0 auto';
+b.style.cssText='margin-left:8px;padding:6px 12px;border-radius:999px;border:1.5px solid #7c3aed;background:#7c3aed;color:#fff;font:600 .85rem system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex:0 0 auto';
 b.onclick=()=>parent.postMessage({vs:1},'*');q.insertAdjacentElement('afterend',b);parent.postMessage({vsok:1},'*')})<\/script>`;
       html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, h => h + vs) : vs + html;
     }

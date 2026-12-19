@@ -1,4 +1,4 @@
-import * as L from './lib.js?v=14';
+import * as L from './lib.js?v=15';
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
 const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
