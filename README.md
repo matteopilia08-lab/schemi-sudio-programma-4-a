@@ -25,7 +25,7 @@ Live at: https://matteopilia08-lab.github.io/schemi-sudio-programma-4-a/
 - Each login/visit is **encrypted** (ECDH P-256 + AES-GCM) with a public key from `data/site.json`; only Admin holds the private key.
 - It is sent to two channels: a **Google Form** (answers go to a Google Sheet, kept forever) and **ntfy.sh** (kept 12 h; blocked on some networks). Admin reads both, drops duplicates and saves everything encrypted in `data/accessi.bin`.
 - Set up Google once: Admin → Classmates → "📡 Collega il registro a Google" (steps are on the page). The sheet only contains ciphertext.
-- The published sheet updates about every 5 minutes. Anyone could still post junk: Admin ignores what it can't decrypt and checks every field.
+- The published sheet updates about every 5 minutes. Anyone could still post junk: Admin ignores what it can't decrypt, checks every field, drops future-dated entries and adds at most 300 new entries per load (the log keeps the latest 3000).
 - "🧪 Prova registro" sends a test through each channel and reads it back.
 
 ## Security limits (read this)

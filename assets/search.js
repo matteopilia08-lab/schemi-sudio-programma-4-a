@@ -1,9 +1,11 @@
 // Full-text search over the public school guides (text kept in memory only).
-import { pairs, isPlain, esc, subjectOf } from './lib.js?v=13';
+import { pairs, isPlain, esc, subjectOf } from './lib.js?v=14';
 export const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export function textOf(html) {
   const d = new DOMParser().parseFromString(html, 'text/html');
-  d.querySelectorAll('script,style,svg,noscript,nav,button,input').forEach(e => e.remove());
+  d.querySelectorAll('script,style,svg,noscript,nav,button,input,.skip,a[href="#main"]').forEach(e => e.remove());
+  // A space after each block, so text from separate boxes doesn't run together ("umaneTrasmissione").
+  d.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,td,th,dt,dd,div,section,article,header,footer,summary,figcaption,blockquote,br,tr').forEach(e => e.after(' '));
   return (d.body?.textContent || '').replace(/\s+/g, ' ').trim();
 }
 let cache;
@@ -32,7 +34,10 @@ export function snippet(g, q) {
   for (const t of ts) { const i = n.indexOf(t); if (i >= 0 && (at < 0 || i < at)) at = i; }
   if (at < 0) return esc(g.text.slice(0, 120)) + '…';
   const a = Math.max(0, at - 60), part = g.text.slice(a, at + 100);
-  let out = esc(part);
-  for (const t of ts) out = out.replace(new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => `<mark>${m}</mark>`);
-  return (a ? '…' : '') + out + '…';
+  // One pass over the raw text (accents ignored), escaping as we go: a later term can't match inside an earlier <mark> or an &entity;.
+  const np = norm(part); if (np.length !== part.length) return (a ? '…' : '') + esc(part) + '…';
+  const re = new RegExp([...ts].sort((x, y) => y.length - x.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  let out = '', last = 0;
+  for (const m of np.matchAll(re)) { out += esc(part.slice(last, m.index)) + '<mark>' + esc(part.slice(m.index, m.index + m[0].length)) + '</mark>'; last = m.index + m[0].length; }
+  return (a ? '…' : '') + out + esc(part.slice(last)) + '…';
 }

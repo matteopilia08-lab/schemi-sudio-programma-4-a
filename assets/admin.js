@@ -1,4 +1,4 @@
-import * as L from './lib.js?v=13';
+import * as L from './lib.js?v=14';
 const { toB64: b64, fromB64: unb64, te, td } = L;
 const $ = id => document.getElementById(id);
 const show = id => ['setup', 'login', 'dash'].forEach(s => $(s).hidden = s !== id);
@@ -175,7 +175,7 @@ const listAction = busy(async e => {
   } else if (t.dataset.edit) {
     const p = site.projects.find(x => x.id === t.dataset.edit), m = await metaOf(p);
     const sec = prompt('Sezione: scrivi "scuola" (pubblica) oppure "personal" (privata, solo tu):', p.category === 'personal' ? 'personal' : 'scuola'); if (sec === null) return;
-    const cat = /^p/i.test(sec.trim()) ? 'personal' : 'school';
+    const cat = /^(pe|pr)/i.test(sec.trim()) ? 'personal' : 'school'; // personal / privata, not "pubblica"
     if (cat === 'school') {
       const sub = prompt('Materia / cartella (es. Storia):', L.subjectOf(m)); if (sub === null) return;
       const use = prompt('Uso: "studio" (per studiare) o "ripasso" (per ripassare):', m.use || 'studio'); if (use === null) return;
@@ -236,7 +236,8 @@ $('pwf').onsubmit = busy(async () => {
   status('Password changed ✓'); await new Promise(r => setTimeout(r, 2000));
 });
 $('tokf').onsubmit = busy(async () => {
-  token = $('ntok').value.trim(); await gh('');
+  const old = token; token = $('ntok').value.trim();
+  try { await gh(''); } catch (e) { token = old; throw e; } // a bad token must not replace the working one
   site.admin.token = await sealB(akey, te.encode(token)); await saveSite('Replace token'); $('tokf').reset();
 });
 
@@ -355,8 +356,11 @@ async function loadLog() {
     // ntfy blocked but Google fine is normal on some networks: only mention it when nothing could be read.
     if (!good.length) logErr = bad.map(r => `${r.n}: ${r.e}`).join(' · ') + (csvOk(site.logCsv) ? '' : ' → collega il Modulo Google nel riquadro 📡 qui sotto');
   } catch (e) { console.warn('log', e); logErr = noNet(e); }
-  const seen = new Set(old.map(x => x.id)), add = fresh.filter(x => !seen.has(x.id));
-  accLog = [...old, ...add].sort((a, b) => b.t - a.t).slice(0, 1000);
+  // Anyone can post to the channels: drop future-dated entries and add at most 300 per load (newest first, the rest
+  // follow next time), so a flood of fake entries can't push the saved history out in one go.
+  const late = Date.now() / 1000 + 3600; old = old.filter(x => x.t <= late);
+  const seen = new Set(old.map(x => x.id)), add = fresh.filter(x => !seen.has(x.id) && x.t <= late).sort((a, b) => b.t - a.t).slice(0, 300);
+  accLog = [...old, ...add].sort((a, b) => b.t - a.t).slice(0, 3000);
   if (add.length) try { await put('data/accessi.bin', await L.seal(mkey, te.encode(JSON.stringify(accLog))), `Access log +${add.length}`); } catch (e) { console.warn(e); }
 }
 const devLabel = d => d ? `${{ Telefono: '📱', Tablet: '📲', PC: '💻' }[d.t] || ''} ${d.os} · ${d.b} · ${d.w}×${d.h}${d.app ? ' · app' : ''}` : '—';

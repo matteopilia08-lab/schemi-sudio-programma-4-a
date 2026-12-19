@@ -38,7 +38,8 @@ dl dt{font-weight:700;margin-top:.6rem}dl dd{margin:0 0 0 1rem}
 table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:.35rem .6rem;text-align:left}
 img,svg{max-width:100%;height:auto}mark.hit{background:var(--mark);color:inherit;border-radius:3px}
 #top{position:fixed;right:1rem;bottom:1rem;border:0;border-radius:50%;width:2.6rem;height:2.6rem;background:var(--acc);color:#fff;font-size:1.2rem;cursor:pointer;opacity:.85}
-@media (max-width:820px){.wrap{grid-template-columns:1fr;gap:.8rem}nav{position:static;max-height:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.5rem .9rem}nav details:not([open]) ol{display:none}}
+main>section{scroll-margin-top:5rem}
+@media (max-width:820px){header{position:static}main>section{scroll-margin-top:.5rem}.wrap{grid-template-columns:1fr;gap:.8rem}nav{position:static;max-height:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.5rem .9rem}nav details:not([open]) ol{display:none}}
 @media print{header,nav,#top{display:none}.wrap{display:block}section{break-inside:avoid;border:0}details>*{display:block!important}.quiz summary::after{content:""}}
 </style>
 </head>
@@ -51,6 +52,7 @@ img,svg{max-width:100%;height:auto}mark.hit{background:var(--mark);color:inherit
 </div><div id="bar"></div></header>
 <div class="wrap">
 <nav><details open><summary>Indice</summary><ol id="toc"></ol></details></nav>
+<script>if(matchMedia('(max-width:820px)').matches)document.querySelector('nav details').open=false</script>
 <main>
 <section id="contesto"><details open><summary><h2>1. Firenze, anni Venti del Quattrocento</h2></summary>
 <p class="hook">«Pare che sia bucato quel muro»: così Vasari, un secolo e mezzo dopo, ricordava l’effetto della <i>Trinità</i> di Masaccio. Come fa un muro a sembrare un buco? Per capirlo bisogna entrare nella Firenze del primo Quattrocento.</p>
@@ -416,7 +418,7 @@ img,svg{max-width:100%;height:auto}mark.hit{background:var(--mark);color:inherit
 <p>Dalla conoscenza generale, non verificati in una fonte consultata: l’aneddoto di Vasari sul Crocifisso, il soprannome «Tommasaccio», l’etimologia di «Gattamelata», il ruolo delle Arti a Orsanmichele, il desco da parto come vassoio per le nascite, il paragone con i monumenti equestri dell’antica Roma, il fatto che Masaccio e Donatello fossero «in stretto rapporto» (da Treccani), la descrizione di base dei procedimenti a cera persa e ad affresco a giornate. Visual e schemi del sito sono «schemi qualitativi», non riproduzioni: posizioni e proporzioni sono indicative.</p>
 <p><i>Guida costruita da ricerca sul web: confrontala con il tuo libro di testo e con gli appunti del professore.</i></p></details></section>
 </main></div>
-<button id="top" aria-label="Torna su" onclick="scrollTo(0,0)">↑</button>
+<button id="top" aria-label="Torna su" onclick="window.scrollTo({top:0})">↑</button>
 <script>
 const secs=[...document.querySelectorAll('main>section')],q=document.getElementById('q'),cnt=document.getElementById('count'),RES='risultati';
 document.getElementById('toc').innerHTML=secs.map(s=>`<li><a href="#${s.id}">${s.querySelector('h2').textContent}</a></li>`).join('');

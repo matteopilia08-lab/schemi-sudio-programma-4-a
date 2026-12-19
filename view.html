@@ -2,19 +2,22 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Viewer</title>
-<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="stylesheet" href="assets/style.css?v=14">
 <style>
-.vbar{position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line);z-index:2}
-.vbar b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.full{position:fixed;top:48px;left:0;width:100%;height:calc(100% - 48px);border:0;background:#fff}
+.vbar{position:fixed;top:0;left:0;right:0;height:calc(48px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));background:var(--card);border-bottom:1px solid var(--line);z-index:2}
+.vbar a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;flex:none}
+#vs{min-height:36px;flex:none}
+@media(max-width:420px){#vs .lb{display:none}}
+.vbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.full{position:fixed;top:calc(48px + env(safe-area-inset-top));left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;background:#fff}
 #out:not(:has(.full)){padding:72px 20px 20px;max-width:960px;margin:auto}
 </style>
 </head>
 <body>
-<div class="vbar"><a href="index.html">← Schemi</a><b id="t">Loading…</b><button id="vs" class="small" hidden></button><a id="dl" hidden>⬇</a></div>
+<div class="vbar"><a href="index.html">← Schemi</a><b id="t">Loading…</b><button id="vs" class="small" hidden></button><a id="dl" hidden aria-label="Scarica">⬇</a></div>
 <div id="out"></div>
-<script type="module" src="assets/view.js?v=13"></script>
+<script type="module" src="assets/view.js?v=14"></script>
 </body>
 </html>
