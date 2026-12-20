@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Il cammino di Cicerone</title>
 <meta name="claude:search" content="Sito interattivo di latino su Cicerone: il gioco delle nove tappe della sua vita (Arpino, Pro Roscio, Rodi, Verrine, consolato e Catilinarie, esilio, Pro Milone, filosofia, Filippiche e morte), lo scaffale delle opere da smistare per genere, il gioco dei tre registri dello stile, il Sogno di Scipione, vero o falso sulle opere e una sfida finale a quiz.">
@@ -191,15 +192,18 @@ $('lapis').innerHTML=W.map(w=>`<span>${w}</span>`).join(' ');
 const SP='speechSynthesis' in window?speechSynthesis:null;
 const pickVoice=()=>{if(!SP)return null;const v=SP.getVoices();return v.find(x=>/^la/i.test(x.lang))||v.find(x=>/^it/i.test(x.lang))||null};
 if(SP){SP.getVoices();SP.onvoiceschanged=()=>SP.getVoices()}
+/* gTTS: voce Google in latino (tl=la); se non risponde, voce del dispositivo */
+const TTS=q=>'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=la&q='+encodeURIComponent(q);
+let gttsOk=true;const AU=W.map(w=>{const a=new Audio();a.preload='auto';a.src=TTS(w.replace(/[,?]/g,''));return a});
 $('say').onclick=()=>{const s=[...$('lapis').children];s.forEach(x=>x.className='');let i=0;$('say').disabled=true;if(SP)SP.cancel();
 const fast=matchMedia('(prefers-reduced-motion:reduce)').matches,voice=pickVoice();
 const done=()=>{$('tr').innerHTML='«Fino a quando, Catilina, abuserai della nostra pazienza?»<br><span class="note">Prima Catilinaria, Senato, 8 novembre 63 a.C. Cicerone è console.</span>';$('say').disabled=false;$('say').textContent='↻ Di nuovo'};
 const step=()=>{if(i>0)s[i-1].classList.remove('hot');if(i>=s.length)return done();
  s[i].className='on hot';$('tr').textContent=T.slice(0,i+1).join(' ');const w=W[i].replace(/[,?]/g,'');i++;
- if(!SP){setTimeout(step,fast?0:520);return}
  let next=false;const go=()=>{if(next)return;next=true;clearTimeout(guard);setTimeout(step,120)};
- const u=new SpeechSynthesisUtterance(w);u.lang=voice?voice.lang:'it-IT';if(voice)u.voice=voice;u.rate=.8;u.onend=go;u.onerror=go;
- const guard=setTimeout(go,2500);SP.speak(u)};
+ const guard=setTimeout(go,3500);
+ const local=()=>{if(!SP){setTimeout(go,fast?0:520);return}const u=new SpeechSynthesisUtterance(w);u.lang=voice?voice.lang:'it-IT';if(voice)u.voice=voice;u.rate=.8;u.onend=go;u.onerror=go;SP.speak(u)};
+ const a=AU[i-1];if(gttsOk&&a){a.currentTime=0;a.onended=go;a.onerror=()=>{gttsOk=false;local()};a.play().catch(()=>{gttsOk=false;local()})}else local()};
 step()};
 
 /* GAME: 9 stations */
