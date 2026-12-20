@@ -192,9 +192,9 @@ $('lapis').innerHTML=W.map(w=>`<span>${w}</span>`).join(' ');
 const SP='speechSynthesis' in window?speechSynthesis:null;
 const pickVoice=()=>{if(!SP)return null;const v=SP.getVoices();return v.find(x=>/^la/i.test(x.lang))||v.find(x=>/^it/i.test(x.lang))||null};
 if(SP){SP.getVoices();SP.onvoiceschanged=()=>SP.getVoices()}
-/* gTTS: voce Google in latino (tl=la); se non risponde, voce del dispositivo */
+/* gTTS: MP3 latini locali (audio/cicerone), poi Google online, poi voce del dispositivo */
 const TTS=q=>'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=la&q='+encodeURIComponent(q);
-let gttsOk=true;const AU=W.map(w=>{const a=new Audio();a.preload='auto';a.src=TTS(w.replace(/[,?]/g,''));return a});
+let gttsOk=true;const AU=W.map(w=>{const a=new Audio();a.preload='auto';a.src='audio/cicerone/'+W.indexOf(w)+'.mp3';a.onerror=()=>{if(!a.dataset.g){a.dataset.g=1;a.src=TTS(w.replace(/[,?]/g,''))}};return a});
 $('say').onclick=()=>{const s=[...$('lapis').children];s.forEach(x=>x.className='');let i=0;$('say').disabled=true;if(SP)SP.cancel();
 const fast=matchMedia('(prefers-reduced-motion:reduce)').matches,voice=pickVoice();
 const done=()=>{$('tr').innerHTML='«Fino a quando, Catilina, abuserai della nostra pazienza?»<br><span class="note">Prima Catilinaria, Senato, 8 novembre 63 a.C. Cicerone è console.</span>';$('say').disabled=false;$('say').textContent='↻ Di nuovo'};
@@ -203,7 +203,7 @@ const step=()=>{if(i>0)s[i-1].classList.remove('hot');if(i>=s.length)return done
  let next=false;const go=()=>{if(next)return;next=true;clearTimeout(guard);setTimeout(step,120)};
  const guard=setTimeout(go,3500);
  const local=()=>{if(!SP){setTimeout(go,fast?0:520);return}const u=new SpeechSynthesisUtterance(w);u.lang=voice?voice.lang:'it-IT';if(voice)u.voice=voice;u.rate=.8;u.onend=go;u.onerror=go;SP.speak(u)};
- const a=AU[i-1];if(gttsOk&&a){a.currentTime=0;a.onended=go;a.onerror=()=>{gttsOk=false;local()};a.play().catch(()=>{gttsOk=false;local()})}else local()};
+ const a=AU[i-1];if(gttsOk&&a){a.currentTime=0;a.onended=go;a.play().catch(()=>{gttsOk=false;local()})}else local()};
 step()};
 
 /* GAME: 9 stations */
