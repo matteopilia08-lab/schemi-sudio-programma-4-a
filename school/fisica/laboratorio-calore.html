@@ -26,7 +26,7 @@ select:hover,.opt button:hover{border-color:color-mix(in srgb,var(--acc) 50%,var
 .read{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.read div{flex:1 1 150px;background:var(--soft);border:1px solid color-mix(in srgb,var(--acc) 18%,transparent);border-radius:12px;padding:8px 12px}
 .read span{display:block;font-size:.78rem;color:var(--mut)}.read strong{font:600 1.3rem/1.3 var(--serif)}
 .note{background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;padding:10px 12px;font-size:.92rem;margin-top:10px}
-.q{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}.q .opt{margin-top:8px;flex-wrap:wrap}.q .opt button{min-width:0;flex:1 1 7.5em}.q .opt button{background:var(--card)}.q .fb{margin-top:8px;font-size:.92rem}
+.q{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}.q .opt{margin-top:8px;flex-wrap:wrap}.q .opt button{min-width:0;flex:1 1 7.5em}.q .opt button{background:var(--card)}.q .opt button.ok{background:color-mix(in srgb,var(--ok) 18%,var(--card));border-color:var(--ok);color:var(--fg)}.q .opt button.no{background:color-mix(in srgb,var(--no) 15%,var(--card));border-color:var(--no);color:var(--fg)}.q .fb small{display:block;color:var(--mut);margin-top:2px}#retry{margin-top:6px}.q .fb{margin-top:8px;font-size:.92rem}
 .ok{color:var(--ok)}.no{color:var(--no)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
@@ -68,7 +68,7 @@ select:hover,.opt button:hover{border-color:color-mix(in srgb,var(--acc) 50%,var
 <div class="note">P = ε·σ·A·T⁴: <b>raddoppia T → potenza ×16</b>. Una superficie nera assorbe quasi tutta la radiazione e si scalda; bianca o argentata la riflette e resta fresca. Funziona anche nel vuoto: non serve aria tra sorgente e piastra.</div>
 </section>
 
-<section class="panel" id="c4" hidden><h3 style="margin-top:0">Quale modo di trasmissione?</h3><div id="quiz"></div><p id="score" class="mut"></p></section>
+<section class="panel" id="c4" hidden><h3 style="margin-top:0">Quale modo di trasmissione?</h3><div id="quiz"></div><p id="score" class="mut"></p><div class="opt"><button id="retry" hidden>🔄 Riprova</button></div></section>
 </div>
 <script>
 const $=i=>document.getElementById(i);
@@ -79,7 +79,7 @@ const fmtW=w=>w>=1e6?(w/1e6).toFixed(1).replace('.',',')+' MW':w>=1e3?(w/1e3).to
 const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));const COLD=[96,118,240],HOT=[232,93,74];const rgb=c=>`rgb(${c})`;
 // ---- 1 conduzione
 const hi=id=>{const c=$(id),k=2;const w=c.width,h=c.height;c.width=w*k;c.height=h*k;const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);return x};
-const KS=c=>Math.min(1.8,Math.max(1,.75*720/(c.canvas.clientWidth||720))),fnt=(c,w,px)=>c.font=`${w}${Math.round(px*KS(c))}px system-ui`;
+const KS=c=>Math.min(2,Math.max(1,.9*720/(c.canvas.clientWidth||720))),fnt=(c,w,px)=>c.font=`${w}${Math.round(px*KS(c))}px system-ui`;
 const c1=hi('cv1');let pk=[];
 function phi(){return +$('mat').value*+$('a').value*(+$('t1').value-+$('t2').value)/ +$('d').value}
 function upd1(){$('vd').textContent=(+$('d').value*100).toFixed(0)+' cm';$('va').textContent=(+$('a').value).toFixed(1).replace('.',',')+' m²';$('vt1').textContent=$('t1').value+' °C';$('vt2').textContent=$('t2').value+' °C';
@@ -100,9 +100,9 @@ function draw1(t){const W=720,H=300,wid=60+(+$('d').value/0.5)*300,x0=(W-wid)/2,
  pk.forEach(q=>{q.x+=0.004+rate*0.012;if(q.x>1){q.x=0;q.y=Math.random()}c1.fillStyle='#f5a524';c1.beginPath();c1.arc(x0+q.x*wid,y0+q.y*h,3.2,0,7);c1.fill()});
  c1.fillStyle=TH.mut;fnt(c1,'',13);c1.fillText('spessore d',x0+wid/2,y0+h+34);c1.fillRect(x0,y0+h+14,wid,2)}
 // ---- 2 convezione
-const c2=hi('cv2'),W2=720,H2=340,TOP=28,BOT=H2-22,P2=[];let fan=false,ov=false,S=0,F=0,paths=null,pkey='';
+const c2=hi('cv2'),W2=720,H2=340,P2=[];let TOP=28,BOT=H2-22;let fan=false,ov=false,S=0,F=0,paths=null,pkey='';
 // Flow from a stream function: two cells rising in the middle (natural), one big loop pushed by the fan (forced).
-const Hh=BOT-TOP,yy=y=>(y-TOP)/Hh;
+let Hh=BOT-TOP;const yy=y=>(y-TOP)/Hh;
 function psi(x,y){const X=x/W2,Y=yy(y);return -S*Math.sin(2*Math.PI*X)*Math.sin(Math.PI*Y)*(1-F)+F*1.6*Math.sin(Math.PI*X)*Math.sin(Math.PI*Y)}
 function vel(x,y){const e=1;return[(psi(x,y+e)-psi(x,y-e))/(2*e)*260,-(psi(x+e,y)-psi(x-e,y))/(2*e)*260]}
 for(let i=0;i<320;i++)P2.push({x:20+Math.random()*(W2-40),y:TOP+6+Math.random()*(Hh-12),t:.25+Math.random()*.1});
@@ -116,12 +116,13 @@ function streams(){const out=[],two=F<.5,cells=two?[0,.5]:[0];
    const x=W2*(two?c0+Xp/(2*Math.PI):Xp/Math.PI);top.push([x,TOP+Hh*Yp/Math.PI]);bot.push([x,TOP+Hh*(1-Yp/Math.PI)])}
   out.push(top.concat(bot.reverse()))}
  return out}
-function label(txt,x,y,c){let s=13*KS(c2);c2.font=`600 ${s}px system-ui`;let w=c2.measureText(txt).width+12;if(w>W2-8){s*=(W2-20)/(w-12);c2.font=`600 ${s}px system-ui`;w=c2.measureText(txt).width+12}x=Math.min(Math.max(x,w/2+4),W2-w/2-4);c2.fillStyle=TH['cv-label'];c2.fillRect(x-w/2,y-s,w,s*1.45);c2.fillStyle=c;c2.fillText(txt,x,y)}
+function label(txt,x,y,c){let s=11*KS(c2);c2.font=`600 ${s}px system-ui`;let w=c2.measureText(txt).width+12;if(w>W2-8){s*=(W2-20)/(w-12);c2.font=`600 ${s}px system-ui`;w=c2.measureText(txt).width+12}x=Math.min(Math.max(x,w/2+4),W2-w/2-4);c2.fillStyle=TH['cv-label'];c2.fillRect(x-w/2,y-s,w,s*1.45);c2.fillStyle=c;c2.fillText(txt,x,y)}
 function arrow(x,y,u,v,c){const a=Math.atan2(v,u);c2.save();c2.translate(x,y);c2.rotate(a);c2.beginPath();c2.moveTo(8,0);c2.lineTo(-5,-6);c2.lineTo(-5,6);c2.closePath();c2.fillStyle=c;c2.fill();c2.restore()}
 function draw2(t){const heat=+$('h').value/100;
+ const ks=KS(c2),nt=Math.round(28*Math.min(ks,1.6)),nb=H2-Math.round(22*Math.min(ks,1.6));if(nt!==TOP||nb!==BOT){TOP=nt;BOT=nb;Hh=BOT-TOP;pkey=''}
  S+=((heat*1.0)-S)*.02;F+=((fan?1:0)-F)*.03;
  c2.clearRect(0,0,W2,H2);
- c2.fillStyle=TH['cv-lid'];c2.fillRect(0,0,W2,TOP);c2.fillStyle=TH.mut;c2.font=`${Math.min(19,Math.round(12*KS(c2)))}px system-ui`;c2.textAlign='center';c2.textBaseline='middle';c2.fillText('❄️ coperchio freddo: cede calore',W2/2,TOP/2+1);
+ c2.fillStyle=TH['cv-lid'];c2.fillRect(0,0,W2,TOP);c2.fillStyle=TH.mut;c2.font=`${Math.round(Math.min(12*ks,TOP-6))}px system-ui`;c2.textAlign='center';c2.textBaseline='middle';c2.fillText('❄️ coperchio freddo: cede calore',W2/2,TOP/2+1);
  c2.fillStyle=TH['cv-base'];c2.fillRect(0,BOT,W2,H2-BOT);c2.fillStyle=`rgba(232,93,74,${.15+heat*.85})`;c2.fillRect(W2/2-110,BOT,220,H2-BOT);
  c2.fillStyle=heat>.3?'#fff':TH.fg;c2.fillText(heat?'🔥 fornello':'fornello spento',W2/2,BOT+(H2-BOT)/2+1);c2.textBaseline='alphabetic';
  // particles: carried by the flow, heated at the bottom middle, cooled at the top, a little random motion (diffusion)
@@ -167,12 +168,20 @@ function draw3(){const W=720,H=300,sx=90,px=600,pw=26,py=60,ph_=180;c3.clearRect
  plate+=absorbed*2.2-(plate-20)*.012;plate=Math.max(20,Math.min(plate,140));
  c3.fillStyle=TH.mut;fnt(c3,'',12);c3.textAlign='center';c3.fillText('sorgente',sx,H-14);c3.fillText('piastra',px+pw/2,H-14);c3.fillText('vuoto: nessuna materia in mezzo',350,H-14);upd3()}
 // ---- 4 quiz
-const Q=[['Il manico del cucchiaio nella minestra diventa caldo',0],['L’aria calda sale sopra il termosifone',1],['Senti caldo davanti al camino, anche se l’aria è fredda',2],['Il Sole scalda la Terra',2],['L’asciugacapelli soffia aria calda sulla pelle',1],['Un piumino ti tiene caldo (aria ferma: il calore passa pochissimo)',0]];
+const Q=[['Il manico del cucchiaio nella minestra diventa caldo',0,'Il calore passa da particella a particella lungo il metallo, senza che il metallo si sposti.'],
+ ['L’aria calda sale sopra il termosifone',1,'L’aria scaldata si dilata, diventa meno densa e sale: è il fluido stesso a muoversi e a portare il calore.'],
+ ['Senti caldo davanti al camino, anche se l’aria è fredda',2,'Il fuoco emette radiazione infrarossa che arriva direttamente a te, senza bisogno di scaldare l’aria.'],
+ ['Il Sole scalda la Terra',2,'Tra il Sole e la Terra c’è il vuoto: solo l’irraggiamento può attraversarlo.'],
+ ['L’asciugacapelli soffia aria calda sulla pelle',1,'Il calore viaggia con l’aria spinta dalla ventola: è convezione forzata.'],
+ ['Un piumino ti tiene caldo (aria ferma: il calore passa pochissimo)',0,'Le piume intrappolano l’aria e le impediscono di muoversi: resta solo la conduzione, e l’aria ferma conduce pochissimo (λ ≈ 0,025).']];
 const N=['Conduzione','Convezione','Irraggiamento'];let sc=0,done=0;
-$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b><div class="opt">${N.map((n,j)=>`<button data-i="${i}" data-j="${j}">${n}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+function quiz(){sc=0;done=0;$('score').textContent='';$('retry').hidden=true;
+ $('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b><div class="opt">${N.map((n,j)=>`<button data-i="${i}" data-j="${j}">${n}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('')}
+quiz();$('retry').onclick=quiz;
 $('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,box=b.closest('.q');if(box.dataset.done)return;box.dataset.done=1;done++;
- const ok=Q[i][1]===j;if(ok)sc++;box.querySelector('.fb').innerHTML=ok?'<span class="ok">✅ Giusto!</span>':`<span class="no">❌ In realtà è ${N[Q[i][1]].toLowerCase()}.</span>`;
- $('score').textContent=`Punteggio: ${sc}/${Q.length}`};
+ const ok=Q[i][1]===j;if(ok)sc++;b.classList.add(ok?'ok':'no');if(!ok)box.querySelector(`button[data-j="${Q[i][1]}"]`).classList.add('ok');
+ box.querySelector('.fb').innerHTML=(ok?'<span class="ok">✅ Giusto!</span>':`<span class="no">❌ In realtà è ${N[Q[i][1]].toLowerCase()}.</span>`)+`<small>${Q[i][2]}</small>`;
+ $('score').textContent=`Punteggio: ${sc}/${Q.length}`+(done===Q.length?(sc===Q.length?' 🎉 Perfetto!':' — riprova per fare 6/6'):'');$('retry').hidden=done<Q.length};
 // ---- loop
 let lastT=0;function loop(t){requestAnimationFrame(loop);if(t-lastT<15)return;lastT=t;if(cur==='c1')draw1(t);else if(cur==='c2')draw2(t);else if(cur==='c3')draw3()}
 requestAnimationFrame(loop);
