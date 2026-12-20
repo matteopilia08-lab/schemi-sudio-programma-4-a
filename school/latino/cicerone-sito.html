@@ -188,9 +188,19 @@ const save=(k,v)=>{try{localStorage.setItem('cic:'+k,JSON.stringify(v))}catch(e)
 const W=['Quo','usque','tandem','abutere,','Catilina,','patientia','nostra?'];
 const T=['Fino','a quando','dunque','abuserai,','Catilina,','della pazienza','nostra?'];
 $('lapis').innerHTML=W.map(w=>`<span>${w}</span>`).join(' ');
-$('say').onclick=()=>{const s=[...$('lapis').children];s.forEach(x=>x.className='');let i=0;$('say').disabled=true;
-const step=()=>{if(i>0)s[i-1].classList.remove('hot');if(i<s.length){s[i].className='on hot';$('tr').textContent=T.slice(0,i+1).join(' ');i++;setTimeout(step,matchMedia('(prefers-reduced-motion:reduce)').matches?0:520)}
-else{$('tr').innerHTML='«Fino a quando, Catilina, abuserai della nostra pazienza?»<br><span class="note">Prima Catilinaria, Senato, 8 novembre 63 a.C. Cicerone è console.</span>';$('say').disabled=false;$('say').textContent='↻ Di nuovo'}};step()};
+const SP='speechSynthesis' in window?speechSynthesis:null;
+const pickVoice=()=>{if(!SP)return null;const v=SP.getVoices();return v.find(x=>/^la/i.test(x.lang))||v.find(x=>/^it/i.test(x.lang))||null};
+if(SP){SP.getVoices();SP.onvoiceschanged=()=>SP.getVoices()}
+$('say').onclick=()=>{const s=[...$('lapis').children];s.forEach(x=>x.className='');let i=0;$('say').disabled=true;if(SP)SP.cancel();
+const fast=matchMedia('(prefers-reduced-motion:reduce)').matches,voice=pickVoice();
+const done=()=>{$('tr').innerHTML='«Fino a quando, Catilina, abuserai della nostra pazienza?»<br><span class="note">Prima Catilinaria, Senato, 8 novembre 63 a.C. Cicerone è console.</span>';$('say').disabled=false;$('say').textContent='↻ Di nuovo'};
+const step=()=>{if(i>0)s[i-1].classList.remove('hot');if(i>=s.length)return done();
+ s[i].className='on hot';$('tr').textContent=T.slice(0,i+1).join(' ');const w=W[i].replace(/[,?]/g,'');i++;
+ if(!SP){setTimeout(step,fast?0:520);return}
+ let next=false;const go=()=>{if(next)return;next=true;clearTimeout(guard);setTimeout(step,120)};
+ const u=new SpeechSynthesisUtterance(w);u.lang=voice?voice.lang:'it-IT';if(voice)u.voice=voice;u.rate=.8;u.onend=go;u.onerror=go;
+ const guard=setTimeout(go,2500);SP.speak(u)};
+step()};
 
 /* GAME: 9 stations */
 const ST=[
