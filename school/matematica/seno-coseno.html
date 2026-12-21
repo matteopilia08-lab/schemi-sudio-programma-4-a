@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seno, coseno, tangente e cotangente</title>
-<meta name="claude:search" content="Pagina interattiva di trigonometria per la scuola superiore su seno, coseno, tangente e cotangente. Si trascina un punto sulla circonferenza goniometrica o si usa uno slider per vedere seno, coseno, tangente e cotangente dell'angolo e il grafico della funzione. Un interruttore passa tra le quattro funzioni e cambia anche il formulario, con proprietà, archi associati e formule di addizione, duplicazione e bisezione. Spiega passo passo come si ricavano i valori notevoli con il mezzo quadrato e il mezzo triangolo equilatero, e ha uno schema riassuntivo statico con tutti gli angoli notevoli e il confronto tra le quattro funzioni.">
+<meta name="claude:search" content="Pagina interattiva di trigonometria per la scuola superiore su seno, coseno, tangente e cotangente. Si trascina un punto sulla circonferenza goniometrica o si usa uno slider per vedere seno, coseno, tangente e cotangente dell'angolo e il grafico della funzione. Un interruttore passa tra le quattro funzioni e cambia anche il formulario, con proprietà, archi associati e formule di addizione, duplicazione e bisezione. Spiega bene gli angoli e archi associati con una circonferenza interattiva che mostra le simmetrie, la regola per ricordarli e una tabella completa. Spiega passo passo come si ricavano i valori notevoli con il mezzo quadrato e il mezzo triangolo equilatero, e ha uno schema riassuntivo statico con tutti gli angoli notevoli e il confronto tra le quattro funzioni.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -257,6 +257,83 @@ td:first-child,th:first-child{text-align:left}
     </div>
 
   </div>
+</section>
+
+<style>
+.as{padding-top:40px}
+.as h2{font-size:clamp(26px,4vw,36px)}
+.as>p{color:var(--mute);margin:6px 0 18px;max-width:75ch}
+.asg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media(max-width:820px){.asg{grid-template-columns:minmax(0,1fr)}}
+#asC{max-width:420px;margin:0 auto}
+.asx{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.asx h3{font-size:24px;margin-bottom:4px}
+.asx .tag{display:inline-block;font-size:13px;font-weight:600;color:var(--on-acc);background:var(--acc);border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.asx p{margin:0 0 10px}
+.fl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.fl li{background:var(--card2);border-radius:10px;padding:8px 12px;transition:box-shadow .18s}
+.fl li.on{box-shadow:inset 0 0 0 2px var(--acc);font-weight:700}
+.fl li.on .f{color:var(--acc)}
+.rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
+.rule>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;border-top:3px solid var(--acc)}
+.rule h3{font-size:19px;margin-bottom:8px}
+.rule p,.rule ul,.rule ol{margin:0 0 8px}
+.rule ul,.rule ol{padding-left:20px}
+.ast{margin-top:18px}
+.ast td,.ast th{white-space:nowrap}
+.ast td.on,.ast th.on{color:var(--acc);font-weight:700;background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:10px}
+.ex div{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:15px}
+.ex b{display:block;font-family:var(--serif);font-size:18px}
+.ex small{color:var(--mute)}
+</style>
+<section class="wrap as">
+  <h2>Angoli e archi associati</h2>
+  <p>Due angoli si dicono <b>associati</b> quando i loro punti sulla circonferenza goniometrica sono <b>simmetrici</b> (rispetto a un asse, all'origine o a una bisettrice) oppure ruotati di 90°. Le coordinate dei due punti sono quindi le stesse, al massimo scambiate o con il segno cambiato: per questo seno, coseno, tangente e cotangente di un angolo qualsiasi si riportano sempre a quelli di un angolo α del primo quadrante.</p>
+  <div class="asg">
+    <div class="panel">
+      <h3>Scegli l'angolo associato e muovi α</h3>
+      <svg id="asC" viewBox="-135 -135 270 270" aria-label="Circonferenza con un angolo e il suo associato"></svg>
+      <div class="ctr">
+        <label for="asA" style="font-size:14px;color:var(--mute)">α acuto</label>
+        <input type="range" id="asA" min="5" max="85" step="1" value="30">
+      </div>
+      <div class="chips" id="asB"></div>
+    </div>
+    <div class="asx" id="asX"></div>
+  </div>
+
+  <div class="rule">
+    <div>
+      <h3>1. Cambia la funzione?</h3>
+      <p>Guarda l'angolo "fisso" che compare insieme ad α:</p>
+      <ul>
+        <li><b>π o 2π</b> (sull'asse x, orizzontale): la funzione <b>resta la stessa</b>. Esempio: sin(π − α) = <b>sin</b> α.</li>
+        <li><b>π/2 o 3π/2</b> (sull'asse y, verticale): la funzione <b>si scambia</b> con la sua cofunzione: sin ↔ cos, tan ↔ cot. Esempio: sin(π/2 + α) = <b>cos</b> α.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>2. Che segno metto?</h3>
+      <ol>
+        <li>Fai finta che α sia <b>acuto</b> (tra 0° e 90°).</li>
+        <li>Guarda in che <b>quadrante</b> cade l'angolo associato.</li>
+        <li>Metti il segno che ha in quel quadrante la funzione <b>di partenza</b> (quella a sinistra dell'uguale).</li>
+      </ol>
+      <p>Esempio: cos(π/2 + α). π/2 + α è nel II quadrante, dove il coseno è negativo; π/2 scambia cos con sin → <b>−sin α</b>.</p>
+    </div>
+    <div>
+      <h3>Come si usano: esempi</h3>
+      <div class="ex">
+        <div><b>cos 150° = −√3/2</b><small>150° = 180° − 30°: cos(π − α) = −cos α</small></div>
+        <div><b>sin 120° = √3/2</b><small>120° = 90° + 30°: sin(π/2 + α) = cos α</small></div>
+        <div><b>tan 225° = 1</b><small>225° = 180° + 45°: tan(π + α) = tan α</small></div>
+        <div><b>cot 300° = −√3/3</b><small>300° = 270° + 30°: cot(3π/2 + α) = −tan α</small></div>
+        <div><b>sin(−60°) = −√3/2</b><small>angolo opposto: sin(−α) = −sin α</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll ast"><table id="asT"></table></div>
 </section>
 
 <style>
@@ -521,6 +598,49 @@ function draw(){
   $('quad').innerHTML=q?`α è nel <b>${q} quadrante</b>: `+(sc?`sin α è ${sg(y)}, cos α è ${sg(x)}.`:`sin α e cos α hanno ${x*y>0?'lo stesso segno':'segni opposti'}, quindi ${fn} α è ${sg(x*y)}.`)
     :`α = ${a}° sta su un asse: `+(sc?(Math.abs(y)<1e-9?'sin α = 0':'cos α = 0'):Math.abs(x)<1e-9?(fn==='tan'?'cos α = 0, quindi tan α non esiste (asintoto).':'cot α = 0.'):(fn==='cot'?'sin α = 0, quindi cot α non esiste (asintoto).':'tan α = 0.'))
 }
+/* --- angoli associati --- */
+const AS=[
+['-a','−α','opposto','Simmetria rispetto all\'asse x','P e P\' hanno la stessa ascissa e ordinate opposte: il coseno resta uguale, il seno cambia segno.',t=>-t,'x',['−sin α','cos α','−tan α','−cot α']],
+['pi-a','π − α','supplementare','Simmetria rispetto all\'asse y','P e P\' hanno la stessa altezza ma ascisse opposte: il seno resta uguale, il coseno cambia segno.',t=>Math.PI-t,'y',['sin α','−cos α','−tan α','−cot α']],
+['pi+a','π + α','differiscono di π','Simmetria rispetto all\'origine','P\' è dalla parte opposta di P rispetto al centro: seno e coseno cambiano entrambi segno, quindi tangente e cotangente restano uguali.',t=>Math.PI+t,'o',['−sin α','−cos α','tan α','cot α']],
+['2pi-a','2π − α','esplementare','Simmetria rispetto all\'asse x','Fare un giro completo meno α porta allo stesso punto di −α: stesso coseno, seno opposto.',t=>2*Math.PI-t,'x',['−sin α','cos α','−tan α','−cot α']],
+['pi2-a','π/2 − α','complementare','Simmetria rispetto alla bisettrice y = x','La bisettrice scambia le coordinate: l\'ascissa di P diventa l\'ordinata di P\'. Seno e coseno si scambiano, e così tangente e cotangente.',t=>Math.PI/2-t,'b',['cos α','sin α','cot α','tan α']],
+['pi2+a','π/2 + α','differiscono di π/2','Rotazione di 90° in senso antiorario','Ruotando di 90° le coordinate si scambiano e la nuova ascissa cambia segno: P = (c ; s) diventa P\' = (−s ; c).',t=>Math.PI/2+t,'r',['cos α','−sin α','−cot α','−tan α']],
+['3pi2-a','3π/2 − α','','Simmetria rispetto alla bisettrice y = −x','Le coordinate si scambiano e cambiano entrambe segno: P = (c ; s) diventa P\' = (−s ; −c).',t=>1.5*Math.PI-t,'B',['−cos α','−sin α','cot α','tan α']],
+['3pi2+a','3π/2 + α','','Rotazione di 270° (cioè di 90° in senso orario)','Le coordinate si scambiano e la nuova ordinata cambia segno: P = (c ; s) diventa P\' = (s ; −c).',t=>1.5*Math.PI+t,'R',['−cos α','sin α','−cot α','−tan α']]
+];
+const FI={sin:0,cos:1,tan:2,cot:3},FS=['sin','cos','tan','cot'];
+let asK='pi-a',asA=30;
+$('asB').innerHTML=AS.map(([k,l])=>`<button data-as="${k}">${l}</button>`).join('');
+$('asB').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{asK=b.dataset.as;drawAs()}));
+$('asA').addEventListener('input',e=>{asA=+e.target.value;drawAs()});
+function drawAs(){
+  const it=AS.find(x=>x[0]===asK),[k,l,nm,sym,why,fa,ax,res]=it;
+  const r=asA*Math.PI/180,r2=fa(r),P=[R*Math.cos(r),-R*Math.sin(r)],Q=[R*Math.cos(r2),-R*Math.sin(r2)];
+  const S='var(--sin)',K='var(--cos)';
+  let g=`<line class="ax" x1="-125" y1="0" x2="125" y2="0"/><line class="ax" x1="0" y1="-125" x2="0" y2="125"/><circle r="${R}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const AX={x:[-130,0,130,0],y:[0,-130,0,130],b:[-92,92,92,-92],B:[-92,-92,92,92],o:[-1.3*P[0],-1.3*P[1],1.3*P[0],1.3*P[1]]}[ax];
+  if(AX)g+=`<line x1="${AX[0]}" y1="${AX[1]}" x2="${AX[2]}" y2="${AX[3]}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  if(ax==='o')g+=`<circle r="4" fill="var(--acc)"/>`;
+  if(ax!=='o'&&AX)g+=`<line x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="var(--mute)" stroke-dasharray="2 4"/>`;
+  if(ax==='r'||ax==='R'){const rr=58,e=r2;g+=`<path d="M${rr*Math.cos(r)} ${-rr*Math.sin(r)} A${rr} ${rr} 0 0 ${ax==='R'?1:0} ${rr*Math.cos(e)} ${-rr*Math.sin(e)}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="7 5"/>`}
+  const seg=(p,o)=>`<line x1="${p[0]}" y1="0" x2="${p[0]}" y2="${p[1]}" stroke="${S}" stroke-width="4" opacity="${o}"/><line x1="0" y1="1" x2="${p[0]}" y2="1" stroke="${K}" stroke-width="4" opacity="${o}"/><line x1="0" y1="0" x2="${p[0]}" y2="${p[1]}" stroke="var(--ink)" stroke-width="1.8" opacity="${o}"/>`;
+  g+=seg(P,.55)+seg(Q,1);
+  g+=`<path d="M22 0 A22 22 0 0 0 ${22*Math.cos(r)} ${-22*Math.sin(r)}" fill="none" stroke="var(--mute)" stroke-width="2"/>`;
+  const lab=(p,t)=>{const n=Math.hypot(p[0],p[1]),x=p[0]/n*(R+16),y=p[1]/n*(R+16);return `<text class="k" x="${x}" y="${y+4}" text-anchor="${x>8?'start':x<-8?'end':'middle'}">${t}</text>`};
+  g+=`<circle cx="${P[0]}" cy="${P[1]}" r="6" fill="var(--mute)" stroke="#fff" stroke-width="2"/><circle cx="${Q[0]}" cy="${Q[1]}" r="8" fill="var(--acc)" stroke="#fff" stroke-width="2.5"/>`+lab(P,'P (α)')+lab(Q,'P\'');
+  $('asC').innerHTML=g;
+  $('asB').querySelectorAll('button').forEach(b=>b.classList.toggle('cur',b.dataset.as===k));
+  const c=fmt(Math.cos(r)),s2=fmt(Math.sin(r)),c2=fmt(Math.cos(r2)),s3=fmt(Math.sin(r2));
+  const deg=Math.round((((fa(r)*180/Math.PI)%360)+360)%360);
+  $('asX').innerHTML=`<h3>${l}</h3>${nm?`<span class="tag">angolo ${nm}</span>`:''}
+  <p><b>${sym}.</b> ${why}</p>
+  <p style="color:var(--mute);font-size:15px">Con α = ${asA}°: P = (${c} ; ${s2}), P' = (${c2} ; ${s3}), l'angolo associato misura ${deg}°.</p>
+  <ul class="fl">${FS.map((f,i)=>`<li class="${f===fn?'on':''}"><span class="f">${f}(${l}) = ${res[i]}</span></li>`).join('')}</ul>`;
+  const fi=FI[fn];
+  $('asT').innerHTML=`<thead><tr><th>angolo</th><th>nome</th>${FS.map((f,i)=>`<th class="${i===fi?'on':''}">${f}</th>`).join('')}</tr></thead><tbody>`+
+    AS.map(([k2,l2,n2,,,,,r3])=>`<tr><td><b>${l2}</b></td><td>${n2||'—'}</td>${r3.map((v,i)=>`<td class="${i===fi?'on':''}">${v}</td>`).join('')}</tr>`).join('')+'</tbody>';
+}
 let pth={};
 function setFn(f){
   fn=f;root.dataset.fn=f;
@@ -532,6 +652,7 @@ function setFn(f){
   [['tS','sin'],['tC','cos'],['tT','tan'],['tK','cot']].forEach(([i,k])=>$(i).classList.toggle('hl',f===k));
   $('cards').innerHTML=F[f].map(card).join('');
   axes();
+  drawAs();
   pth={};for(const k of [f,MATE[f]])pth[k]=curve(FN[k]);
   draw();
 }
