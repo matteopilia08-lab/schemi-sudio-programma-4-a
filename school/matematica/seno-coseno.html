@@ -64,6 +64,10 @@ svg{display:block;width:100%;height:auto;touch-action:none}
 .readout b{font:600 clamp(20px,3.4vw,28px)/1.2 var(--serif)}
 .readout .on{box-shadow:inset 0 0 0 2px var(--acc)}
 .readout .on b{color:var(--acc)}
+.readout button{display:flex;flex-direction:column;justify-content:flex-start;font:inherit;color:inherit;text-align:left;border:0;background:var(--card2);border-radius:12px;padding:10px 12px;cursor:pointer;transition:box-shadow .18s}
+.readout button:hover{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
+.readout button.on{box-shadow:inset 0 0 0 2px var(--acc)}
+#graph{cursor:crosshair}
 .ctr{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
 .ctr input[type=range]{flex:1 1 220px;accent-color:var(--acc);height:44px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -78,16 +82,17 @@ svg{display:block;width:100%;height:auto;touch-action:none}
     <h3>Circonferenza goniometrica (raggio 1)</h3>
     <svg id="circ" viewBox="-135 -135 270 270" aria-label="Circonferenza goniometrica interattiva"></svg>
     <p class="note" id="quad"></p>
+    <p class="note">Puoi trascinare il punto sia sulla circonferenza sia sul grafico, e toccare un riquadro (sin, cos, tan, cot) per cambiare funzione.</p>
   </div>
   <div class="panel">
     <h3 id="gTitle">Grafico di y = sin x tra 0 e 2π</h3>
     <svg id="graph" viewBox="0 0 420 230" aria-label="Grafico della funzione"></svg>
     <div class="readout">
       <div id="rA"><small>Angolo α</small><b id="vA"></b></div>
-      <div id="rS"><small>sin α</small><b id="vS"></b></div>
-      <div id="rC"><small>cos α</small><b id="vC"></b></div>
-      <div id="rT"><small>tan α</small><b id="vT"></b></div>
-      <div id="rK"><small>cot α</small><b id="vK"></b></div>
+      <button id="rS" data-f="sin" title="Passa a sin"><small>sin α</small><b id="vS"></b></button>
+      <button id="rC" data-f="cos" title="Passa a cos"><small>cos α</small><b id="vC"></b></button>
+      <button id="rT" data-f="tan" title="Passa a tan"><small>tan α</small><b id="vT"></b></button>
+      <button id="rK" data-f="cot" title="Passa a cot"><small>cot α</small><b id="vK"></b></button>
     </div>
     <div class="ctr">
       <label for="ang" style="font-size:14px;color:var(--mute)">α in gradi</label>
@@ -110,7 +115,7 @@ td:first-child,th:first-child{text-align:left}
 </style>
 <section class="wrap tab">
   <h2>Valori notevoli</h2>
-  <p>La riga della funzione scelta è evidenziata. Tocca un angolo per vederlo sulla circonferenza.</p>
+  <p>La riga della funzione scelta è evidenziata.</p>
   <div class="scroll"><table id="vt"></table></div>
 </section>
 
@@ -466,9 +471,9 @@ function axes(){
 
 /* --- chips e tabella --- */
 const notable=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360];
-$('chips').innerHTML=notable.map(d=>`<button data-d="${d}">${d}°</button>`).join('');
+$('chips').innerHTML=notable.slice(0,-1).map(d=>`<button data-d="${d}">${d}°</button>`).join('');
 const cols=[0,30,45,60,90,180,270,360];
-$('vt').innerHTML=`<thead><tr><th>α</th>${cols.map(d=>`<th><button data-d="${d}" style="border:0;background:none;color:inherit;font:inherit;min-height:36px;cursor:pointer;text-decoration:underline dotted">${d}°</button></th>`).join('')}</tr></thead>
+$('vt').innerHTML=`<thead><tr><th>α</th>${cols.map(d=>`<th>${d}°</th>`).join('')}</tr></thead>
 <tbody><tr><td>radianti</td>${cols.map(d=>`<td>${EX[d][2]}</td>`).join('')}</tr>
 <tr id="tS"><td>sin α</td>${cols.map(d=>`<td>${EX[d][0]}</td>`).join('')}</tr>
 <tr id="tC"><td>cos α</td>${cols.map(d=>`<td>${EX[d][1]}</td>`).join('')}</tr>
@@ -664,6 +669,14 @@ $('bTan').addEventListener('click',()=>setFn('tan'));
 $('bCot').addEventListener('click',()=>setFn('cot'));
 $('ang').addEventListener('input',e=>setA(+e.target.value));
 
+document.querySelectorAll('.readout [data-f]').forEach(b=>b.addEventListener('click',()=>setFn(b.dataset.f)));
+/* trascinamento sul grafico */
+let gdrag=false;
+const angG=ev=>{const p=G.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(G.getScreenCTM().inverse());let d=(q.x-34)/372*360;d=Math.max(0,Math.min(360,d));for(const n of notable)if(Math.abs(d-n)<3)return n;return d};
+G.addEventListener('pointerdown',ev=>{gdrag=true;G.setPointerCapture(ev.pointerId);setA(angG(ev))});
+G.addEventListener('pointermove',ev=>{if(gdrag)setA(angG(ev))});
+G.addEventListener('pointerup',()=>gdrag=false);
+G.addEventListener('pointercancel',()=>gdrag=false);
 /* trascinamento sulla circonferenza */
 let drag=false;
 const angFrom=ev=>{const p=C.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(C.getScreenCTM().inverse());let d=Math.atan2(-q.y,q.x)*180/Math.PI;if(d<0)d+=360;
