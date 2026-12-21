@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seno e coseno</title>
-<meta name="claude:search" content="Pagina interattiva di trigonometria per la scuola superiore su seno e coseno. Si trascina un punto sulla circonferenza goniometrica o si usa uno slider per vedere seno e coseno dell'angolo e il grafico della funzione. Un interruttore passa da seno a coseno e cambia anche il formulario, con proprietà, archi associati, formule di addizione, duplicazione, bisezione, prostaferesi ed equazioni elementari. Spiega passo passo come si ricavano i valori notevoli con il mezzo quadrato e il mezzo triangolo equilatero, e ha uno schema riassuntivo statico con tutti gli angoli notevoli e il confronto tra seno e coseno.">
+<title>Seno, coseno, tangente e cotangente</title>
+<meta name="claude:search" content="Pagina interattiva di trigonometria per la scuola superiore su seno, coseno, tangente e cotangente. Si trascina un punto sulla circonferenza goniometrica o si usa uno slider per vedere seno, coseno, tangente e cotangente dell'angolo e il grafico della funzione. Un interruttore passa tra le quattro funzioni e cambia anche il formulario, con proprietà, archi associati e formule di addizione, duplicazione e bisezione. Spiega passo passo come si ricavano i valori notevoli con il mezzo quadrato e il mezzo triangolo equilatero, e ha uno schema riassuntivo statico con tutti gli angoli notevoli e il confronto tra le quattro funzioni.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf9fd,#0b0a12);--ink:light-dark(#14111f,#f3f1f9);--mute:light-dark(#676179,#a29db8);--line:light-dark(#e6e1f2,#2a2540);--card:light-dark(#ffffff,#13111d);--card2:light-dark(#f3f0fb,#1b1829);--sin:light-dark(#7c3aed,#a78bfa);--cos:light-dark(#b45309,#f0b86e);--on-acc:light-dark(#ffffff,#0b0a12);--glow:light-dark(rgba(124,58,237,.07),rgba(139,92,246,.14));--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--acc:var(--sin);--acc2:var(--cos)}
+:root{color-scheme:light dark;--bg:light-dark(#faf9fd,#0b0a12);--ink:light-dark(#14111f,#f3f1f9);--mute:light-dark(#676179,#a29db8);--line:light-dark(#e6e1f2,#2a2540);--card:light-dark(#ffffff,#13111d);--card2:light-dark(#f3f0fb,#1b1829);--sin:light-dark(#7c3aed,#a78bfa);--cos:light-dark(#b45309,#f0b86e);--tan:light-dark(#0f766e,#5eead4);--cot:light-dark(#be185d,#f9a8d4);--on-acc:light-dark(#ffffff,#0b0a12);--glow:light-dark(rgba(124,58,237,.07),rgba(139,92,246,.14));--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--acc:var(--sin);--acc2:var(--cos)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root[data-fn=cos]{--acc:var(--cos);--acc2:var(--sin)}
+:root[data-fn=cos]{--acc:var(--cos)}:root[data-fn=tan]{--acc:var(--tan)}:root[data-fn=cot]{--acc:var(--cot)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 60%) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
@@ -29,8 +29,8 @@ header{background:radial-gradient(90% 140% at 0% 0%,color-mix(in srgb,var(--sin)
 header .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;padding-top:28px;padding-bottom:24px}
 header h1{font-size:clamp(34px,6vw,52px);background:linear-gradient(120deg,var(--ink) 0%,var(--acc) 70%,color-mix(in srgb,var(--acc) 70%,#000) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
 header p{margin:8px 0 0;max-width:56ch;color:var(--mute)}
-.tog{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
-.tog button{border:0;border-radius:999px;padding:0 22px;min-height:44px;background:none;color:var(--mute);font-weight:600;font-size:17px;transition:background .18s,color .18s}
+.tog{display:flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tog button{border:0;border-radius:999px;padding:0 18px;min-height:44px;background:none;color:var(--mute);font-weight:600;font-size:17px;transition:background .18s,color .18s}
 .tog button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 30%,transparent)}
 </style>
 <header>
@@ -42,6 +42,8 @@ header p{margin:8px 0 0;max-width:56ch;color:var(--mute)}
     <div class="tog" role="group" aria-label="Scegli la funzione">
       <button id="bSin" aria-pressed="true">Seno</button>
       <button id="bCos" aria-pressed="false">Coseno</button>
+      <button id="bTan" aria-pressed="false">Tangente</button>
+      <button id="bCot" aria-pressed="false">Cotangente</button>
     </div>
   </div>
 </header>
@@ -56,7 +58,7 @@ svg{display:block;width:100%;height:auto;touch-action:none}
 .ax{stroke:var(--mute);stroke-width:1}
 .grid{stroke:var(--line);stroke-width:1}
 .tx{fill:var(--mute);font:11px Inter,sans-serif}
-.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-top:14px}
 .readout div{background:var(--card2);border-radius:12px;padding:10px 12px}
 .readout small{display:block;color:var(--mute);font-size:13px}
 .readout b{font:600 clamp(20px,3.4vw,28px)/1.2 var(--serif)}
@@ -84,6 +86,8 @@ svg{display:block;width:100%;height:auto;touch-action:none}
       <div id="rA"><small>Angolo α</small><b id="vA"></b></div>
       <div id="rS"><small>sin α</small><b id="vS"></b></div>
       <div id="rC"><small>cos α</small><b id="vC"></b></div>
+      <div id="rT"><small>tan α</small><b id="vT"></b></div>
+      <div id="rK"><small>cot α</small><b id="vK"></b></div>
     </div>
     <div class="ctr">
       <label for="ang" style="font-size:14px;color:var(--mute)">α in gradi</label>
@@ -134,7 +138,7 @@ td:first-child,th:first-child{text-align:left}
 </style>
 <section class="wrap how">
   <h2>Come si ricavano i valori</h2>
-  <p>Non serve imparare la tabella a memoria: bastano due triangoli e le simmetrie della circonferenza. Ricorda che il punto P ha coordinate (cos α ; sin α) e che il raggio vale 1.</p>
+  <p>Non serve imparare la tabella a memoria: bastano due triangoli e le simmetrie della circonferenza. Ricorda che il punto P ha coordinate (cos α ; sin α) e che il raggio vale 1. Tangente e cotangente si ottengono dividendo: tan α = sin α / cos α, cot α = cos α / sin α.</p>
   <div class="steps">
 
     <div class="step">
@@ -252,21 +256,6 @@ td:first-child,th:first-child{text-align:left}
       </svg>
     </div>
 
-    <div class="step solo">
-      <div>
-        <h3>Angoli non notevoli e valori ricavati dall'altro</h3>
-        <p>Per angoli come 37° si usa la calcolatrice, controllando che sia in modalità <b>DEG</b> (gradi) o <b>RAD</b> (radianti) secondo come è dato l'angolo.</p>
-        <p>Se conosci solo una delle due funzioni, ricavi l'altra con la relazione fondamentale sin²α + cos²α = 1, scegliendo il segno dal quadrante.</p>
-        <p><b>Esempio:</b> sin α = 3/5 con α nel II quadrante.</p>
-        <ol>
-          <li>cos²α = 1 − (3/5)² = 1 − 9/25 = 16/25</li>
-          <li>cos α = ±4/5</li>
-          <li>Nel II quadrante il coseno è negativo</li>
-        </ol>
-        <span class="res">cos α = <span class="c">−4/5</span></span>
-      </div>
-    </div>
-
   </div>
 </section>
 
@@ -283,32 +272,34 @@ td:first-child,th:first-child{text-align:left}
 .quad div i{font-style:normal;color:var(--mute)}
 .cmp{margin-top:22px}
 .cmp th{color:var(--on-acc);text-align:center}
-.cmp th.s{background:var(--sin)}.cmp th.c{background:var(--cos)}
+.cmp th.s{background:var(--sin)}.cmp th.c{background:var(--cos)}.cmp th.t{background:var(--tan)}.cmp th.k{background:var(--cot)}
+.cmp table{min-width:640px}
 .cmp td{white-space:normal;text-align:center}
 .cmp td:first-child{font-weight:600;color:var(--mute);text-align:left}
 </style>
 <section class="wrap sch">
   <h2>Schema riassuntivo</h2>
-  <p>Una pagina da guardare e ripassare, non interattiva: tutti gli angoli notevoli con le coordinate (cos ; sin) e il confronto tra le due funzioni.</p>
+  <p>Una pagina da guardare e ripassare, non interattiva: tutti gli angoli notevoli con le coordinate (cos ; sin) e il confronto tra le quattro funzioni.</p>
   <div class="sbox">
     <div class="panel"><svg id="bigC" viewBox="-175 -160 350 320" aria-label="Schema della circonferenza goniometrica con gli angoli notevoli"></svg></div>
     <div class="quads" id="quads"></div>
   </div>
   <div class="scroll cmp">
     <table>
-      <thead><tr><th style="background:none"></th><th class="s">Seno</th><th class="c">Coseno</th></tr></thead>
+      <thead><tr><th style="background:none"></th><th class="s">Seno</th><th class="c">Coseno</th><th class="t">Tangente</th><th class="k">Cotangente</th></tr></thead>
       <tbody>
-        <tr><td>Sulla circonferenza</td><td>ordinata y di P</td><td>ascissa x di P</td></tr>
-        <tr><td>Nel triangolo rettangolo</td><td>opposto / ipotenusa</td><td>adiacente / ipotenusa</td></tr>
-        <tr><td>Codominio</td><td>[−1, 1]</td><td>[−1, 1]</td></tr>
-        <tr><td>Periodo</td><td>2π (360°)</td><td>2π (360°)</td></tr>
-        <tr><td>Simmetria</td><td>dispari: sin(−α) = −sin α</td><td>pari: cos(−α) = cos α</td></tr>
-        <tr><td>Valore in 0</td><td>0</td><td>1</td></tr>
-        <tr><td>Zeri</td><td>kπ</td><td>π/2 + kπ</td></tr>
-        <tr><td>Massimo 1</td><td>π/2 + 2kπ</td><td>2kπ</td></tr>
-        <tr><td>Minimo −1</td><td>3π/2 + 2kπ</td><td>π + 2kπ</td></tr>
-        <tr><td>Positivo nei quadranti</td><td>I e II</td><td>I e IV</td></tr>
-        <tr><td>Legame</td><td colspan="2">cos α = sin(α + π/2): il coseno è il seno spostato di 90° a sinistra</td></tr>
+        <tr><td>Sulla circonferenza</td><td>ordinata y di P</td><td>ascissa x di P</td><td>ordinata di T sulla retta x = 1</td><td>ascissa di T' sulla retta y = 1</td></tr>
+        <tr><td>Nel triangolo rettangolo</td><td>opposto / ipotenusa</td><td>adiacente / ipotenusa</td><td>opposto / adiacente</td><td>adiacente / opposto</td></tr>
+        <tr><td>Dominio</td><td>ℝ</td><td>ℝ</td><td>α ≠ π/2 + kπ</td><td>α ≠ kπ</td></tr>
+        <tr><td>Codominio</td><td>[−1, 1]</td><td>[−1, 1]</td><td>ℝ</td><td>ℝ</td></tr>
+        <tr><td>Periodo</td><td>2π (360°)</td><td>2π (360°)</td><td>π (180°)</td><td>π (180°)</td></tr>
+        <tr><td>Simmetria</td><td>dispari: sin(−α) = −sin α</td><td>pari: cos(−α) = cos α</td><td>dispari: tan(−α) = −tan α</td><td>dispari: cot(−α) = −cot α</td></tr>
+        <tr><td>Valore in 0</td><td>0</td><td>1</td><td>0</td><td>∄</td></tr>
+        <tr><td>Zeri</td><td>kπ</td><td>π/2 + kπ</td><td>kπ</td><td>π/2 + kπ</td></tr>
+        <tr><td>Asintoti verticali</td><td>nessuno</td><td>nessuno</td><td>x = π/2 + kπ</td><td>x = kπ</td></tr>
+        <tr><td>Massimo e minimo</td><td>1 in π/2 + 2kπ, −1 in 3π/2 + 2kπ</td><td>1 in 2kπ, −1 in π + 2kπ</td><td>nessuno (illimitata)</td><td>nessuno (illimitata)</td></tr>
+        <tr><td>Positivo nei quadranti</td><td>I e II</td><td>I e IV</td><td>I e III</td><td>I e III</td></tr>
+        <tr><td>Legami</td><td colspan="2">cos α = sin(α + π/2): il coseno è il seno spostato di 90° a sinistra</td><td colspan="2">tan α = sin α / cos α, &nbsp;cot α = cos α / sin α = 1 / tan α</td></tr>
       </tbody>
     </table>
   </div>
@@ -344,6 +335,7 @@ td:first-child,th:first-child{text-align:left}
 const R=100,$=i=>document.getElementById(i),root=document.documentElement;
 let a=30,fn='sin';
 const EX={0:['0','1','0'],30:['1/2','√3/2','π/6'],45:['√2/2','√2/2','π/4'],60:['√3/2','1/2','π/3'],90:['1','0','π/2'],120:['√3/2','−1/2','2π/3'],135:['√2/2','−√2/2','3π/4'],150:['1/2','−√3/2','5π/6'],180:['0','−1','π'],210:['−1/2','−√3/2','7π/6'],225:['−√2/2','−√2/2','5π/4'],240:['−√3/2','−1/2','4π/3'],270:['−1','0','3π/2'],300:['−√3/2','1/2','5π/3'],315:['−√2/2','√2/2','7π/4'],330:['−1/2','√3/2','11π/6'],360:['0','1','2π']};
+const TE={0:'0',30:'√3/3',45:'1',60:'√3',90:'∄',120:'−√3',135:'−1',150:'−√3/3'},KE={0:'∄',30:'√3',45:'1',60:'√3/3',90:'0',120:'−√3/3',135:'−1',150:'−√3'};
 const fmt=v=>(Math.abs(v)<5e-4?0:v).toFixed(3).replace('-','−').replace('.',',');
 
 /* --- circonferenza: parti fisse --- */
@@ -355,6 +347,10 @@ g+=`<line class="ax" x1="-125" y1="0" x2="125" y2="0"/><line class="ax" x1="0" y
 <text class="tx" x="104" y="13">1</text><text class="tx" x="-118" y="13">−1</text><text class="tx" x="5" y="-104">1</text><text class="tx" x="5" y="114">−1</text>
 <text class="tx" x="118" y="-5">x</text><text class="tx" x="6" y="-120">y</text>
 <path id="arc" fill="none" stroke="var(--mute)" stroke-width="2"/>
+<line id="tL" stroke="var(--mute)" stroke-dasharray="4 4"/>
+<line id="ext" x1="0" y1="0" stroke="var(--mute)" stroke-dasharray="3 3"/>
+<line id="lt" stroke-width="5" stroke-linecap="round"/>
+<circle id="T" r="5"/>
 <line id="rad" x1="0" y1="0" stroke="var(--ink)" stroke-width="2"/>
 <line id="lc" stroke-width="5" stroke-linecap="round"/>
 <line id="ls" stroke-width="5" stroke-linecap="round"/>
@@ -364,20 +360,32 @@ g+=`<line class="ax" x1="-125" y1="0" x2="125" y2="0"/><line class="ax" x1="0" y
 C.innerHTML=g;
 
 /* --- grafico --- */
-const G=$('graph'),gx=t=>34+t/(2*Math.PI)*372,gy=v=>115-v*90;
-const curve=f=>{let d='';for(let i=0;i<=200;i++){const t=i/200*2*Math.PI;d+=(i?'L':'M')+gx(t).toFixed(1)+' '+gy(f(t)).toFixed(1)}return d};
-let h=`<line class="grid" x1="34" y1="${gy(1)}" x2="406" y2="${gy(1)}"/><line class="grid" x1="34" y1="${gy(-1)}" x2="406" y2="${gy(-1)}"/>`;
-[['π/2',.5],['π',1],['3π/2',1.5],['2π',2]].forEach(([l,k])=>{const x=gx(k*Math.PI);h+=`<line class="grid" x1="${x}" y1="20" x2="${x}" y2="210"/><text class="tx" x="${x}" y="226" text-anchor="middle">${l}</text>`});
-h+=`<line class="ax" x1="34" y1="115" x2="410" y2="115"/><line class="ax" x1="34" y1="12" x2="34" y2="215"/>
-<text class="tx" x="28" y="${gy(1)+4}" text-anchor="end">1</text><text class="tx" x="28" y="${gy(-1)+4}" text-anchor="end">−1</text><text class="tx" x="28" y="119" text-anchor="end">0</text>
+const G=$('graph'),gx=t=>34+t/(2*Math.PI)*372;
+let SC=90;const gy=v=>115-v*SC;
+const FN={sin:Math.sin,cos:Math.cos,tan:Math.tan,cot:t=>Math.cos(t)/Math.sin(t)};
+const MATE={sin:'cos',cos:'sin',tan:'cot',cot:'tan'};
+const LIM=3.6;
+const curve=(f,to=2*Math.PI,n=400)=>{let d='',pen=false,prev=null;for(let i=0;i<=n;i++){const t=i/n*to,v=f(t);if(!isFinite(v)||Math.abs(v)>LIM*1.5||(prev!==null&&Math.abs(v-prev)>LIM)){pen=false;prev=isFinite(v)?v:null;continue}d+=(pen?'L':'M')+gx(t).toFixed(1)+' '+gy(v).toFixed(1);pen=true;prev=v}return d};
+function axes(){
+  const unb=fn==='tan'||fn==='cot';SC=unb?28:90;
+  let h=`<defs><clipPath id="gclip"><rect x="34" y="12" width="376" height="203"/></clipPath></defs>`;
+  const ys=unb?[-3,-2,-1,1,2,3]:[-1,1];
+  ys.forEach(v=>h+=`<line class="grid" x1="34" y1="${gy(v)}" x2="406" y2="${gy(v)}"/><text class="tx" x="28" y="${gy(v)+4}" text-anchor="end">${v<0?'−'+(-v):v}</text>`);
+  [['π/2',.5],['π',1],['3π/2',1.5],['2π',2]].forEach(([l,k])=>{const x=gx(k*Math.PI);h+=`<line class="grid" x1="${x}" y1="20" x2="${x}" y2="210"/><text class="tx" x="${x}" y="226" text-anchor="middle">${l}</text>`});
+  const as=fn==='tan'?[.5,1.5]:fn==='cot'?[0,1,2]:[];
+  as.forEach(k=>{const x=gx(k*Math.PI);h+=`<line x1="${x}" y1="12" x2="${x}" y2="215" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="6 4" opacity=".6"/>`});
+  h+=`<line class="ax" x1="34" y1="115" x2="410" y2="115"/><line class="ax" x1="34" y1="12" x2="34" y2="215"/>
+<text class="tx" x="28" y="119" text-anchor="end">0</text>
+<g clip-path="url(#gclip)">
 <path id="cO" fill="none" stroke-width="2" stroke-dasharray="4 4" opacity=".45"/>
 <path id="cM" fill="none" stroke-width="3.5"/>
 <path id="cT" fill="none" stroke-width="7" opacity=".25" stroke-linecap="round"/>
 <line id="gv" stroke="var(--mute)" stroke-dasharray="3 3"/>
 <line id="gb" stroke-width="5" stroke-linecap="round"/>
-<circle id="gp" r="7" stroke="#fff" stroke-width="2.5"/>`;
-G.innerHTML=h;
-const pS=curve(Math.sin),pC=curve(Math.cos);
+<circle id="gp" r="7" stroke="#fff" stroke-width="2.5"/>
+</g>`;
+  G.innerHTML=h;
+}
 
 /* --- chips e tabella --- */
 const notable=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360];
@@ -387,42 +395,53 @@ $('vt').innerHTML=`<thead><tr><th>α</th>${cols.map(d=>`<th><button data-d="${d}
 <tbody><tr><td>radianti</td>${cols.map(d=>`<td>${EX[d][2]}</td>`).join('')}</tr>
 <tr id="tS"><td>sin α</td>${cols.map(d=>`<td>${EX[d][0]}</td>`).join('')}</tr>
 <tr id="tC"><td>cos α</td>${cols.map(d=>`<td>${EX[d][1]}</td>`).join('')}</tr>
-<tr><td>tan α</td>${cols.map(d=>`<td>${({0:'0',30:'√3/3',45:'1',60:'√3',90:'∄',180:'0',270:'∄',360:'0'})[d]}</td>`).join('')}</tr></tbody>`;
+<tr id="tT"><td>tan α</td>${cols.map(d=>`<td>${TE[d%180]}</td>`).join('')}</tr>
+<tr id="tK"><td>cot α</td>${cols.map(d=>`<td>${KE[d%180]}</td>`).join('')}</tr></tbody>`;
 document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{setA(+b.dataset.d)}));
 
 /* --- formulario --- */
 const F={
 sin:[
 ['Definizione',[['sin α = y<sub>P</sub>','ordinata del punto P sulla circonferenza goniometrica'],['sin α = cateto opposto / ipotenusa','nel triangolo rettangolo']]],
-['Proprietà della funzione',[['Dominio: ℝ &nbsp; Codominio: [−1, 1]'],['Periodo: 2π &nbsp; sin(α + 2kπ) = sin α'],['Funzione dispari: sin(−α) = −sin α','grafico simmetrico rispetto all\'origine'],['Zeri: x = kπ'],['Massimo 1 in x = π/2 + 2kπ'],['Minimo −1 in x = 3π/2 + 2kπ']]],
+['Proprietà della funzione',[['Dominio: ℝ &nbsp; Codominio: [−1, 1]'],['Periodo: 2π &nbsp; sin(α + 2kπ) = sin α'],['Zeri: x = kπ'],['Massimo 1 in x = π/2 + 2kπ'],['Minimo −1 in x = 3π/2 + 2kπ']]],
 ['Dalla relazione fondamentale',[['sin α = ±√(1 − cos²α)','il segno dipende dal quadrante'],['sin α = tan α · cos α']]],
 ['Archi associati',[['sin(π − α) = sin α'],['sin(π + α) = −sin α'],['sin(2π − α) = −sin α'],['sin(π/2 − α) = cos α'],['sin(π/2 + α) = cos α']]],
 ['Addizione e sottrazione',[['sin(α + β) = sin α cos β + cos α sin β'],['sin(α − β) = sin α cos β − cos α sin β']]],
 ['Duplicazione e bisezione',[['sin 2α = 2 sin α cos α'],['sin(α/2) = ±√[(1 − cos α)/2]','segno secondo il quadrante di α/2']]],
-['Prostaferesi',[['sin p + sin q = 2 sin<span style="font-size:.85em">(p+q)/2</span> · cos<span style="font-size:.85em">(p−q)/2</span>'],['sin p − sin q = 2 cos<span style="font-size:.85em">(p+q)/2</span> · sin<span style="font-size:.85em">(p−q)/2</span>']]],
-['Werner',[['sin α sin β = ½ [cos(α − β) − cos(α + β)]'],['sin α cos β = ½ [sin(α + β) + sin(α − β)]']]],
-['Formule parametriche',[['sin α = 2t / (1 + t²)','con t = tan(α/2), α ≠ π + 2kπ']]],
-['Equazione elementare',[['sin x = a, con −1 ≤ a ≤ 1'],['x = arcsin a + 2kπ &nbsp;∨&nbsp; x = π − arcsin a + 2kπ'],['se |a| > 1: impossibile']]],
 ['Nei triangoli',[['Teorema dei seni: a/sin α = b/sin β = c/sin γ = 2R','R = raggio della circonferenza circoscritta'],['Area = ½ · a · b · sin γ','due lati e l\'angolo compreso'],['cateto = ipotenusa · sin(angolo opposto)']]]
 ],
 cos:[
 ['Definizione',[['cos α = x<sub>P</sub>','ascissa del punto P sulla circonferenza goniometrica'],['cos α = cateto adiacente / ipotenusa','nel triangolo rettangolo']]],
-['Proprietà della funzione',[['Dominio: ℝ &nbsp; Codominio: [−1, 1]'],['Periodo: 2π &nbsp; cos(α + 2kπ) = cos α'],['Funzione pari: cos(−α) = cos α','grafico simmetrico rispetto all\'asse y'],['Zeri: x = π/2 + kπ'],['Massimo 1 in x = 2kπ'],['Minimo −1 in x = π + 2kπ']]],
+['Proprietà della funzione',[['Dominio: ℝ &nbsp; Codominio: [−1, 1]'],['Periodo: 2π &nbsp; cos(α + 2kπ) = cos α'],['Zeri: x = π/2 + kπ'],['Massimo 1 in x = 2kπ'],['Minimo −1 in x = π + 2kπ']]],
 ['Dalla relazione fondamentale',[['cos α = ±√(1 − sin²α)','il segno dipende dal quadrante'],['cos α = sin α / tan α','con tan α ≠ 0']]],
 ['Archi associati',[['cos(π − α) = −cos α'],['cos(π + α) = −cos α'],['cos(2π − α) = cos α'],['cos(π/2 − α) = sin α'],['cos(π/2 + α) = −sin α']]],
 ['Addizione e sottrazione',[['cos(α + β) = cos α cos β − sin α sin β'],['cos(α − β) = cos α cos β + sin α sin β']]],
 ['Duplicazione e bisezione',[['cos 2α = cos²α − sin²α'],['cos 2α = 2cos²α − 1 = 1 − 2sin²α'],['cos(α/2) = ±√[(1 + cos α)/2]','segno secondo il quadrante di α/2']]],
-['Prostaferesi',[['cos p + cos q = 2 cos<span style="font-size:.85em">(p+q)/2</span> · cos<span style="font-size:.85em">(p−q)/2</span>'],['cos p − cos q = −2 sin<span style="font-size:.85em">(p+q)/2</span> · sin<span style="font-size:.85em">(p−q)/2</span>']]],
-['Werner',[['cos α cos β = ½ [cos(α + β) + cos(α − β)]'],['cos α sin β = ½ [sin(α + β) − sin(α − β)]']]],
-['Formule parametriche',[['cos α = (1 − t²) / (1 + t²)','con t = tan(α/2), α ≠ π + 2kπ']]],
-['Equazione elementare',[['cos x = a, con −1 ≤ a ≤ 1'],['x = ± arccos a + 2kπ'],['se |a| > 1: impossibile']]],
 ['Nei triangoli',[['Teorema del coseno (Carnot): a² = b² + c² − 2bc cos α','generalizza Pitagora: se α = 90°, cos α = 0'],['cateto = ipotenusa · cos(angolo adiacente)']]]
+],
+tan:[
+['Definizione',[['tan α = sin α / cos α','con α ≠ π/2 + kπ'],['tan α = y<sub>T</sub>','ordinata del punto T in cui la retta OP incontra la retta tangente x = 1'],['tan α = cateto opposto / cateto adiacente','nel triangolo rettangolo'],['m = tan α','coefficiente angolare della retta che forma l\'angolo α con l\'asse x']]],
+['Proprietà della funzione',[['Dominio: α ≠ π/2 + kπ &nbsp; Codominio: ℝ'],['Periodo: π &nbsp; tan(α + kπ) = tan α'],['Zeri: x = kπ'],['Asintoti verticali: x = π/2 + kπ'],['Crescente in ogni intervallo del dominio']]],
+['Dalla relazione fondamentale',[['1 + tan²α = 1 / cos²α'],['cos²α = 1 / (1 + tan²α)'],['sin²α = tan²α / (1 + tan²α)']]],
+['Archi associati',[['tan(π − α) = −tan α'],['tan(π + α) = tan α'],['tan(2π − α) = −tan α'],['tan(π/2 − α) = cot α'],['tan(π/2 + α) = −cot α']]],
+['Addizione e sottrazione',[['tan(α + β) = (tan α + tan β) / (1 − tan α tan β)'],['tan(α − β) = (tan α − tan β) / (1 + tan α tan β)']]],
+['Duplicazione e bisezione',[['tan 2α = 2 tan α / (1 − tan²α)'],['tan(α/2) = sin α / (1 + cos α) = (1 − cos α) / sin α'],['tan(α/2) = ±√[(1 − cos α)/(1 + cos α)]','segno secondo il quadrante di α/2']]],
+['Nei triangoli',[['cateto = altro cateto · tan(angolo opposto al primo)']]]
+],
+cot:[
+['Definizione',[['cot α = cos α / sin α','con α ≠ kπ'],['cot α = 1 / tan α','con α ≠ kπ/2'],['cot α = x<sub>T\'</sub>','ascissa del punto T\' in cui la retta OP incontra la retta y = 1'],['cot α = cateto adiacente / cateto opposto','nel triangolo rettangolo']]],
+['Proprietà della funzione',[['Dominio: α ≠ kπ &nbsp; Codominio: ℝ'],['Periodo: π &nbsp; cot(α + kπ) = cot α'],['Zeri: x = π/2 + kπ'],['Asintoti verticali: x = kπ'],['Decrescente in ogni intervallo del dominio']]],
+['Dalla relazione fondamentale',[['1 + cot²α = 1 / sin²α'],['sin²α = 1 / (1 + cot²α)'],['cos²α = cot²α / (1 + cot²α)']]],
+['Archi associati',[['cot(π − α) = −cot α'],['cot(π + α) = cot α'],['cot(2π − α) = −cot α'],['cot(π/2 − α) = tan α'],['cot(π/2 + α) = −tan α']]],
+['Addizione e sottrazione',[['cot(α + β) = (cot α cot β − 1) / (cot α + cot β)'],['cot(α − β) = (cot α cot β + 1) / (cot β − cot α)']]],
+['Duplicazione e bisezione',[['cot 2α = (cot²α − 1) / (2 cot α)'],['cot(α/2) = sin α / (1 − cos α) = (1 + cos α) / sin α']]],
+['Nei triangoli',[['cateto = altro cateto · cot(angolo adiacente al primo)']]]
 ]};
 const COM=[
 ['Relazione fondamentale',[['sin²α + cos²α = 1','vale per ogni α: è Pitagora sulla circonferenza di raggio 1']]],
-['Tangente',[['tan α = sin α / cos α','con α ≠ π/2 + kπ']]],
+['Tangente e cotangente',[['tan α = sin α / cos α','con α ≠ π/2 + kπ'],['cot α = cos α / sin α = 1 / tan α','con α ≠ kπ']]],
 ['Gradi e radianti',[['α<sub>rad</sub> = α° · π / 180'],['α° = α<sub>rad</sub> · 180 / π']]],
-['Segni nei quadranti',[['I (0°–90°): sin +, cos +'],['II (90°–180°): sin +, cos −'],['III (180°–270°): sin −, cos −'],['IV (270°–360°): sin −, cos +']]]
+['Segni nei quadranti',[['I (0°–90°): sin +, cos +, tan e cot +'],['II (90°–180°): sin +, cos −, tan e cot −'],['III (180°–270°): sin −, cos −, tan e cot +'],['IV (270°–360°): sin −, cos +, tan e cot −']]]
 ];
 const card=([t,l])=>`<div class="card"><h3>${t}</h3><ul>${l.map(([f,n])=>`<li><span class="f">${f}</span>${n?`<small>${n}</small>`:''}</li>`).join('')}</ul></div>`;
 $('common').innerHTML=COM.map(card).join('');
@@ -444,54 +463,84 @@ $('common').innerHTML=COM.map(card).join('');
 }
 
 /* --- disegno --- */
+const NAME={sin:'Seno',cos:'Coseno',tan:'Tangente',cot:'Cotangente'};
+const TXT={
+sin:["Il seno è l'altezza del punto","Trascina il punto sulla circonferenza goniometrica: il seno è la sua ordinata, cioè quanto sta in alto o in basso rispetto all'asse x."],
+cos:["Il coseno è la distanza in orizzontale","Trascina il punto sulla circonferenza goniometrica: il coseno è la sua ascissa, cioè quanto sta a destra o a sinistra rispetto all'asse y."],
+tan:["La tangente è la pendenza del raggio","Trascina il punto: prolunga il raggio OP fino alla retta verticale x = 1. L'ordinata del punto T che trovi è la tangente, cioè sin α / cos α."],
+cot:["La cotangente è la pendenza rovesciata","Trascina il punto: prolunga il raggio OP fino alla retta orizzontale y = 1. L'ascissa del punto T' che trovi è la cotangente, cioè cos α / sin α."]};
+const ok=v=>isFinite(v)&&Math.abs(v)<1e6;
 function draw(){
   const r=a*Math.PI/180,x=Math.cos(r),y=Math.sin(r),px=R*x,py=-R*y;
-  const on=fn==='sin';
-  const S='var(--sin)',K='var(--cos)';
+  const S='var(--sin)',K='var(--cos)',col={sin:S,cos:K,tan:'var(--tan)',cot:'var(--cot)'}[fn];
+  const tv=Math.abs(x)<1e-9?NaN:y/x,kv=Math.abs(y)<1e-9?NaN:x/y;
   const set=(id,o)=>{const e=$(id);for(const k in o)e.setAttribute(k,o[k])};
+  const sc=fn==='sin'||fn==='cos',on=fn==='sin',oc=fn==='cos';
   set('rad',{x2:px,y2:py});
   set('P',{cx:px,cy:py});
   set('ls',{x1:px,y1:0,x2:px,y2:py,stroke:S,opacity:on?1:.3});
-  set('lc',{x1:0,y1:0,x2:px,y2:0,stroke:K,opacity:on?.3:1});
+  set('lc',{x1:0,y1:0,x2:px,y2:0,stroke:K,opacity:oc?1:.3});
   set('dS',{x1:0,y1:py,x2:px,y2:py,opacity:on?1:0});
+  /* tangente / cotangente sulla circonferenza */
+  const cl=v=>Math.max(-400,Math.min(400,v));
+  if(fn==='tan'){
+    const tx=R,ty=ok(tv)?cl(-R*tv):0;
+    set('tL',{x1:R,y1:-135,x2:R,y2:135,opacity:1});
+    set('lt',{x1:R,y1:0,x2:tx,y2:ty,stroke:col,opacity:ok(tv)?1:0});
+    set('T',{cx:tx,cy:ty,fill:col,opacity:ok(tv)&&Math.abs(ty)<132?1:0});
+    set('ext',{x2:ok(tv)?tx:0,y2:ok(tv)?ty:0,opacity:ok(tv)?1:0});
+  }else if(fn==='cot'){
+    const tx=ok(kv)?cl(R*kv):0,ty=-R;
+    set('tL',{x1:-135,y1:-R,x2:135,y2:-R,opacity:1});
+    set('lt',{x1:0,y1:-R,x2:tx,y2:ty,stroke:col,opacity:ok(kv)?1:0});
+    set('T',{cx:tx,cy:ty,fill:col,opacity:ok(kv)&&Math.abs(tx)<132?1:0});
+    set('ext',{x2:ok(kv)?tx:0,y2:ok(kv)?ty:0,opacity:ok(kv)?1:0});
+  }else{['tL','lt','T','ext'].forEach(i=>set(i,{opacity:0}))}
   const ar=24,large=a>180?1:0;
   set('arc',{d:a===0||a===360?'':`M${ar} 0 A${ar} ${ar} 0 ${large} 0 ${ar*Math.cos(r)} ${-ar*Math.sin(r)}`});
   const tr=r/2;set('tA',{x:38*Math.cos(tr)-4,y:-38*Math.sin(tr)+4});$('tA').textContent='α';
   /* grafico */
-  set('cM',{d:on?pS:pC,stroke:on?S:K});
-  set('cO',{d:on?pC:pS,stroke:on?K:S});
-  const v=on?y:x,gX=gx(r);
-  let tr2='';for(let i=0;i<=60;i++){const t=r*i/60;tr2+=(i?'L':'M')+gx(t).toFixed(1)+' '+gy(on?Math.sin(t):Math.cos(t)).toFixed(1)}
-  set('cT',{d:tr2,stroke:on?S:K});
+  set('cM',{d:pth[fn],stroke:col});
+  set('cO',{d:pth[MATE[fn]],stroke:{sin:K,cos:S,tan:'var(--cot)',cot:'var(--tan)'}[fn]});
+  const v=FN[fn](r),vok=ok(v)&&Math.abs(v)<LIM*1.5,gX=gx(r);
+  set('cT',{d:curve(FN[fn],r,Math.max(2,Math.round(a/360*400))),stroke:col});
   set('gv',{x1:gX,y1:20,x2:gX,y2:210});
-  set('gb',{x1:gX,y1:115,x2:gX,y2:gy(v),stroke:on?S:K});
-  set('gp',{cx:gX,cy:gy(v),fill:on?S:K});
+  set('gb',{x1:gX,y1:115,x2:gX,y2:vok?gy(v):115,stroke:col,opacity:vok?1:0});
+  set('gp',{cx:gX,cy:vok?gy(v):115,fill:col,opacity:vok?1:0});
   /* letture */
   const e=EX[a];
   $('vA').textContent=a+'°'+(e?' = '+e[2]:'');
   $('vS').textContent=e?e[0]:fmt(y);
   $('vC').textContent=e?e[1]:fmt(x);
+  $('vT').textContent=e?TE[a%180]:ok(tv)?fmt(tv):'∄';
+  $('vK').textContent=e?KE[a%180]:ok(kv)?fmt(kv):'∄';
   $('ang').value=a;
   document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('cur',+b.dataset.d===a));
   const q=a===0||a===90||a===180||a===270||a===360?null:a<90?'I':a<180?'II':a<270?'III':'IV';
-  $('quad').innerHTML=q?`α è nel <b>${q} quadrante</b>: sin α è ${y>0?'<b>positivo</b>':'<b>negativo</b>'}, cos α è ${x>0?'<b>positivo</b>':'<b>negativo</b>'}.`:`α = ${a}° sta su un asse: ${Math.abs(y)<1e-9?'sin α = 0':'cos α = 0'}.`;
+  const sg=v=>v>0?'<b>positivo</b>':'<b>negativo</b>';
+  $('quad').innerHTML=q?`α è nel <b>${q} quadrante</b>: `+(sc?`sin α è ${sg(y)}, cos α è ${sg(x)}.`:`sin α e cos α hanno ${x*y>0?'lo stesso segno':'segni opposti'}, quindi ${fn} α è ${sg(x*y)}.`)
+    :`α = ${a}° sta su un asse: `+(sc?(Math.abs(y)<1e-9?'sin α = 0':'cos α = 0'):Math.abs(x)<1e-9?(fn==='tan'?'cos α = 0, quindi tan α non esiste (asintoto).':'cot α = 0.'):(fn==='cot'?'sin α = 0, quindi cot α non esiste (asintoto).':'tan α = 0.'))
 }
+let pth={};
 function setFn(f){
   fn=f;root.dataset.fn=f;
-  $('bSin').setAttribute('aria-pressed',f==='sin');$('bCos').setAttribute('aria-pressed',f==='cos');
-  $('ttl').textContent=f==='sin'?"Il seno è l'altezza del punto":"Il coseno è la distanza in orizzontale";
-  $('sub').textContent=f==='sin'?"Trascina il punto sulla circonferenza goniometrica: il seno è la sua ordinata, cioè quanto sta in alto o in basso rispetto all'asse x.":"Trascina il punto sulla circonferenza goniometrica: il coseno è la sua ascissa, cioè quanto sta a destra o a sinistra rispetto all'asse y.";
-  $('gTitle').textContent=`Grafico di y = ${f} x tra 0 e 2π (tratteggiata: ${f==='sin'?'cos':'sin'} x)`;
-  $('fTitle').textContent=f==='sin'?'Formulario del seno':'Formulario del coseno';
-  $('rS').classList.toggle('on',f==='sin');$('rC').classList.toggle('on',f==='cos');
-  $('tS').classList.toggle('hl',f==='sin');$('tC').classList.toggle('hl',f==='cos');
+  [['bSin','sin'],['bCos','cos'],['bTan','tan'],['bCot','cot']].forEach(([i,k])=>$(i).setAttribute('aria-pressed',f===k));
+  $('ttl').textContent=TXT[f][0];$('sub').textContent=TXT[f][1];
+  $('gTitle').textContent=`Grafico di y = ${f} x tra 0 e 2π (tratteggiata: ${MATE[f]} x)`;
+  $('fTitle').textContent=f==='sin'?'Formulario del seno':f==='cos'?'Formulario del coseno':`Formulario della ${NAME[f].toLowerCase()}`;
+  [['rS','sin'],['rC','cos'],['rT','tan'],['rK','cot']].forEach(([i,k])=>$(i).classList.toggle('on',f===k));
+  [['tS','sin'],['tC','cos'],['tT','tan'],['tK','cot']].forEach(([i,k])=>$(i).classList.toggle('hl',f===k));
   $('cards').innerHTML=F[f].map(card).join('');
+  axes();
+  pth={};for(const k of [f,MATE[f]])pth[k]=curve(FN[k]);
   draw();
 }
 function setA(d){a=Math.max(0,Math.min(360,Math.round(d)));draw()}
 
 $('bSin').addEventListener('click',()=>setFn('sin'));
 $('bCos').addEventListener('click',()=>setFn('cos'));
+$('bTan').addEventListener('click',()=>setFn('tan'));
+$('bCot').addEventListener('click',()=>setFn('cot'));
 $('ang').addEventListener('input',e=>setA(+e.target.value));
 
 /* trascinamento sulla circonferenza */
@@ -506,7 +555,7 @@ C.addEventListener('pointercancel',()=>drag=false);
 
 const h0=window.claude?.hot;
 h0?.snapshot?.(()=>({a,fn}));
-const start=d=>{if(d&&typeof d.a==='number')a=d.a;setFn(d&&d.fn==='cos'?'cos':'sin')};
+const start=d=>{if(d&&typeof d.a==='number')a=d.a;setFn(['cos','tan','cot'].includes(d&&d.fn)?d.fn:'sin')};
 h0?.ready?h0.ready(start):start(h0?.data??{});
 }
 </script>
