@@ -171,6 +171,35 @@
       "min": 15,
       "name": "seno-coseno.html",
       "type": "text/html"
+    },
+    {
+      "id": "gulliver-robinson",
+      "v": 1,
+      "category": "school",
+      "path": "school/inglese/gulliver-robinson-guida.html",
+      "title": "Robinson Crusoe e I viaggi di Gulliver",
+      "desc": "guida di studio: contesto, Defoe, Swift, trame, temi, satira, confronto, verifica",
+      "icon": "🏝️",
+      "subject": "Inglese",
+      "use": "studio",
+      "min": 20,
+      "name": "gulliver-robinson-guida.html",
+      "type": "text/html"
+    },
+    {
+      "id": "gulliver-robinson-sito",
+      "v": 1,
+      "category": "school",
+      "path": "school/inglese/gulliver-robinson-sito.html",
+      "title": "Due viaggi, due sguardi · sito interattivo",
+      "desc": "isola da esplorare, bilancio Evil/Good, cambio di scala, decodifica della satira, quiz",
+      "icon": "⛵",
+      "subject": "Inglese",
+      "use": "ripasso",
+      "min": 15,
+      "variantOf": "gulliver-robinson",
+      "name": "gulliver-robinson-sito.html",
+      "type": "text/html"
     }
   ],
   "requestEmail": "matteopilia375@gmail.com",
