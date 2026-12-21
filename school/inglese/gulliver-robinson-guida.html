@@ -128,6 +128,7 @@ body.plain section{padding:.2rem .9rem}body.plain .hook{font-size:1rem;font-weig
 @media (prefers-contrast:more){:root{--mut:var(--fg);--line:#6b6b6b}.cloze,.btn,.tool{border-width:2px}}
 @media (forced-colors:active){.btn,.tool,.mcq button,.order button,.card,.box{border:1px solid ButtonText}.cloze:not(.show){forced-color-adjust:none}:focus-visible{outline:3px solid Highlight}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media (min-width:821px){.wrap{transition:grid-template-columns .25s}body:not(.drill) .wrap:has(>nav details:not([open])){grid-template-columns:auto 1fr}body:not(.drill) .wrap:has(>nav details:not([open]))>main{justify-self:center;width:100%}nav details:not([open]) summary{white-space:nowrap}}
 @media print{header,nav,#top,#drillbar{display:none!important}.wrap{display:block}section{break-inside:avoid;border:0}body{background:#fff}}
 </style>
 </head>

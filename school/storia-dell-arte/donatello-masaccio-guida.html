@@ -40,6 +40,7 @@ img,svg{max-width:100%;height:auto}mark.hit{background:var(--mark);color:inherit
 #top{position:fixed;right:1rem;bottom:1rem;border:0;border-radius:50%;width:2.6rem;height:2.6rem;background:var(--acc);color:#fff;font-size:1.2rem;cursor:pointer;opacity:.85}
 main>section{scroll-margin-top:5rem}
 @media (max-width:820px){header{position:static}main>section{scroll-margin-top:.5rem}.wrap{grid-template-columns:1fr;gap:.8rem}nav{position:static;max-height:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.5rem .9rem}nav details:not([open]) ol{display:none}}
+@media (min-width:821px){.wrap{transition:grid-template-columns .25s}body:not(.drill) .wrap:has(>nav details:not([open])){grid-template-columns:auto 1fr}body:not(.drill) .wrap:has(>nav details:not([open]))>main{justify-self:center;width:100%}nav details:not([open]) summary{white-space:nowrap}}
 @media print{header,nav,#top{display:none}.wrap{display:block}section{break-inside:avoid;border:0}details>*{display:block!important}.quiz summary::after{content:""}}
 
 /* ==== Tema "Viola notte" (solo aspetto) ==== */
