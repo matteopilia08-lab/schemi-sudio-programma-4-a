@@ -3,18 +3,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laboratorio del calore</title>
 <style>
-:root{color-scheme:light dark;--bg:#faf9fd;--card:#fff;--card2:#f3f0fb;--fg:#14111f;--mut:#676179;--line:#e6e1f2;--acc:#7c3aed;--acc-deep:#5b21b6;--on-acc:#fff;--soft:rgba(124,58,237,.10);--glow:rgba(124,58,237,.07);--hot:#e85d4a;--cold:#6076f0;--ok:#047857;--no:#b91c1c;
- --cv-bg:#fdfcff;--cv-slab:#efebfa;--cv-slab-line:#c9bfe6;--cv-lid:#e4e6fb;--cv-base:#f7e4df;--cv-label:rgba(255,255,255,.9);--cv-hot-tx:#b42318;--cv-cold-tx:#3b4cc0;--cv-stream:rgba(91,33,182,.7);--cv-stream-head:rgba(91,33,182,.95);--cv-refl:#9b94b3;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0a12;--card:#13111d;--card2:#1b1829;--fg:#f3f1f9;--mut:#a29db8;--line:#2a2540;--acc:#8b5cf6;--acc-deep:#6d28d9;--on-acc:#fff;--soft:rgba(167,139,250,.14);--glow:rgba(139,92,246,.12);--ok:#34d399;--no:#f87171;
- --cv-bg:#0f0d18;--cv-slab:#1e1a2e;--cv-slab-line:#433a66;--cv-lid:#1a1d3a;--cv-base:#2a1a1e;--cv-label:rgba(19,17,29,.88);--cv-hot-tx:#ff8a78;--cv-cold-tx:#9aa6ff;--cv-stream:rgba(221,214,254,.7);--cv-stream-head:rgba(221,214,254,.95);--cv-refl:#8a83a3}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(120% 50% at 50% -10%,var(--glow),transparent 60%) no-repeat,var(--bg);color:var(--fg);min-height:100vh}
+:root{color-scheme:light dark;--bg:#f7f7f5;--card:#fff;--card2:#f0f0ed;--fg:#16171a;--mut:#5c5f66;--line:#dfdfdb;--acc:#b33f06;--acc-deep:#7d2b02;--on-acc:#fff;--soft:rgba(179,63,6,.10);--glow:rgba(179,63,6,.07);--hot:#e85d4a;--cold:#6076f0;--ok:#047857;--no:#b91c1c;
+ --cv-bg:#ffffff;--cv-slab:#ecece8;--cv-slab-line:#c4c4bc;--cv-lid:#e4e6fb;--cv-base:#f7e4df;--cv-label:rgba(255,255,255,.9);--cv-hot-tx:#b42318;--cv-cold-tx:#3b4cc0;--cv-stream:rgba(22,23,26,.7);--cv-stream-head:rgba(22,23,26,.95);--cv-refl:#94969a;--serif:"Gabarito",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#121314;--card:#1b1d1f;--card2:#25282b;--fg:#f1f1ee;--mut:#a7aaad;--line:#34383c;--acc:#c04a0c;--acc-deep:#7d2b02;--on-acc:#fff;--soft:rgba(255,164,104,.14);--glow:rgba(192,74,12,.12);--ok:#34d399;--no:#f87171;
+ --cv-bg:#161819;--cv-slab:#26292c;--cv-slab-line:#4b5055;--cv-lid:#1a1d3a;--cv-base:#2a1a1e;--cv-label:rgba(22,24,25,.88);--cv-hot-tx:#ff8a78;--cv-cold-tx:#9aa6ff;--cv-stream:rgba(241,241,238,.7);--cv-stream-head:rgba(241,241,238,.95);--cv-refl:#888c90}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh}
 .wrap{max-width:860px;margin:auto;padding:20px 16px 32px}
-h1{font:600 clamp(1.7rem,5vw,2.2rem)/1.15 var(--serif);letter-spacing:-.02em;margin:.2em 0;background:linear-gradient(120deg,var(--fg) 0%,var(--acc) 60%,var(--acc-deep) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font:600 clamp(1.7rem,5vw,2.2rem)/1.15 var(--serif);letter-spacing:-.02em;margin:.2em 0;color:inherit}
 h3{font:600 1.25rem/1.2 var(--serif);letter-spacing:-.01em}p{margin:.4em 0}.mut{color:var(--mut);font-size:.92rem}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:16px}
 .tabs button{flex:1 1 auto;padding:10px 12px;border:1px solid transparent;background:transparent;border-radius:11px;font:600 .95rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;color:var(--mut);transition:background .18s,color .18s}
 .tabs button:hover{color:var(--fg);background:var(--soft)}
-.tabs button.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc);box-shadow:0 6px 18px rgba(139,92,246,.28)}
+.tabs button.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc);box-shadow:none}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px;box-shadow:0 0 0 5px var(--soft)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
 canvas{width:100%;display:block;border-radius:12px;background:var(--cv-bg);border:1px solid var(--line)}
@@ -30,7 +30,7 @@ select:hover,.opt button:hover{border-color:color-mix(in srgb,var(--acc) 50%,var
 .ok{color:var(--ok)}.no{color:var(--no)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
-<h1>🔬 Laboratorio del calore</h1>
+<h1>Laboratorio del calore</h1>
 <p class="mut">Muovi i cursori e guarda cosa succede. Schemi qualitativi: i numeri servono a capire le proporzioni.</p>
 <div class="tabs" id="tabs"><button data-t="c1" class="on">🥄 Conduzione</button><button data-t="c2">🌊 Convezione</button><button data-t="c3">☀️ Irraggiamento</button><button data-t="c4">🎯 Che modo è?</button></div>
 

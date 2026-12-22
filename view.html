@@ -3,22 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Viewer</title>
-<link rel="stylesheet" href="assets/style.css?v=15">
+<title>Schemi di studio</title>
+<link rel="icon" href="assets/icon-192.png?v=16">
+<link rel="stylesheet" href="assets/style.css?v=16">
+<meta name="theme-color" content="#1f3fd0">
 <style>
-.vbar{position:fixed;top:0;left:0;right:0;height:calc(48px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:2}
-.vbar a{font-weight:600;border-radius:10px}.vbar a:hover{background:var(--soft)}
-.vbar a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;flex:none}
-#vs{min-height:36px;flex:none}
-@media(max-width:420px){#vs .lb{display:none}}
-.vbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--serif);font-weight:600;font-size:1.02rem}
-.full{position:fixed;top:calc(48px + env(safe-area-inset-top));left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;background:#fff}
-#out:not(:has(.full)){padding:72px 20px 20px;max-width:960px;margin:auto}
+body{--h:calc(54px + env(safe-area-inset-top))}
+.vbar{position:fixed;inset:0 0 auto 0;height:var(--h);display:flex;align-items:center;gap:6px;padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));background:var(--c,#1f3fd0);color:var(--on,#fff);z-index:2}
+.vbar a{color:inherit;font-weight:650;text-decoration:none;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;flex:none;border-radius:8px}
+.vbar a:hover{background:rgba(0,0,0,.16)}
+.vbar a:focus-visible,.vbar button:focus-visible{outline-color:currentColor;outline-offset:-3px}
+.vbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.vbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 1.12rem/1.3 var(--head)}
+#vs{min-height:40px;flex:none;background:#fff;color:#16171a}
+#vs:hover{background:#ececec}
+@media(max-width:480px){#vs .lb,.vbar a .lb{display:none}#vs{font-size:.9rem}}
+.full{position:fixed;top:var(--h);left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - var(--h) - env(safe-area-inset-bottom));border:0;background:var(--bg)}
+#out:not(:has(.full)){padding:84px 20px 20px;max-width:960px;margin:auto}
 </style>
 </head>
 <body>
-<div class="vbar"><a href="index.html">← Schemi</a><b id="t">Loading…</b><button id="vs" class="small" hidden></button><a id="dl" hidden aria-label="Scarica">⬇</a></div>
+<div class="vbar"><a href="index.html" aria-label="Torna agli schemi"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg><span class="lb">Schemi</span></a><b id="t">Un attimo…</b><button id="vs" class="small" hidden></button><a id="dl" hidden aria-label="Scarica"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a></div>
 <div id="out"></div>
-<script type="module" src="assets/view.js?v=15"></script>
+<script type="module" src="assets/view.js?v=16"></script>
 </body>
 </html>

@@ -28,6 +28,10 @@ Live at: https://matteopilia08-lab.github.io/schemi-sudio-programma-4-a/
 - The published sheet updates about every 5 minutes. Anyone could still post junk: Admin ignores what it can't decrypt, checks every field, drops future-dated entries and adds at most 300 new entries per load (the log keeps the latest 3000).
 - "🧪 Prova registro" sends a test through each channel and reads it back.
 
+## Look
+- `assets/style.css`: shared style (white paper, pen blue, correction-pencil red; fonts Gabarito and Figtree in `assets/fonts/`).
+- `assets/subjects.js`: colour and cover drawing of each subject. The home page draws every guide as an exercise book; the viewer bar takes the same colour. A subject not listed there gets a generic cover.
+
 ## Security limits (read this)
 - The class login is a **soft gate**: it runs in the browser, and the guides in `school/` are public files that anyone with the direct link can open.
 - The class password and free code hashes are public in `data/site.json`: use **at least 8 characters, not only numbers** (Admin enforces it). A short PIN is found in seconds.

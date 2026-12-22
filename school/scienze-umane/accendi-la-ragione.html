@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 @property --r{syntax:'<length>';inherits:true;initial-value:150px}
-:root{color-scheme:light dark;--bg:light-dark(#faf9fd,#0b0a12);--ink:light-dark(#14111f,#f3f1f9);--mut:light-dark(#676179,#a29db8);--red:light-dark(#7c3aed,#a78bfa);--line:light-dark(#e6e1f2,#2a2540);--card:light-dark(#f3f0fb,#151222);--solid:light-dark(#7c3aed,#8b5cf6);--deep:light-dark(#5b21b6,#6d28d9);--soft:light-dark(rgba(124,58,237,.10),rgba(167,139,250,.14));--ok:light-dark(#047857,#059669);--err:light-dark(#b91c1c,#dc2626)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f5,#121314);--ink:light-dark(#16171a,#f1f1ee);--mut:light-dark(#5c5f66,#a7aaad);--red:light-dark(#7d5600,#ffcf4d);--line:light-dark(#dfdfdb,#34383c);--card:light-dark(#f0f0ed,#1b1d1f);--solid:light-dark(#7d5600,#8a6200);--deep:light-dark(#5c3f00,#5c3f00);--soft:light-dark(rgba(125,86,0,.10),rgba(255,207,77,.14));--ok:light-dark(#047857,#059669);--err:light-dark(#b91c1c,#dc2626)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
@@ -18,7 +18,7 @@ h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height
 h1{font-size:clamp(44px,9vw,96px)}h2{font-size:clamp(32px,5.2vw,52px);max-width:18ch}h3{font-size:26px}
 p{max-width:68ch}b.r{color:var(--red)}
 button{font:600 16px/1.2 "Public Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease}
-button:hover{background:var(--soft);border-color:var(--red);box-shadow:0 10px 30px rgba(139,92,246,.18)}
+button:hover{background:var(--soft);border-color:var(--red);box-shadow:none}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:3px;box-shadow:0 0 0 6px var(--soft)}
 button.solid{background:var(--solid);border-color:var(--solid);color:#fff}button.solid:hover{background:var(--deep);border-color:var(--deep)}
 a{color:inherit}
@@ -29,7 +29,7 @@ a{color:inherit}
 .scroll a:hover{background:var(--soft);color:var(--red)}.scroll .logo{flex:none;font:22px "IM Fell English",serif;color:var(--red);margin-right:8px}
 section{padding:clamp(56px,9vw,112px) 16px}
 .w{max-width:1240px;margin:auto}
-.ink{--bg:#0b0a12;background:radial-gradient(1000px 520px at 50% 0%,rgba(139,92,246,.13),transparent 70%),#0b0a12;color:#f3f1f9;color-scheme:dark;--ink:#f3f1f9;--mut:#a29db8;--line:#2a2540;--card:#181527;--red:#a78bfa;--solid:#8b5cf6;--deep:#6d28d9;--soft:rgba(167,139,250,.14)}
+.ink{--bg:#121314;background:#121314;color:#f1f1ee;color-scheme:dark;--ink:#f1f1ee;--mut:#a7aaad;--line:#34383c;--card:#202325;--red:#ffcf4d;--solid:#8a6200;--deep:#5c3f00;--soft:rgba(255,207,77,.14)}
 .lead{font-size:19px;color:var(--mut)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(24px,4vw,56px);align-items:start}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}
@@ -49,11 +49,11 @@ cite{display:block;margin-top:10px;font-style:normal;font-size:14px;color:var(--
 .hero svg.rays{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);opacity:.9}
 .hero .t{position:relative;z-index:1;background:var(--bg);padding:18px 26px;border-radius:24px}
 .hero .t p{margin:0 auto;font-size:20px;color:var(--mut);transition:opacity .6s .9s}.hero:has(.dark:not(.on)) .t p{opacity:0}
-.dark{position:absolute;inset:0;z-index:5;background:#05040a;color:#f3f1f9;--x:50%;--y:45%;
+.dark{position:absolute;inset:0;z-index:5;background:#060606;color:#f1f1ee;--x:50%;--y:45%;
 -webkit-mask:radial-gradient(circle var(--r) at var(--x) var(--y),transparent 0,transparent 45%,#000 100%);
 mask:radial-gradient(circle var(--r) at var(--x) var(--y),transparent 0,transparent 45%,#000 100%);
 transition:--r 1.6s cubic-bezier(.6,0,.2,1),opacity .4s 1.4s;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding:0 16px 8vh;touch-action:pan-y}
-.dark p{margin:0;font-size:18px;color:#b4aecb;text-align:center}
+.dark p{margin:0;font-size:18px;color:#b5b8ba;text-align:center}
 .dark.on{--r:260vmax;opacity:0;pointer-events:none}
 .cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:1;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px}
 
@@ -77,7 +77,7 @@ transition:--r 1.6s cubic-bezier(.6,0,.2,1),opacity .4s 1.4s;display:flex;flex-d
 .shelf{display:flex;align-items:flex-end;gap:4px;height:240px;border-bottom:6px solid var(--ink);padding:0 4px}
 .vol{flex:1 1 0;min-width:0;border-radius:4px 4px 0 0;border:1.5px solid var(--ink);background:var(--bg);padding:0;min-height:0;transition:transform .25s,background .25s}
 .vol.pl{background:var(--ink)}
-.vol:hover,.vol[aria-pressed=true]{transform:translateY(-10px)}.vol[aria-pressed=true]{background:var(--solid);border-color:var(--solid);box-shadow:0 10px 24px rgba(139,92,246,.35)}
+.vol:hover,.vol[aria-pressed=true]{transform:translateY(-10px)}.vol[aria-pressed=true]{background:var(--solid);border-color:var(--solid);box-shadow:none}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:10px}
 .legend i{display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);margin-right:6px;vertical-align:-1px}
 .stat{font:clamp(56px,10vw,112px)/1 "IM Fell English",serif;color:var(--red)}
@@ -92,7 +92,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:44px}
 .steps{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);gap:6px}
 .steps span{flex:1;text-align:center}.steps span.on{color:var(--red);font-weight:800}
 .meter{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 2px}
-.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--red));transition:width .6s}
+.meter i{display:block;height:100%;background:var(--red);transition:width .6s}
 
 /* S5 */
 .fig{width:100%;max-width:420px;color:var(--ink);display:block;margin:auto}
@@ -108,7 +108,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:44px}
 blockquote{margin:0 0 8px;padding-left:16px;border-left:3px solid var(--red);font:italic 20px/1.4 "IM Fell English",serif}
 .fb{min-height:1.6em;font-weight:600;margin:10px 0}
 .dice{display:flex;gap:10px;flex-wrap:wrap}
-.die{width:64px;height:64px;border-radius:12px;font:800 28px "Public Sans",sans-serif;padding:0;background:#ede9fe;color:#2e1065;border:2px solid #7c3aed;box-shadow:0 4px 0 #5b21b6}
+.die{width:64px;height:64px;border-radius:12px;font:800 28px "Public Sans",sans-serif;padding:0;background:#efebe0;color:#5c3f00;border:2px solid #7d5600;box-shadow:0 4px 0 #5c3f00}
 .die:disabled{opacity:.25}
 .word{display:flex;gap:8px;min-height:64px;margin:12px 0}
 .word span{width:56px;height:56px;display:grid;place-items:center;border-bottom:3px solid var(--ink);font:800 28px "Public Sans",sans-serif}
@@ -131,7 +131,7 @@ blockquote{margin:0 0 8px;padding-left:16px;border-left:3px solid var(--red);fon
 .fact .q{font:26px/1.15 "IM Fell English",serif}
 .fact .ans{display:none;font-weight:400;font-size:16px;line-height:1.5}
 .fact small{color:var(--mut);font-weight:600}
-.fact.on{background:linear-gradient(150deg,var(--solid),var(--deep));border-color:var(--solid);color:#fff}.fact.on .q{display:none}.fact.on .ans{display:block}.fact.on small{color:#ede9fe}
+.fact.on{background:var(--solid);border-color:var(--solid);color:#fff}.fact.on .q{display:none}.fact.on .ans{display:block}.fact.on small{color:#efebe0}
 
 /* S8 */
 .quiz{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:28px;align-items:center}

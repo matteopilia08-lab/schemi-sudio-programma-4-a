@@ -24,8 +24,8 @@ html.focus main>section.cur>details>summary h2{font-size:1.2rem;margin:.5rem 0 .
 html.focus main>section.cur>details>summary h2::after{content:none}
 html.focus .fp-empty{display:block;text-align:center;padding:2rem 1rem;color:var(--mut)}
 html:not(.focus) .fp-empty{display:none}
-.fp-empty button{font:inherit;font-weight:700;min-height:46px;padding:.4rem 1.2rem;border-radius:999px;border:0;background:var(--acc,var(--key,#7c3aed));color:#fff;cursor:pointer;margin-top:.6rem}
-html.focus details.quiz{margin:.8rem 0;padding:.7rem .9rem;border-left:4px solid var(--acc,var(--key,#7c3aed));background:var(--card,#fff);border-radius:0 10px 10px 0}
+.fp-empty button{font:inherit;font-weight:700;min-height:46px;padding:.4rem 1.2rem;border-radius:999px;border:0;background:var(--acc,var(--key,#1f3fd0));color:#fff;cursor:pointer;margin-top:.6rem}
+html.focus details.quiz{margin:.8rem 0;padding:.7rem .9rem;border-left:4px solid var(--acc,var(--key,#1f3fd0));background:var(--card,#fff);border-radius:0 10px 10px 0}
 html.focus details.quiz>summary{pointer-events:none;list-style:none;font-weight:700}
 html.focus details.quiz>summary::-webkit-details-marker{display:none}
 html.focus details.quiz>summary::after{content:none}
@@ -33,7 +33,7 @@ html.focus details.quiz>p{margin:.4rem 0 0}
 @media (min-width:900px){html.focus main{font-size:1.06em}}
 html.focus .fp-in{animation:fpIn .28s ease-out}
 @keyframes fpIn{from{opacity:0;transform:translateY(8px)}}
-#fp-prog{position:absolute;left:0;top:-2px;height:4px;width:0;background:var(--acc,var(--key,#7c3aed));transition:width .3s;border-radius:0 4px 4px 0}
+#fp-prog{position:absolute;left:0;top:-2px;height:4px;width:0;background:var(--acc,var(--key,#1f3fd0));transition:width .3s;border-radius:0 4px 4px 0}
 html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
 #fp-part{font-size:.75rem;color:var(--mut);margin-top:2px}
 #ft .dots i{cursor:pointer;width:9px;height:9px}
@@ -42,7 +42,7 @@ html:not(.focus) #fp-prog,html:not(.focus) #fp-part{display:none}
 .fp-done{background:var(--card,#fff);color:var(--fg,#111);border-radius:18px;padding:1.4rem;max-width:22rem;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .fp-done .big{font-size:2.6rem}
 .fp-done button{display:block;width:100%;margin-top:.6rem;font:inherit;font-weight:700;min-height:46px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;cursor:pointer}
-.fp-done button.p{background:var(--acc,var(--key,#7c3aed));border-color:var(--acc,var(--key,#7c3aed));color:#fff}
+.fp-done button.p{background:var(--acc,var(--key,#1f3fd0));border-color:var(--acc,var(--key,#1f3fd0));color:#fff}
 @media (prefers-reduced-motion:reduce){html.focus .fp-in{animation:none}#fp-prog{transition:none}}`;
   document.head.appendChild(css);
 

@@ -6,48 +6,52 @@
 <meta name="robots" content="noindex">
 <title>Accedi · Schemi di studio</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="assets/icon-192.png">
-<link rel="apple-touch-icon" href="assets/icon-180.png">
-<meta name="theme-color" content="#faf9fd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0a12" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="assets/style.css?v=15">
+<link rel="icon" href="assets/icon-192.png?v=16">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=16">
+<meta name="theme-color" content="#1f3fd0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a34ad" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="assets/style.css?v=16">
 <style>
-body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
-  background:radial-gradient(circle at 18% 8%,var(--glow),transparent 45%),radial-gradient(circle at 85% 92%,color-mix(in srgb,var(--deep) 18%,transparent),transparent 45%),var(--bg)}
-.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:36px 28px 28px;box-shadow:0 24px 70px var(--glow),var(--shadow);text-align:center}
-.logo{width:72px;height:72px;border-radius:20px;margin:0 auto 16px;display:block;box-shadow:0 10px 30px var(--glow)}
-h1{margin:0 0 6px;font-size:clamp(1.6rem,7vw,2rem);line-height:1.15;text-wrap:balance;letter-spacing:-.02em;background:linear-gradient(120deg,var(--fg) 10%,var(--accent) 70%,var(--deep));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--muted);margin:0 0 22px}
-label{display:block;text-align:left;font-size:.85rem;font-weight:500;color:var(--muted);margin:14px 0 6px}
-input{width:100%;padding:14px 16px;font-size:1.05rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg)}
-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
-.pw{position:relative}.pw input{padding-right:52px}
-.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.2rem;cursor:pointer;padding:8px;color:var(--muted)}
-.eye:hover{background:var(--soft)}
-button.go{width:100%;margin-top:22px;padding:15px;font-size:1.1rem;font-weight:700;border:0;border-radius:14px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--btn),var(--deep));box-shadow:0 8px 24px var(--glow);transition:transform .1s,opacity .2s,filter .15s}
-button.go:hover{filter:brightness(1.08)}
-button.go:active{transform:scale(.98)}button.go:disabled{opacity:.6}
-#err{color:var(--err);min-height:1.4em;margin:14px 0 0;font-weight:600}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--blue);padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:hidden auto}
+/* The login is the white label on an exercise-book cover */
+.pencil{position:fixed;right:-60px;top:-70px;width:min(760px,125vw);z-index:0}
+.box{position:relative;z-index:1;width:100%;max-width:430px;background:#fff;color:#16171a;border-radius:6px;padding:30px 28px 22px;color-scheme:light;--accent:#1f3fd0;--btn:#1f3fd0;--btn-h:#16309f;--muted:#5c5f66;--soft:#e9edff;--err:#b91c1c}
+h1{margin:0;font-size:clamp(1.8rem,7.4vw,2.3rem);font-weight:800;text-wrap:balance}
+.sub{margin:8px 0 14px;padding-bottom:16px;border-bottom:3px solid #1f3fd0}
+label{margin:16px 0 0;color:#5c5f66}
+.box input{font-size:1.2rem;font-weight:600;padding:6px 2px;border:0;border-bottom:2px solid #16171a;border-radius:0;background:none;color:#16171a}
+.box input::placeholder{font-weight:400;color:#6d7076}
+.box input:focus{outline:0;border-bottom-color:#1f3fd0;box-shadow:0 2px 0 #1f3fd0}
+.pw{position:relative}.pw input{padding-right:96px}
+.eye{position:absolute;right:0;bottom:2px;background:none;color:#1f3fd0;padding:0 6px;font-size:.95rem}
+.eye:hover{background:none;text-decoration:underline}
+button.go{width:100%;margin-top:26px;min-height:54px;font-size:1.15rem}
+#err{color:#b91c1c;margin:12px 0 0;font-weight:600}#err:empty{display:none}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.foot{margin-top:18px;font-size:.85rem;color:var(--muted)}
-.mode{margin-top:10px;background:none;border:1px dashed color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:12px;padding:10px 14px;width:100%;color:var(--accent);font-weight:600;cursor:pointer;font-size:.95rem}
-.mode:hover{background:var(--soft)}
+.foot{margin:14px 0 0;color:#5c5f66}
+.mode{margin:2px 0 0 -8px;padding:0 8px;background:none;color:#1f3fd0;text-decoration:underline;text-underline-offset:.18em}
+.mode:hover{background:none;text-decoration-thickness:2px}
+@media(min-width:900px){.pencil{right:-320px;top:-10px}}
+@media(max-height:700px){.box{padding-top:22px}}
 </style>
 </head>
 <body>
+<svg class="pencil" viewBox="0 0 760 420" aria-hidden="true"><path d="M30 352q60-26 118-14 40 10 74-22" fill="none" stroke="#ff4636" stroke-width="12" stroke-linecap="round"/><g transform="translate(222 312) rotate(-28)">
+  <path d="M0 0L74-30V30z" fill="#f0c794"/><path d="M0 0L74 8V30z" fill="#cf9a5e"/><path d="M0 0L25-10V10z" fill="#ff4636"/><path d="M0 0L25 3V10z" fill="#c92a1c"/>
+  <path d="M74-30H270V30H74q-10-10 0-20-9-10 0-20-9-10 0-20z" fill="#ff4636"/><path d="M74-30H270v20H74q-9-10 0-20z" fill="#ff7a6d"/><path d="M74 10H270V30H74q-10-10 0-20z" fill="#c92a1c"/>
+  <path d="M270-30H720V30H270z" fill="#4a72ff"/><path d="M270-30H720v20H270z" fill="#86a3ff"/><path d="M270 10H720V30H270z" fill="#2a4bd6"/></g></svg>
 <form class="box" id="f" autocomplete="on">
-  <img class="logo" src="assets/icon-192.png" alt="">
   <h1 id="title">Schemi di studio</h1>
   <p class="sub" id="sub">Scrivi il tuo nome e la password della classe.</p>
   <div id="nameBox"><label for="n">Il tuo nome</label>
   <input id="n" autocomplete="username" placeholder="es. Marco Rossi" autocapitalize="words" autofocus></div>
   <label for="p" id="plabel">Password</label>
-  <div class="pw"><input id="p" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Mostra password">👁</button></div>
+  <div class="pw"><input id="p" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Mostra password">Mostra</button></div>
   <button class="go" id="go">Entra</button>
   <p id="err" aria-live="polite"></p>
   <p class="foot" id="foot">Non sai la password? Chiedila in classe.</p>
-  <button type="button" class="mode" id="mode" hidden>🎟 Ho un codice: accedi con codice</button>
+  <button type="button" class="mode" id="mode" hidden>Ho un codice</button>
 </form>
-<script type="module" src="assets/accesso.js?v=15"></script>
+<script type="module" src="assets/accesso.js?v=16"></script>
 </body>
 </html>

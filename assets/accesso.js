@@ -1,4 +1,4 @@
-import { loadSite, userLogin, userStillOk, getUser, saveUser, logAccess, isCode } from './lib.js?v=15';
+import { loadSite, userLogin, userStillOk, getUser, saveUser, logAccess, isCode } from './lib.js?v=16';
 const $ = id => document.getElementById(id);
 const next = () => { const n = new URLSearchParams(location.search).get('next') || 'index.html'; return /^[\w.-]+\.html(#[\w-]*)?$/.test(n) ? n : 'index.html'; };
 const site = await loadSite();
@@ -9,14 +9,14 @@ const saved = getUser();
 if (!site.access || (saved && userStillOk(site, saved.name, saved.hash))) location.replace(next());
 if (saved?.name) { $('n').value = saved.name; $('p').focus(); }
 if (new URLSearchParams(location.search).has('blocked')) $('err').textContent = 'Accesso non più valido. Accedi di nuovo.';
-$('eye').onclick = () => { const s = $('p').type === 'password'; $('p').type = s ? 'text' : 'password'; $('eye').textContent = s ? '🙈' : '👁'; };
+$('eye').onclick = () => { const s = $('p').type === 'password'; $('p').type = s ? 'text' : 'password'; $('eye').textContent = s ? 'Nascondi' : 'Mostra'; $('eye').setAttribute('aria-label', (s ? 'Nascondi' : 'Mostra') + ' password'); };
 // "Accedi con codice": only shown while Admin has a free code set. No name, no class password.
 let codeMode = false;
 const setMode = on => {
   codeMode = on; $('nameBox').hidden = on; $('err').textContent = ''; $('p').value = '';
   $('plabel').textContent = on ? 'Codice' : 'Password'; $('p').placeholder = on ? 'es. VIP-2026' : '';
   $('p').autocomplete = on ? 'one-time-code' : 'current-password';
-  $('mode').textContent = on ? '← Accedi con nome e password' : '🎟 Ho un codice: accedi con codice';
+  $('mode').textContent = on ? 'Accedi con nome e password' : 'Ho un codice';
   $('sub').textContent = on ? 'Scrivi il codice che ti hanno dato.' : 'Scrivi il tuo nome e la password della classe.';
   $('foot').textContent = on ? 'Il codice te lo dà chi gestisce il sito.' : 'Non sai la password? Chiedila in classe.';
   $('p').focus();

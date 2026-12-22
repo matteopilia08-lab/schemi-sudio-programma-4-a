@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf9fd,#0b0a12);--ink:light-dark(#14111f,#f3f1f9);--mute:light-dark(#676179,#a29db8);--line:light-dark(#e6e1f2,#2a2540);--card:light-dark(#ffffff,#13111d);--card2:light-dark(#f3f0fb,#1b1829);--sin:light-dark(#7c3aed,#a78bfa);--cos:light-dark(#b45309,#f0b86e);--tan:light-dark(#0f766e,#5eead4);--cot:light-dark(#be185d,#f9a8d4);--on-acc:light-dark(#ffffff,#0b0a12);--glow:light-dark(rgba(124,58,237,.07),rgba(139,92,246,.14));--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--acc:var(--sin);--acc2:var(--cos)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f5,#121314);--ink:light-dark(#16171a,#f1f1ee);--mute:light-dark(#5c5f66,#a7aaad);--line:light-dark(#dfdfdb,#34383c);--card:light-dark(#ffffff,#1b1d1f);--card2:light-dark(#f0f0ed,#25282b);--sin:light-dark(#1f3fd0,#9db0ff);--cos:light-dark(#b45309,#f0b86e);--tan:light-dark(#0f766e,#5eead4);--cot:light-dark(#be185d,#f9a8d4);--on-acc:light-dark(#ffffff,#121314);--glow:light-dark(rgba(31,63,208,.07),rgba(63,95,232,.14));--serif:"Gabarito",system-ui,sans-serif;--acc:var(--sin);--acc2:var(--cos)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-fn=cos]{--acc:var(--cos)}:root[data-fn=tan]{--acc:var(--tan)}:root[data-fn=cot]{--acc:var(--cot)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 60%) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
 ::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
@@ -25,9 +25,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <body>
 
 <style>
-header{background:radial-gradient(90% 140% at 0% 0%,color-mix(in srgb,var(--sin) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--card2),var(--bg));color:var(--ink);border-bottom:1px solid var(--line);transition:background .3s}
+header{background:linear-gradient(180deg,var(--card2),var(--bg));color:var(--ink);border-bottom:1px solid var(--line);transition:background .3s}
 header .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;padding-top:28px;padding-bottom:24px}
-header h1{font-size:clamp(34px,6vw,52px);background:linear-gradient(120deg,var(--ink) 0%,var(--acc) 70%,color-mix(in srgb,var(--acc) 70%,#000) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+header h1{font-size:clamp(34px,6vw,52px);color:inherit;padding-bottom:.08em}
 header p{margin:8px 0 0;max-width:56ch;color:var(--mute)}
 .tog{display:flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
 .tog button{border:0;border-radius:999px;padding:0 18px;min-height:44px;background:none;color:var(--mute);font-weight:600;font-size:17px;transition:background .18s,color .18s}

@@ -1,4 +1,5 @@
 // Shared crypto + site helpers (browser WebCrypto, no dependencies).
+import { look } from './subjects.js?v=16';
 export const te = new TextEncoder(), td = new TextDecoder();
 export const rand = n => crypto.getRandomValues(new Uint8Array(n));
 export function toB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); }
@@ -56,7 +57,13 @@ export const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(
 export const subjectOf = p => p.subject || (p.desc?.includes(' · ') ? p.desc.split(' · ')[0] : 'Altro');
 const mins = m => m >= 60 ? `~${Math.round(m / 30) / 2} h`.replace('.', ',') : `~${m} min`;
 export const lenTag = p => p.use ? `(${p.use === 'ripasso' ? '⚡ per ripassare' : '📖 per studiare'}${p.min ? ' · ' + mins(p.min) : ''})` : '';
-export const card = (p, href) => `<a class="card" href="${esc(href)}"><div class="icon">${esc(p.icon || '📄')}</div><h2>${esc(p.title)}</h2><p>${esc(p.desc)}</p>${p.use ? `<p class="len ${p.use === 'ripasso' ? 'r' : ''}">${esc(lenTag(p).slice(1, -1))}</p>` : ''}</a>`;
+// A guide shown as an exercise book: subject cover + white label. The title drops suffixes like " · Guida studio" (the line below says it).
+export const shortTitle = t => String(t || '').replace(/ · (guida|sito|laboratorio)( [\wà-ù]+)?$/i, '');
+export const card = (p, href, twin) => {
+  const priv = p.category === 'personal', s = priv ? 'Personal' : subjectOf(p), l = look(priv ? '' : slug(s));
+  const info = [p.use === 'ripasso' ? 'Per ripassare' : p.use ? 'Per studiare' : '', p.use && p.min ? mins(p.min).replace('~', '').replace(' ', '\u00a0') : ''].filter(Boolean).join(', ');
+  return `<a class="card" href="${esc(href)}" style="--c:${l.c};--a:${l.acc}"><div class="cover"><svg viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${l.art}</svg><div class="label"><span>${esc(s)}</span><h3>${esc(shortTitle(p.title))}</h3></div></div>${info ? `<p class="len">${esc(info)}</p>` : ''}${p.desc ? `<p class="desc">${esc(p.desc[0].toUpperCase() + p.desc.slice(1))}</p>` : ''}${twin ? '<p class="desc">Con versione interattiva</p>' : ''}</a>`;
+};
 
 // Pairs a guide with its interactive site, so they show as ONE card. Returns Map(siteId -> guideId).
 // Explicit: meta.variantOf. Automatic: a "sito"/"interattivo" entry next to a guide whose id starts the same (donatello-sito + donatello-guida).
